@@ -1,3 +1,6 @@
+> **⚠️ 本文档已撤回,判定无效。见 [PHASE0_RETRACTION.md](PHASE0_RETRACTION.md)。**
+> 撤回理由:①测试靶 jiuyan 零个 @Autowired,关键声称从未被测到 ②GitNexus 是 PolyForm-Noncommercial,禁止商用。
+
 # 阶段 0 验证结论：GitNexus 可行性（实测，非推理）
 
 **日期**: 2026-11-15 · **被测**: jiuyan · **工具**: GitNexus 1.6.12 · Node v22.23.0
