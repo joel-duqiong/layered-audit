@@ -212,3 +212,58 @@ jiuyan 全用构造器注入。**我声称「GitNexus 能解析 @Autowired」从
 - 实验协议本身诚实（明确「合成案例≠盲测」、jiuyan 是共享环境非沙箱）
 - **JPA 映射已存在且显式**（`BanquetOrder→orders`，7 实体）
   → **B 正在直接算这个 join，核我「0/129 因命名不通」的说法是否成立**
+
+---
+
+# 追加：判据通道结构上只能是「目录」，不是「裁判」（我亲自核实）
+
+C 报「341 条判据 `gate_eligible` 恒为 false」。我核实**成立**，并量清了它的边界。
+
+## 实测
+
+`pilot/oracles_harvested.json`：
+
+| 桶 | 条数 | gate_eligible |
+|---|---|---|
+| `oracles`（判据） | **341** | **全部 False** |
+| `untranscribed`（待转录） | 212 | 全部 False |
+| `explicitly_undefined`（明确未定义） | 4 | 全部 False |
+
+判据的 confirmation 分布：**confirmed 272** / needs_confirmation 68 / refuted 1。
+分层：L1 可执行约束 152 / L2 接口契约 60 / L0 业务规则 129。
+
+**全仓库扫描：23 处 `gate_eligible` 赋值，全部 False，零处 True。**
+（扫描命中的 5 处「非 False」是文档里的小写 `false`，不是代码。）
+
+两个硬编码点：
+- [pilot/engine/oracle_harvest.py:162](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/engine/oracle_harvest.py#L162) —— `_oracle()` 构造时无条件 `"gate_eligible": False`
+- [pilot/engine/rule_assessment.py:203](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/engine/rule_assessment.py#L203) —— 评估结果同样无条件 False，limitations 自述
+  `advisory output is not eligible for a release gate`、`no target was executed`
+
+## 这不是缺陷，是设计 —— 但后果必须说清
+
+采集器文档（oracle_harvest.py:11-13）写明意图：采到的是**声明**，
+「声明有没有被实现真正 enforce」是差分层的事。评估层从未执行靶系统，
+所以它诚实地拒绝给门禁结论。**这与三态纪律一致，不该改成 True 来「让它有用」。**
+
+但 consequence 是硬的：
+
+> **272 条 confirmed 判据，一条也产不出门禁级缺陷裁定。**
+> 判据通道 = 目录 + 咨询。它对 63 条真实根因的贡献是 **0**（与 C 的实测一致）。
+
+所以 A 说的「C2 是唯一真买点但空心」**比 A 讲的更彻底**：
+C2 要从目录变成裁判，**必须先有 C3 实测执行**，而 C3 建成度 **0%**。
+这正是 CAPABILITIES.md 里的关键路径 `C1.2→C1.4→C2.4→C3.5` —— 不是可选项，是唯一的通路。
+
+**对外口径纪律**：不得把「341 条带出处的判据」宣传成「验证了 341 条业务规则」。
+它是**转录了 341 条声明**，其中 272 条作者已确认，**0 条经过执行验证**。
+
+## 我自己在这条上犯的计数错误（记录以免重犯）
+
+我第一次统计时用递归 walk 数 `gate_eligible` 字段，得 **557 条 / 424 confirmed**，
+并据此说「比 C 讲的更严重」。**错了**：557 是三个互斥桶之和
+（341 + 212 + 4），424 把待转录桶里的 needs_confirmation 也算进了 confirmed。
+产物自己写着 `denominators_disjoint: true`，我没读它就报了数。
+
+**教训**：跨桶聚合前先读产物的 `counts` 与分母声明。
+「比审核者说的更严重」这种话，必须先确认自己没把分母搞错 —— 否则就是用错误数字加重指控。
