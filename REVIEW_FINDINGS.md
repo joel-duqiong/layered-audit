@@ -330,3 +330,70 @@ A 的「②读答案册」**核实成立** —— 20 条 L0 直接来自答案�
 - 可以说：**「178 条技术约束已定位到代码作用点，其中 133 条有 enforce 证据，151 条边是可证明的校验级联执行点」**
 - **不可以说**：「验证了 178 条业务规则」/「实现了 PRD」/「连接率 64%」
 - 业务规则的真实状态：**连接 0 / enforce 0 / 门禁 0，且无 PRD 输入，20 条抄自答案册**
+
+---
+
+# 追加：第一条真正可修的自有代码缺陷（B 指出，我源码级确认）
+
+## 我原先的解释是错的
+
+我曾把「PRD 连接 0/129」归因于**表名 `orders` vs 实体名 `BanquetOrder` 命名不通**。
+**B 反驳：JPA 映射已存在且显式（7 实体），命名不是阻断。我核实 —— B 对，我错。**
+
+真因是一个**正则字符类缺陷**。
+
+## 缺陷
+
+[pilot/class_static.py:102](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/class_static.py#L102)：
+
+```python
+r'@Column\(([^)]*)\)\s*private\s+([\w<>]+)\s+(\w+)\s*;'
+```
+
+三处过严：
+1. `@Column\(([^)]*)\)` —— **必须带括号参数**，裸 `@Column` 不匹配
+2. `private` —— 硬编码修饰符，包级/protected 字段不匹配
+3. `(\w+)\s*;` —— **字段名后必须紧跟分号**，带初始化值的字段全部不匹配
+
+## 源码级证据（被测系统只读，未改动）
+
+三个被丢掉的字段**都有显式 `@Column(name=..., nullable=false)`**，只因带初始化值而被丢弃：
+
+| 字段 | 位置 | 声明 |
+|---|---|---|
+| `useFinalPrice` | `BanquetOrder.java:66-67` | `@Column(name="use_final_price", nullable=false)` + `private Boolean useFinalPrice = false;` |
+| `depositCent` | `BanquetOrder.java:72-73` | `@Column(name="deposit_cent", nullable=false)` + `private Long depositCent = 0L;` |
+| `isDeleted` | `BanquetPackage.java:41-42`、`Product.java:43-44`、`Category.java:24-25`、`PackageType.java:24-25` | `@Column(name="is_deleted", nullable=false)` + `private Boolean isDeleted = false;` |
+
+B 实测映射覆盖 **24/59 = 41%**，并确认**不是陈旧产物**（产物比源码新），重跑复现同样 24/59。
+
+## 为什么这条重要（不是普通解析 bug）
+
+丢掉的恰好是**两类最该查的列**：
+
+- **`is_deleted` —— 软删列**。缺它就无法映射软删约束。而我们声称找到的真缺陷之一正是
+  「`PackageService.findPackage` 用 `findByIdAndIsDeletedFalse`，`OrderService.findOrder` 用 `findById` 不带过滤」。
+  **映射层看不见软删列，这类缺陷就只能靠人肉读源码发现，不是管道检出的。**
+- **`deposit_cent` / `use_final_price` —— 金额列**。缺它就无法映射「不能亏钱」这类金额约束。
+
+**所以「业务规则连接 0」有一部分不是覆盖缺口，是我们自己的解析器把字段丢了。**
+这与「无 PRD 输入」是两个独立原因，必须分开记 —— 前者可修，后者要换输入。
+
+## 修复状态：已定位，未执行
+
+一行正则可修（放宽初始化值与修饰符、支持裸 `@Column`）。**但它是依赖型改动**：
+`parse_entities()` → `class_declaration.json` → `capability_map` 等下游产物与断言精确计数的测试。
+需跑全量 + 重生产物 + 核对差值，**不是单轮能收尾的工作**。
+
+Goal 处于 paused，按纪律不启动无法在剩余轮次内验证完成的依赖型重构。
+**证据与修法已固化在此，恢复后可直接执行。** 验收线：映射覆盖从 24/59 提升，
+且 `is_deleted`/`deposit_cent`/`use_final_price` 三列出现在映射中，全量测试绿，下游差值逐条解释。
+
+## 另一条决定性发现（B 提出，待其原始证据）
+
+> **我们自己的 javap 关系网有 `save`/`findById`/`findAll`（28 个 REPO_OP），
+> 正是 GitNexus 缺的那 22 条 → 换 GitNexus 是能力倒退。**
+
+若成立，则 PRODUCT_PLAN v2「用 Apache-2.0 替代图层」的方向要再修正：
+**不是找一个更好的外部图层，而是保留并加强我们已有的字节码关系网。**
+已向 B 索取原始证据，未自行确认前不写进方案。
