@@ -272,6 +272,10 @@ C2 要从目录变成裁判，**必须先有 C3 实测执行**，而 C3 建成�
 
 # 追加：连接率真相 —— 能连的全是技术约束，连不上的全是业务规则（我亲自核实）
 
+> **⚠️ 本节已被下方「更正」节推翻。保留原文以记录错误，不得引用本节数字。**
+> 错因：我量的 `pilot/capability_map.json` 是**陈旧产物**，其记录的三个输入 sha256
+> 与磁盘当前文件**全部不匹配**。我把当前采集器计数与陈旧连接计数混成一张表。
+
 A 说我「精确连接 0 条」是**过时低估**，实测 218 边 / 178 判据已连接。
 我核实：**A 的数字对，我的数字也基本对 —— 我们在量不同的层。两边都不精确。**
 
@@ -397,3 +401,146 @@ Goal 处于 paused，按纪律不启动无法在剩余轮次内验证完成的�
 若成立，则 PRODUCT_PLAN v2「用 Apache-2.0 替代图层」的方向要再修正：
 **不是找一个更好的外部图层，而是保留并加强我们已有的字节码关系网。**
 已向 B 索取原始证据，未自行确认前不写进方案。
+
+---
+
+# 更正：连接率真实数字（重生产物后实测，推翻我上一节）
+
+## 为什么上一节是错的
+
+`pilot/capability_map.json` 的 `reproduce.inputs` 记了三个输入的 sha256。我核对：
+
+| 输入 | 记录值 | 磁盘当前值 | 匹配 |
+|---|---|---|---|
+| `units.json` | `b27b5c90…` | `9a8b5176…` | **否** |
+| `oracles_harvested.json` | `c5c2ba21…` | `82fa1e91…` | **否** |
+| `relation_net.json` | `c0acee4f…` | `b128afaf…` | **否** |
+
+**三个全部不匹配 ⇒ 该产物是陈旧的。** 我却把它的连接计数（278 分母 / 178 连接 / L0 0）
+与**当前**采集器计数（341 / L0 129）拼成一张表发布。**跨版本拼接，结论无效。**
+
+产物自己记 sha256 正是为了防这个，我没查。
+
+## 重生产物（可复现）
+
+```bash
+cd pilot && python3 engine/capability_map.py \
+  --units units.json --oracles oracles_harvested.json --relation-net relation_net.json \
+  --source-root /Users/june/jiuyan/backend/src/main/java \
+  --test-root /Users/june/tests/auto-api/tests --out /tmp/cm_fresh.json
+```
+
+## 真实数字
+
+**271 边** = `bean_validation_cascade` **151** + `field_write` **120**。分母 **341**（与当前采集器一致）。
+
+| 层 | 采集 | 已连接 | 未连接 | 有 enforce 证据 |
+|---|---|---|---|---|
+| L1 注解/DDL 约束 | 152 | **132** | 20 | 8 guard + 级联 |
+| L2 OpenAPI 契约 | 60 | **59** | 1 | 级联 |
+| **L0 业务规则** | **129** | **35（27%）** | **94** | **3** |
+| 合计 | 341 | **226（66%）** | 115 | **136**（其中级联 125） |
+
+**B 的数字精确复现**：L0 **39 条边 / 35 个不同判据**，例
+`doc:AGENTS:284.deposit_cent → OrderService#apply (field_write)`。
+（B 报总边数 199、我重生得 271 —— B 跑的是另一时刻的输入；以可复现的重生成为准。）
+
+## 必须撤回的三条错误结论
+
+1. ~~「L0 业务规则连接 0」~~ → **35/129 已连接（27%）**
+2. ~~「L0 enforce 证据 0」~~ → **3 条有可证明执行证据**
+3. ~~「278 分母 / 178 连接 / 64%」整张表~~ → **跨版本拼接，作废**
+
+**L0 的 3 条 guard 是真证据**，例如：
+
+```json
+{"oracle_id": "doc:AGENTS:284.deposit_cent", "oracle_level": "L0_business_rule",
+ "unit_key": "com.jiuyan.banquet.service.OrderService#apply", "resolution": "field_write",
+ "enforcement": {"kind": "guard", "field": "depositCent", "param": "depositCent",
+                 "op": ">=", "value": 0,
+                 "reference": "com/jiuyan/banquet/service/OrderService.java:124"}}
+```
+
+**「定金不能为负」这条业务规则，代码真的在 `OrderService.java:124` enforce 了，管道也真的证明了。**
+这不是零。把它说成零是**夸大失败** —— 与夸大成功同样违反「不编造」。
+
+## 仍然成立的（与连接率无关，独立核实过）
+
+- **341/341 `gate_eligible=False`，全仓库零处置 True** —— 读的是**当前** `oracles_harvested.json`，成立
+- **输入里没有 PRD**：L0 来源只有 接口清单 78 / AGENTS 21 / 业务校验对照 20 / API 10，成立
+- **20 条 L0 抄自人写的答案册** `业务校验对照.md`，判据通道无「不许从答案取值」守卫，成立
+- **`class_static.py:102` 正则缺陷**（映射 24/59=41%，丢软删列与金额列），源码级成立
+
+## 修正后的商业判断（比原先弱，但准确）
+
+C2 不是「业务规则覆盖 0」，而是：
+
+> **129 条业务规则里 35 条定位到代码（27%），其中只有 3 条拿到可证明的 enforce 证据；
+> 94 条连不上。而这 129 条的来源里没有一份是 PRD，20 条抄自答案册。**
+
+**买主问「实现 PRD 没有」，今天能回答的是「3 条规则有执行证据」，且规则本身不是从 PRD 来的。**
+这仍然不足以卖，但**它是「弱」，不是「零」**。原先的「零」是我用陈旧产物造成的假指控。
+
+## 机制化教训（第三次同类错误，必须变成守卫而不是道歉）
+
+本会话我连续三次在数字上出错：
+1. 递归 walk 跨桶聚合 → 557/424（产物已声明 `denominators_disjoint`）
+2. 「0/129」分母错 → 应区分采集总数 / 进分母数 / 已连接数
+3. **读陈旧产物当当前 truth → L0 连接 0（实际 35）**
+
+**共同根因：报数前不验产物与输入的同一性。** 产物已经提供了 sha256，我不用。
+
+**应加的守卫（恢复后执行，属 DELETION_PLAN 步骤4「修自身缺陷」）**：
+任何对外报数的脚本/流程，**先比对 `reproduce.inputs[*].sha256` 与磁盘当前值**，
+不匹配就**拒绝报数并标 STALE**，而不是静默用旧值。
+这与项目已有的「缺失≠证据」「unknown 不得变 pass」是同一条纪律在产物层的延伸：
+**陈旧产物 ≠ 当前事实，不得静默当成当前事实。**
+
+---
+
+# 追加：v2 §六 的未预算硬阻断（B 指出，我源码级确认）
+
+B 对 v2 的判定是**有条件通过**：诊断逐条复核属实（`gate_eligible` 341/341 False、
+`root_causes` 63、删涌现/司法鉴定/顺序异常/意图层/GitNexus 依赖全部支持）。
+**阻断不在诊断，在 §六 第 2 步「用保留的探针层+台账跑一遍」被当成零成本。**
+
+## 实测：探针层的项目绑定（我已逐条核实源码）
+
+| 位置 | 硬编码内容 | 核实 |
+|---|---|---|
+| [orm_query_probe.py:31](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/orm_query_probe.py#L31) | `SRC_CONTAINER = "jiuyan-backend"` | ✅ |
+| [orm_query_probe.py:32](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/orm_query_probe.py#L32) | `PROBE_CONTAINER = "jiuyan-orm-stats-probe"` | ✅ |
+| [transaction_probe.py:139](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/transaction_probe.py#L139) | `e.startswith("com.jiuyan") or ".banquet." in e` —— **包前缀过滤器** | ✅ |
+| [business_probe.py:100](file:///Users/june/.cc-weixin/workspace/layered-audit/pilot/business_probe.py#L100) 起 | **人工业务不变式 ID**：`BI-ORDER-AMOUNT-EQ-DETAIL-SUM`、`BI-FINAL-AMOUNT-LTE-PACKAGE-PRICE`、`BI-BANQUET-TYPE-MATCH-PACKAGE`、`BI-SNAPSHOT-ITEMS-SUBSET-OF-PACKAGE`、`BI-ADDED-ITEMS-EXIST` | ✅ |
+
+`grep -c -i "jiuyan\|banquet"` 字面计数很低（0–5），**但硬绑定恰好落在产出差异化 findings 的那几个探针上**。
+
+## 换靶成本不是改字符串，是四类供给
+
+1. **容器/实例名**（可派生，但要接线）
+2. **包前缀**（可派生）
+3. **领域请求体**（`banquetType`/`priceCent` 等字段语义 —— 要懂新靶的业务）
+4. **人工业务不变式**（`BI-*` —— **派生不出来，必须人写**）
+
+63 条根因按 `owner_layer`：file 16 / service 14 / class 14 / function 12 / **integration 7**。
+**静态那 42 条较易换靶；动态约 10 条（integration 7 + service_latency 3）每换一靶都要手工重绑**
+—— 而这 10 条**恰是 SonarQube 最难复制的**，也就是唯一有差异化价值的部分。
+
+## 结论：修正 v2 §六 的预算与验收线
+
+**阻断不让事情「根本做不成」，但让「3 天拿到对照数字」不成立。**
+v2 §六 只有 5 步，**无一步是绑定工程**。必须补：
+
+- **新增步骤 0：换靶绑定工程**，明确四类供给各自怎么来、谁写、工作量多少
+- **验收线要分两档报**：静态 42 条的换靶结果 vs 动态 10 条的换靶结果，
+  **不得混报成一个召回率** —— 否则用易换靶的部分掩盖难换靶的部分
+- **人工不变式是不可约输入**（引擎自己也这么说：「人工业务不变式仍是不可约输入」）。
+  换一个陌生靶子，**必须先有人写出那个靶子的业务不变式**，否则动态探针一条也跑不了。
+  **这意味着「无人工介入的自动审计」在动态层不成立**，对外不得如此承诺。
+
+## 另一条安全事实（B 提出，与本项目纪律相关）
+
+`EXPERIMENT_PROTOCOL.md:15` 自写明：**jiuyan 有未提交改动；服务与 PostgreSQL 是共享环境；
+auto-api 会发起数据库 DELETE**。**jiuyan 不是只读沙箱。**
+B 全程只读 + 索引副本。这与 CLAUDE.md「不改被测系统 / 零残留」一致，
+但**方案里把 jiuyan 当可随意跑的靶子是危险的**，换外部靶子反而更安全。
