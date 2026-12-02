@@ -829,6 +829,16 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
         else:
             gaps.append(f"external_calls.py 未成功退出(rc={rc})：{err or '无 stderr'}")
 
+    if spoon:
+        rc, err, tg = run_producer(PILOT_DIR / "triggers.py",
+                                   ["--spoon", str(spoon), "--out", str(up / "triggers.json")],
+                                   up / "triggers.json", env)
+        if rc == 0 and isinstance(tg, dict):
+            info["triggers"] = {"by_family": tg.get("by_family"),
+                                "units": len(tg.get("units") or [])}
+        else:
+            gaps.append(f"triggers.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
     if d["openapi"]:
         # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
         raw = Path(d["openapi"]).read_text(encoding="utf-8")
