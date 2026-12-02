@@ -98,6 +98,18 @@ def main() -> int:
     java_files = list(_walk(root, (".java",)))
     xml_files = list(_walk(root, (".xml",)))
     xml_cfg = sum(1 for p in xml_files if "<bean" in _read(p, 300_000))
+    xml_kinds = Counter()
+    for p in xml_files:
+        t = _read(p, 300_000)
+        if "<mapper " in t and "namespace" in t:
+            xml_kinds["mybatis"] += 1
+        if "<struts" in t:
+            xml_kinds["struts"] += 1
+        if "<web-app" in t:
+            xml_kinds["web.xml"] += 1
+        if "<bean" in t:
+            xml_kinds["spring"] += 1
+    has_xml_config = sum(xml_kinds.values()) > 0
     names = {p.name for p in root.rglob("*") if p.is_file()}
 
     ann: Counter[str] = Counter()
@@ -152,6 +164,8 @@ def main() -> int:
         sources.append(f"DDL {ddl_stmts}")
     if openapi_files:
         sources.append(f"OpenAPI {len(openapi_files)}")
+    if has_xml_config:
+        sources.append("XML 配置 " + "/".join(sorted(xml_kinds)))
     if len(sources) >= 2:
         layers["判据层"] = ("OK", " / ".join(sources))
     elif len(sources) == 1:
@@ -181,10 +195,11 @@ def main() -> int:
         code = 1
 
     notes = []
-    if xml_cfg >= 5 and ann_total == 0:
+    if has_xml_config and ann_total == 0:
         notes.append(
-            f"该工程以 XML 配置为主（{xml_cfg} 个 <bean>）；当前判据采集只读注解，"
-            "需补 XML 提取器才能支持 —— 这是本管道的缺口，不是该仓库的问题"
+            f"该工程以 XML 配置为主（{dict(xml_kinds)}）；已由 xml_extract 第一层覆盖"
+            "（bean 依赖 / MyBatis 表访问 / Struts 与 web.xml 入口）；"
+            "事务边界 <tx:advice>、AOP 切点、filter 顺序尚未覆盖"
         )
     if ann_total and servlet.get("javax") and servlet.get("jakarta"):
         notes.append("javax 与 jakarta 并存，注解全名需分别匹配")

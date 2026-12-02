@@ -50,8 +50,8 @@ def test_full_repo_is_deliverable(tmp_path):
     assert "3" in rep["spring_generation"]
 
 
-def test_xml_only_repo_is_structure_only_and_blames_the_pipeline(tmp_path):
-    # 纯 XML 的 SSM 工程：能出结构，但判据层空 —— 且必须说清这是我们的缺口
+def test_xml_only_repo_counts_xml_as_oracle_source(tmp_path):
+    # 纯 XML 的 SSM 工程：XML 现在是第四个判据来源，不能再判 BLOCKED
     files = {"pom.xml": "<project/>",
              "src/main/java/x/UserService.java": "public class UserService { void add(){} }\n"}
     for n in ("spring-mvc.xml", "applicationContext.xml", "dao.xml", "tx.xml", "service.xml"):
@@ -60,10 +60,24 @@ def test_xml_only_repo_is_structure_only_and_blames_the_pipeline(tmp_path):
 
     code, rep = _run(repo)
     assert code == 2, rep
-    assert rep["product"] == "只能做结构分析"
-    assert rep["layers"]["判据层"]["status"] == "BLOCKED"
+    assert rep["product"] == "只能做结构分析"  # 缺实测层入口
+    assert rep["layers"]["判据层"]["status"] == "缩水", rep["layers"]["判据层"]
+    assert "XML" in rep["layers"]["判据层"]["evidence"]
     assert rep["layers"]["字节码层"]["status"] == "待编译", "有构建文件却没产物，只能说待编译"
-    assert any("本管道的缺口" in n for n in rep["notes"]), "必须区分仓库问题与管道缺口"
+    assert any("xml_extract" in n for n in rep["notes"]), "必须说明 XML 已覆盖到哪一层"
+    assert any("尚未覆盖" in n for n in rep["notes"]), "未覆盖的部分也要说"
+
+
+def test_xml_plus_runtime_is_partial(tmp_path):
+    repo = _mk(tmp_path, {
+        "src/main/java/x/A.java": "public class A {}\n",
+        "src/main/resources/mapper/M.xml": "<mapper namespace='com.o.D'><select id='a'>select * from t</select></mapper>",
+        "Dockerfile": "FROM eclipse-temurin:21\n",
+    })
+    code, rep = _run(repo)
+    assert code == 2, rep
+    assert rep["product"] == "只能做部分验证（判据来源单一）"
+    assert rep["layers"]["判据层"]["status"] == "缩水"
 
 
 def test_no_java_is_not_investable(tmp_path):
