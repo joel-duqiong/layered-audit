@@ -11,7 +11,32 @@ MIG = str(project.migration_dir())
 ENT = str(project.entity_dir())
 OUT = os.path.join(D, "class_declaration.json")
 
-CREATE = re.compile(r"CREATE TABLE\s+(?:IF NOT EXISTS\s+)?[`\"\[]?(\w+)[`\"\]]?\s*\((.*?)\n\)\s*[^;]*;", re.S | re.I)
+CREATE = re.compile(r"CREATE TABLE\s+(?:IF NOT EXISTS\s+)?[`\"\[]?(\w+)[`\"\]]?\s*\(", re.S | re.I)
+
+
+def iter_create_tables(sql: str) -> list[tuple[str, str]]:
+    """按括号配对切出 (表名, 表体)。
+
+    正则切不动真实导出：Quartz 的建表以 `...job_group))` + 换行 + `engine=innodb;` 结尾，
+    结束括号和 PRIMARY KEY 在同一行，「换行后紧跟 )」的写法匹配不到，整份 quartz.sql 归零。
+    """
+    out: list[tuple[str, str]] = []
+    for m in CREATE.finditer(sql):
+        i = m.end() - 1  # 指向 '('
+        depth = 0
+        start = i
+        while i < len(sql):
+            ch = sql[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if depth == 0:
+            out.append((m.group(1), sql[start + 1:i]))
+    return out
 CONSTRAINT = re.compile(r"CONSTRAINT\s+(\w+)\s+(UNIQUE|CHECK|FOREIGN KEY|PRIMARY KEY)\s*(\([^)]*\)|[^,]*)", re.I)
 COLUMN = re.compile(r"^\s*[`\"\[]?(\w+)[`\"\]]?\s+([A-Za-z]+(?:\([^)]*\))?)(.*)$", re.I | re.M)
 # MySQL 导出的表内约束/索引行：不是列定义，跳过（PRIMARY KEY (`id`)、KEY `idx` (...) 等）
@@ -23,8 +48,7 @@ def parse_ddl():
     tables, indexes = {}, []
     for f in sorted(glob.glob(os.path.join(MIG, "*.sql"))):
         sql = open(f).read()
-        for m in CREATE.finditer(sql):
-            name, body = m.group(1), m.group(2)
+        for name, body in iter_create_tables(sql):
             t = {"columns": {}, "constraints": {}}
             for line in body.splitlines():
                 line = line.strip().rstrip(",")

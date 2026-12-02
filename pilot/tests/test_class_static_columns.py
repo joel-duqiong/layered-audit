@@ -102,7 +102,6 @@ public class T {
 
 
 def test_mysql_dump_with_backticks_and_table_options(tmp_path, monkeypatch):
-    """国内项目最常见的 MySQL 导出格式：反引号、AUTO_INCREMENT、) ENGINE=...;"""
     mig = tmp_path / "sql"
     _write(mig, "dump.sql", """
 CREATE TABLE `user` (
@@ -120,3 +119,22 @@ CREATE TABLE `user` (
     assert {"id", "name", "email"} <= set(cols), cols
     assert cols["name"]["not_null"] is True
     assert "PRIMARY" not in cols, "独立的 PRIMARY KEY 行不该被当成列"
+
+
+def test_quartz_style_create_table(tmp_path, monkeypatch):
+    """Quartz 的建表以 `...))` + 换行 + `engine=innodb;` 结尾 ——
+    结束括号和 PRIMARY KEY 同行，正则切不动，整份 quartz.sql 曾归零。"""
+    mig = tmp_path / "sql"
+    _write(mig, "quartz.sql", """
+create table qrtz_job_details(
+sched_name varchar(120) not null,
+job_name varchar(200) not null,
+primary key (sched_name, job_name))
+engine=innodb;
+""")
+    monkeypatch.setattr(cs, "MIG", str(mig))
+    tables, _ = cs.parse_ddl()
+    assert "qrtz_job_details" in tables, tables
+    cols = tables["qrtz_job_details"]["columns"]
+    assert cols["sched_name"]["not_null"] is True
+    assert "PRIMARY" not in cols

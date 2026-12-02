@@ -371,6 +371,17 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
                          entity=_simple(entity), field=field,
                          column=col.get("column"), table=rec.get("table"))
 
+    # 纯 SQL 访问的表（如 Quartz）没有 JPA 实体，字段作用域会整块缺失。
+    # 用列名建字段节点，entity 记表名 —— 只是「作用域定位」，不代表有实体类。
+    jpa_tables = {rec.get("table") for rec in jpa.values() if rec.get("table")}
+    for table, rec in ddl.items():
+        if table in jpa_tables:
+            continue
+        for column in (rec.get("columns") or {}):
+            add_node(f"field:{table}.{column}", "ENTITY_FIELD",
+                     entity=table, field=column, column=column, table=table,
+                     note="无 JPA 实体，字段节点由 DDL 列派生")
+
     # ---- 只被调用、没被声明的仓储方法 ----
     # Spring Data 的仓储接口通常不声明方法（继承自 JpaRepository），
     # 但调用点照样打在它身上 —— 写汇就藏在这些调用点上，
