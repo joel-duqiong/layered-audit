@@ -495,6 +495,23 @@ def normalize_openapi(raw: str) -> tuple[dict[str, Any], str, str | None]:
 
 MAPPING_VERBS = {"GetMapping": "get", "PostMapping": "post", "PutMapping": "put",
                  "DeleteMapping": "delete", "PatchMapping": "patch"}
+
+
+def entry_verb_of(simple: str, raw: str) -> str | None:
+    """注解名 → HTTP 动词。
+
+    覆盖三类：标准动词；**自定义组合注解**（`AnonymousGetMapping` 这类，按后缀认）；
+    带 `method=` 的 RequestMapping。不带 `method=` 的 RequestMapping 是类级基路径，返回 None。
+    """
+    if simple in MAPPING_VERBS:
+        return MAPPING_VERBS[simple]
+    for verb in ("get", "post", "put", "delete", "patch"):
+        if simple.endswith(verb.capitalize() + "Mapping"):
+            return verb
+    if simple.endswith("RequestMapping"):
+        m = re.search(r"method\s*=\s*\[?\s*(?:RequestMethod\.)?([A-Z]+)", raw or "")
+        return m.group(1).lower() if m else None
+    return None
 _ANN_VALUE = re.compile(r'(?:value|path)\s*=\s*(\[[^\]]*\]|"[^"]*")')
 _ANN_STR = re.compile(r'"([^"]*)"')
 _TAG_NAME = re.compile(r'name\s*=\s*"([^"]*)"')
@@ -534,14 +551,22 @@ def synthesize_entry_contract(fn_decl: dict[str, Any]) -> tuple[dict[str, Any], 
         if not simple.endswith("Controller"):
             continue
         info["controllers"] += 1
-        mappings = [(f, a) for f in fs for a in (f.get("annotations") or [])
-                    if a.get("type", "").rsplit(".", 1)[-1] in MAPPING_VERBS]
+        mappings = []
+        bases_raw_set = set()
+        for f in fs:
+            for a in f.get("annotations") or []:
+                simple_a = a.get("type", "").rsplit(".", 1)[-1]
+                raw_a = a.get("raw") or ""
+                verb = entry_verb_of(simple_a, raw_a)
+                if verb:
+                    mappings.append((f, a, verb))
+                elif simple_a.endswith("RequestMapping"):
+                    bases_raw_set.add(raw_a)
         if not mappings:
             info["controllers_without_mapping"].append(cls)
             continue
-        bases_raw = sorted({(a.get("raw") or "") for f in fs for a in (f.get("annotations") or [])
-                            if a.get("type", "").rsplit(".", 1)[-1] == "RequestMapping"})
-        if len(bases_raw) > 1 or any("method" in r for r in bases_raw):
+        bases_raw = sorted(bases_raw_set)
+        if len(bases_raw) > 1:
             info["ambiguous_classes"].append({"class": cls, "request_mapping_raw": bases_raw})
             continue
         bases = (annotation_paths(bases_raw[0]) if bases_raw else [""]) or [""]
@@ -552,8 +577,7 @@ def synthesize_entry_contract(fn_decl: dict[str, Any]) -> tuple[dict[str, Any], 
                     m = _TAG_NAME.search(a.get("raw") or "")
                     if m:
                         tag = m.group(1)
-        for f, a in mappings:
-            verb = MAPPING_VERBS[a["type"].rsplit(".", 1)[-1]]
+        for f, a, verb in mappings:
             for sub in annotation_paths(a.get("raw")) or [""]:
                 for base in bases:
                     path = join_entry_path(base, sub)

@@ -49,7 +49,8 @@ def build_fn(model: dict) -> dict:
     functions = []
     for c in classes:
         kind = c.get("kind", "class")
-        for m in c.get("methods") or []:
+        class_anns = [_raw_annotation(a) for a in c.get("annotations") or []]
+        for idx, m in enumerate(c.get("methods") or []):
             mods = m.get("modifiers", "")
             # 接口/注解的方法在 Java 里隐含 public；Spoon 常给空修饰符，
             # 若原样传下去会被成员声明读成 package_private，导致大面积假「封装穿透」
@@ -66,6 +67,12 @@ def build_fn(model: dict) -> dict:
                 (internal if fqcn in project else external).append(target)
             side_effects = [t for t in internal
                             if SIMPLE(t.rpartition(".")[0]).endswith("Repository")]
+            # javap 产物把类级注解挂在某个方法记录上；Spoon 挂在类上。
+            # 入口契约推导按前者写，所以这里把类级注解并到第一个方法，避免基路径全空。
+            anns = [_raw_annotation(a) for a in m.get("annotations") or []]
+            if idx == 0 and class_anns:
+                have = {(a["type"], a["raw"]) for a in anns}
+                anns = class_anns + [a for a in anns if (a["type"], a["raw"]) not in have]
             functions.append({
                 "class": c["fqcn"],
                 "method": m["name"],
@@ -74,7 +81,7 @@ def build_fn(model: dict) -> dict:
                 "params": [p.get("type", "") for p in m.get("params") or []],
                 "arity": len(m.get("params") or []),
                 "caught_exceptions": [],
-                "annotations": [_raw_annotation(a) for a in m.get("annotations") or []],
+                "annotations": anns,
                 "method_reference_calls": [],
                 "internal_calls": sorted(set(internal)),
                 "external_calls": sorted(set(external)),

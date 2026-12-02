@@ -258,11 +258,16 @@ def test_ambiguous_requestmapping_is_reported_not_guessed():
     assert doc["paths"] == {}, "分不清类级基路径却仍造出了绑定"
 
 
-def test_requestmapping_with_method_attribute_is_ambiguous():
-    decl = _fn_decl(_fn(CONTROLLER, "a", ("GetMapping", ""),
-                        ("RequestMapping", 'value=["/api/x"],method=[GET]')))
+def test_requestmapping_with_method_attribute_is_a_method_level_mapping():
+    """2026-12-03 契约变更：带 method= 的 RequestMapping 是**方法级**映射。
+
+    实测 eladmin：5 处这种写法，旧逻辑把整个类判成 ambiguous 丢掉，
+    连带该控制器其余接口全没了（入口绑定 52/142、路径冲突 85 条）。
+    """
+    decl = _fn_decl(_fn(CONTROLLER, "a", ("RequestMapping", 'value=["/api/x"],method=[GET]')))
     doc, info = ae.synthesize_entry_contract(decl)
-    assert info["ambiguous_classes"] and doc["paths"] == {}
+    assert info["ambiguous_classes"] == []
+    assert "get" in doc["paths"]["/api/x"]
 
 
 def test_controller_without_mapping_is_reported_not_filled_with_empty_binding():
@@ -323,6 +328,16 @@ def test_bind_entries_handles_plural_ies_and_hyphenated_resources():
     assert bindings["GET /api/categories"] == "x.CategoryController#list"
     assert bindings["GET /api/package-types"] == "x.PackageTypeController#list"
     assert bindings["GET /api/products"] == "x.ProductController#list"
+
+
+def test_entry_verb_covers_custom_annotations_and_request_mapping():
+    """实测 eladmin：自定义 @AnonymousGetMapping 11 处、@RequestMapping(method=…) 5 处。
+    不认这两类，整个控制器的基路径会变空、几十个接口挤到 '/'。"""
+    assert ae.entry_verb_of("GetMapping", "") == "get"
+    assert ae.entry_verb_of("AnonymousPutMapping", "") == "put"
+    assert ae.entry_verb_of("RequestMapping", "@RequestMapping(method=RequestMethod.DELETE)") == "delete"
+    assert ae.entry_verb_of("RequestMapping", '@RequestMapping(value="/api")') is None, "无 method= 是类级基路径"
+    assert ae.entry_verb_of("SomeRandomAnnotation", "") is None
 
 
 def test_synthesized_contract_carries_no_schema_and_is_not_harvested(tmp_path, monkeypatch):
