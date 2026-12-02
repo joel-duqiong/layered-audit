@@ -1,0 +1,382 @@
+{
+ "schema": "bean-view/1",
+ "counts": {
+  "beans": 1,
+  "config_classes": 2,
+  "beans_with_consumer": 0,
+  "beans_without_consumer": 1
+ },
+ "scope": "只认 @Bean 生产；XML <bean> 由 xml_extract 覆盖；@Component 扫描不产生「谁创建」的信息",
+ "limitations": [
+  "无消费者 ≠ 死代码：可能是框架消费（如 OpenAPI 由 springdoc 使用）或运行期按名查找",
+  "消费判定只看参数类型与对该类型的调用，反射/泛型注入可能漏"
+ ],
+ "config_classes": [
+  "com.jiuyan.banquet.config.OpenApiConfig",
+  "com.jiuyan.banquet.config.WebConfig"
+ ],
+ "beans": [
+  {
+   "producer": "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI",
+   "bean_type": "io.swagger.v3.oas.models.OpenAPI",
+   "config_class": "com.jiuyan.banquet.config.OpenApiConfig",
+   "file": "",
+   "consumers": [],
+   "consumer_basis": "参数类型 / 对该类型的方法调用",
+   "note": "仓库内无消费者：可能由框架消费，或用 ApplicationContext 运行期查找"
+  }
+ ],
+ "wiring": [
+  {
+   "class": "com.jiuyan.banquet.config.ApiResponseAdvice",
+   "file": "src/main/java/com/jiuyan/banquet/config/ApiResponseAdvice.java",
+   "fields": [
+    {
+     "type": "ZoneId",
+     "field": "SHANGHAI",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.config.SeedAssetInitializer",
+   "file": "src/main/java/com/jiuyan/banquet/config/SeedAssetInitializer.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "Path",
+     "field": "uploadRoot",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.config.TraceContext",
+   "file": "src/main/java/com/jiuyan/banquet/config/TraceContext.java",
+   "fields": [
+    {
+     "type": "ThreadLocal",
+     "field": "TRACE_ID",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.config.TraceIdFilter",
+   "file": "src/main/java/com/jiuyan/banquet/config/TraceIdFilter.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.controller.CategoryController",
+   "file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+   "fields": [
+    {
+     "type": "CategoryService",
+     "field": "categoryService",
+     "kind": "SVC_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.controller.OrderController",
+   "file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+   "fields": [
+    {
+     "type": "OrderService",
+     "field": "orderService",
+     "kind": "SVC_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.controller.PackageController",
+   "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+   "fields": [
+    {
+     "type": "PackageService",
+     "field": "packageService",
+     "kind": "SVC_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.controller.PackageTypeController",
+   "file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+   "fields": [
+    {
+     "type": "PackageTypeService",
+     "field": "packageTypeService",
+     "kind": "SVC_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.controller.ProductController",
+   "file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+   "fields": [
+    {
+     "type": "ProductService",
+     "field": "productService",
+     "kind": "SVC_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.controller.UploadController",
+   "file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+   "fields": [
+    {
+     "type": "UploadService",
+     "field": "uploadService",
+     "kind": "SVC_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.entity.BanquetOrder",
+   "file": "src/main/java/com/jiuyan/banquet/entity/BanquetOrder.java",
+   "fields": [
+    {
+     "type": "BanquetPackage",
+     "field": "banquetPackage",
+     "kind": null
+    },
+    {
+     "type": "JsonNode",
+     "field": "packageSnapshot",
+     "kind": null
+    },
+    {
+     "type": "JsonNode",
+     "field": "addedItemsSnapshot",
+     "kind": null
+    },
+    {
+     "type": "OrderStatus",
+     "field": "status",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.entity.PackageItem",
+   "file": "src/main/java/com/jiuyan/banquet/entity/PackageItem.java",
+   "fields": [
+    {
+     "type": "BanquetPackage",
+     "field": "banquetPackage",
+     "kind": null
+    },
+    {
+     "type": "Product",
+     "field": "product",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.entity.Product",
+   "file": "src/main/java/com/jiuyan/banquet/entity/Product.java",
+   "fields": [
+    {
+     "type": "Category",
+     "field": "category",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.exception.BusinessException",
+   "file": "src/main/java/com/jiuyan/banquet/exception/BusinessException.java",
+   "fields": [
+    {
+     "type": "ErrorCode",
+     "field": "errorCode",
+     "kind": null
+    },
+    {
+     "type": "HttpStatus",
+     "field": "status",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+   "file": "src/main/java/com/jiuyan/banquet/exception/GlobalExceptionHandler.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "ZoneId",
+     "field": "SHANGHAI",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.service.CategoryService",
+   "file": "src/main/java/com/jiuyan/banquet/service/CategoryService.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "CategoryRepository",
+     "field": "categoryRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "ProductRepository",
+     "field": "productRepository",
+     "kind": "REPO_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.service.OrderService",
+   "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "ZoneId",
+     "field": "SHANGHAI",
+     "kind": null
+    },
+    {
+     "type": "DateTimeFormatter",
+     "field": "ORDER_NO_TIME",
+     "kind": null
+    },
+    {
+     "type": "OrderRepository",
+     "field": "orderRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "BanquetPackageRepository",
+     "field": "packageRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "ProductRepository",
+     "field": "productRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "ObjectMapper",
+     "field": "objectMapper",
+     "kind": null
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.service.PackageService",
+   "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "BanquetPackageRepository",
+     "field": "packageRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "ProductRepository",
+     "field": "productRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "PackageTypeRepository",
+     "field": "packageTypeRepository",
+     "kind": "REPO_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.service.PackageTypeService",
+   "file": "src/main/java/com/jiuyan/banquet/service/PackageTypeService.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "PackageTypeRepository",
+     "field": "packageTypeRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "BanquetPackageRepository",
+     "field": "packageRepository",
+     "kind": "REPO_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.service.ProductService",
+   "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "ProductRepository",
+     "field": "productRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "CategoryRepository",
+     "field": "categoryRepository",
+     "kind": "REPO_OP"
+    },
+    {
+     "type": "PackageItemRepository",
+     "field": "packageItemRepository",
+     "kind": "REPO_OP"
+    }
+   ]
+  },
+  {
+   "class": "com.jiuyan.banquet.service.UploadService",
+   "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+   "fields": [
+    {
+     "type": "Logger",
+     "field": "log",
+     "kind": null
+    },
+    {
+     "type": "Path",
+     "field": "uploadRoot",
+     "kind": null
+    }
+   ]
+  }
+ ]
+}
