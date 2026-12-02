@@ -203,7 +203,7 @@ COMPONENT_SUFFIXES = (
 )
 
 
-def _classify(simple: str) -> str | None:
+def _classify(simple: str, kind: str | None = None) -> str | None:
     # `XxxServiceImpl` / `XxxRepositoryImpl` 是主流写法；只认裸后缀会把整个实现层丢掉
     # （eladmin 实测：Service 全叫 *ServiceImpl，写库链因此全断）。
     if simple.endswith(("Controller", "ControllerImpl")):
@@ -211,6 +211,10 @@ def _classify(simple: str) -> str | None:
     if simple.endswith(("Service", "ServiceImpl")):
         return "SVC_OP"
     if simple.endswith(("Repository", "RepositoryImpl")):
+        return "REPO_OP"
+    # MyBatis 约定：DAO 是 *Mapper / *Dao 接口（newbee-mall 实测）。
+    # 只对**接口**这么判 —— MapStruct 之类的 DTO 转换器是类，不是数据访问层。
+    if kind == "interface" and simple.endswith(("Mapper", "Dao")):
         return "REPO_OP"
     if simple.endswith(COMPONENT_SUFFIXES):
         return "COMPONENT"
@@ -353,7 +357,7 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
     # ---- 节点 ----
     for (cls, method), f in by_cm.items():
         simple = _simple(cls)
-        ntype = _classify(simple)
+        ntype = _classify(simple, f.get("class_kind"))
         if not ntype and _is_http_client(f):
             ntype = "HTTP_CLIENT"
         if not ntype:
@@ -831,6 +835,20 @@ def _enrich_data_targets(net: dict[str, Any], base: Path) -> None:
                                   "evidence": "sql-text", "access": acc,
                                   "statement": str(ev.get("text", ""))[:120]})
                     added["sql_edges"] += 1
+
+    xe = base / "xml_edges.json"
+    if xe.exists():
+        doc = json.loads(xe.read_text(encoding="utf-8"))
+        for e in doc.get("edges") or []:
+            src, dst, etype = e.get("from"), e.get("to"), e.get("type")
+            if etype not in ("WRITES", "READS") or src not in nodes or dst not in nodes:
+                continue
+            if any(x["from"] == src and x["to"] == dst and x["type"] == etype for x in edges):
+                continue
+            edges.append({"from": src, "to": dst, "type": etype,
+                          "evidence": e.get("evidence", "xml"), "access":
+                          "write" if etype == "WRITES" else "read"})
+            added["sql_edges"] += 1
 
     da = base / "data_access.json"
     if da.exists():

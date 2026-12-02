@@ -94,6 +94,7 @@ def build_fn(model: dict) -> dict:
                 "null_guard_count": 0,
                 "throws_business_exception": False,
                 "file": c.get("file", ""),
+                "class_kind": kind,
             })
     return {
         "meta": {

@@ -73,8 +73,32 @@ _RE_IF_MAXMB = re.compile(r"最大\s*(\d+)\s*MB")
 _RE_IF_DEFAULT = re.compile(r"([A-Za-z]\w*)\s*默认\s*(true|false|[A-Za-z]\w*)")
 
 # DDL 里能转录成可执行原语的约束形态
-_RE_CREATE = re.compile(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][\w.]*)\s*\((.*?)\)\s*;",
-                        re.IGNORECASE | re.DOTALL)
+_RE_CREATE = re.compile(
+    r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`\"\[]?([A-Za-z_][\w.]*)[`\"\]]?\s*\(", re.IGNORECASE)
+
+
+def _iter_create_tables(text: str):
+    """按括号配对切出 (表名, 表体, 表体起点)。
+
+    正则切不动真实导出：MySQL 反引号表名、`varchar(255)` 嵌套括号、
+    Quartz 的 `...))` + engine 结尾 —— 旧写法在 newbee-mall 上一条都匹配不到，
+    导致整份 schema 的 NOT NULL / UNIQUE 判据归零。
+    """
+    for m in _RE_CREATE.finditer(text):
+        i = m.end() - 1
+        depth = 0
+        start = i
+        while i < len(text):
+            ch = text[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if depth == 0:
+            yield m.group(1), text[start + 1:i], start + 1
 _RE_CONSTRAINT_CHECK = re.compile(r"CONSTRAINT\s+(\w+)\s+CHECK\s*\((.+?)\)\s*(?:,|$)", re.IGNORECASE)
 _RE_CONSTRAINT_UNIQUE = re.compile(r"CONSTRAINT\s+(\w+)\s+UNIQUE\s*\(([^)]+)\)", re.IGNORECASE)
 _RE_CONSTRAINT_FK = re.compile(
@@ -86,8 +110,9 @@ _RE_NOT_NULL = re.compile(r"\bNOT\s+NULL\b", re.IGNORECASE)
 _RE_STRING_TYPE = re.compile(r"\b(?:VARCHAR|CHARACTER|CHAR|TEXT|CLOB|STRING)\b", re.IGNORECASE)
 _RE_UNIQUE_INLINE = re.compile(r"\bUNIQUE\b", re.IGNORECASE)
 _RE_DEFAULT = re.compile(r"\bDEFAULT\s+('(?:[^']|'')*'|-?\d+(?:\.\d+)?|TRUE|FALSE|NULL)\b", re.IGNORECASE)
-_RE_COL = re.compile(r"^\s*(\w+)\s+([A-Za-z]+(?:\s*\([^)]*\))?(?:\s+[A-Za-z]+)*)")
-_RE_COL_SKIP = re.compile(r"^\s*(CONSTRAINT|PRIMARY|FOREIGN|UNIQUE|CHECK)\b", re.IGNORECASE)
+_RE_COL = re.compile(r"^\s*[`\"\[]?(\w+)[`\"\]]?\s+([A-Za-z]+(?:\s*\([^)]*\))?(?:\s+[A-Za-z]+)*)")
+_RE_COL_SKIP = re.compile(r"^\s*[`\"\[]?(CONSTRAINT|PRIMARY|FOREIGN|UNIQUE|CHECK|KEY|INDEX|FULLTEXT)\b",
+                          re.IGNORECASE)
 
 # Bean Validation：注解 → 可执行原语。只收声明式校验，不收 @Transactional 之类
 _ANNOTATIONS: dict[str, str] = {
@@ -206,9 +231,7 @@ def harvest_ddl(paths: list[Path]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
-        for m in _RE_CREATE.finditer(text):
-            table, body = m.group(1), m.group(2)
-            body_start = m.start(2)
+        for table, body, body_start in _iter_create_tables(text):
             for cm in _RE_CONSTRAINT_CHECK.finditer(body):
                 assertion = _expr_to_assert(cm.group(2))
                 if assertion is None:
@@ -806,9 +829,7 @@ def ddl_column_tables(paths: list[Path]) -> dict[str, list[dict[str, str]]]:
     colmap: dict[str, list[dict[str, str]]] = {}
     for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
-        for m in _RE_CREATE.finditer(text):
-            table, body = m.group(1), m.group(2)
-            body_start = m.start(2)
+        for table, body, body_start in _iter_create_tables(text):
             offset = 0
             for raw in body.split("\n"):
                 line_pos = body_start + offset

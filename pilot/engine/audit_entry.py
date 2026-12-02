@@ -61,6 +61,9 @@ def discover(repo: Path) -> dict[str, Any]:
             test_roots.append(cur_p)
         if cur_p.name in ("migration", "migrations", "sql", "db"):
             migrations.extend(sorted(cur_p.rglob("*.sql")))
+        # 很多项目把整库脚本直接放 src/main 下（newbee-mall: src/main/resources/xxx_schema.sql）
+        if cur_p.name == "main" and cur_p.parent.name == "src":
+            migrations.extend(sorted(cur_p.rglob("*.sql")))
         if cur_p.name == "docs":
             docs_dirs.append(cur_p)
         for f in sorted(files):
@@ -828,6 +831,16 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
                                       "destinations": ec.get("destinations")}
         else:
             gaps.append(f"external_calls.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
+    # ---- XML 配置（老项目 / MyBatis 映射）：与 Spoon 无关，一律跑 ----
+    rc, err, xe = run_producer(PILOT_DIR / "xml_extract.py",
+                               [str(repo), "--out", str(up / "xml_edges.json")],
+                               up / "xml_edges.json", env)
+    if rc == 0 and isinstance(xe, dict):
+        info["xml_edges"] = {"edges": len(xe.get("edges") or []),
+                             "by_type": (xe.get("counts") or {}).get("by_type")}
+    elif rc != 2:  # rc=2 表示没查到配置，属正常
+        gaps.append(f"xml_extract.py 未成功退出(rc={rc})：{err or '无 stderr'}")
 
     if spoon:
         rc, err, tg = run_producer(PILOT_DIR / "triggers.py",
