@@ -4158,7 +4158,7 @@
    "excluded_field_mismatch": 0
   },
   "suspect_write_edges": 0,
-  "derives_edges_excluded": 25,
+  "derives_edges_excluded": 44,
   "ddl_table_only_no_field_oracles": 14,
   "notes": [
    "足迹未知 → unknown，不计入不相交；known-empty × unknown 可判不相交（空足迹与任何足迹不交）",

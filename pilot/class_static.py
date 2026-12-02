@@ -99,8 +99,10 @@ def parse_entities():
         tbl = re.search(r'@Table\(name\s*=\s*"(\w+)"\)', src)
         cols = []
         for cm in re.finditer(
-                r'@Column\(([^)]*)\)\s*private\s+([\w<>]+)\s+(\w+)\s*;', src):
-            args, jtype, field = cm.group(1), cm.group(2), cm.group(3)
+                r'@Column\b(?:\s*\(([^)]*)\))?\s*'
+                r'(?:(?:public|protected|private|static|final|transient|volatile)\s+)*'
+                r'([\w<>\[\].]+)\s+(\w+)\s*(?:=[^;]*)?;', src):
+            args, jtype, field = cm.group(1) or "", cm.group(2), cm.group(3)
             nm = re.search(r'name\s*=\s*"(\w+)"', args)
             cols.append({"field": field,
                          "column": nm.group(1) if nm else default_column_name(field),
@@ -115,7 +117,21 @@ def parse_entities():
         out[cls.group(1)] = {"file": os.path.basename(f),
                              "table": tbl.group(1) if tbl else default_table_name(cls.group(1)),
                              "table_explicit": bool(tbl),
-                             "columns": cols, "extends_mapped_superclass": base}
+                             "columns": cols, "extends_mapped_superclass": base,
+                             "superclass": ext.group(1) if ext else None,
+                             "mapped_superclass": "@MappedSuperclass" in src}
+
+    # 合并父类（@MappedSuperclass）的列：不合并的话 orders/products 会缺 created_at/updated_at，
+    # 「这张表有哪些列」就不完整。判定用父类自身的注解，不依赖迁移文件。
+    for info in out.values():
+        parent = info.get("superclass")
+        if parent and parent in out and out[parent].get("mapped_superclass"):
+            have = {c["column"] for c in info["columns"]}
+            inherited = [c for c in out[parent]["columns"] if c["column"] not in have]
+            if inherited:
+                info["columns"] = inherited + info["columns"]
+                info["columns_from_parent"] = [c["column"] for c in inherited]
+                info["extends_mapped_superclass"] = True
     return out
 
 def main():

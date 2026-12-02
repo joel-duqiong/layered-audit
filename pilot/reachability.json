@@ -93,7 +93,8 @@
    "entry_kinds": [],
    "writes": [],
    "derives": [
-    "Category.name"
+    "Category.name",
+    "Category.sortOrder"
    ],
    "callers": 0
   },
@@ -255,7 +256,8 @@
    "entry_kinds": [],
    "writes": [],
    "derives": [
-    "PackageType.name"
+    "PackageType.name",
+    "PackageType.sortOrder"
    ],
    "callers": 0
   },
@@ -816,7 +818,9 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "Category.isDeleted"
+   ],
    "callers": 1
   },
   {
@@ -828,7 +832,9 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "Category.isDeleted"
+   ],
    "callers": 1
   },
   {
@@ -849,7 +855,8 @@
    "entry_kinds": [],
    "writes": [],
    "derives": [
-    "Category.name"
+    "Category.name",
+    "Category.sortOrder"
    ],
    "callers": 0
   },
@@ -933,12 +940,15 @@
     "BanquetOrder.banquetType",
     "BanquetOrder.customerName",
     "BanquetOrder.customerPhone",
+    "BanquetOrder.depositCent",
     "BanquetOrder.finalPriceCent",
     "BanquetOrder.packageSnapshot",
     "BanquetOrder.planTotalCent",
+    "BanquetOrder.remark",
     "BanquetOrder.reservationTime",
     "BanquetOrder.status",
-    "BanquetOrder.tableCount"
+    "BanquetOrder.tableCount",
+    "BanquetOrder.useFinalPrice"
    ],
    "callers": 2
   },
@@ -1237,7 +1247,9 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "BanquetPackage.isActive"
+   ],
    "callers": 1
   },
   {
@@ -1249,7 +1261,10 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "BanquetPackage.isActive",
+    "BanquetPackage.isDeleted"
+   ],
    "callers": 1
   },
   {
@@ -1275,7 +1290,9 @@
    "writes": [],
    "derives": [
     "BanquetPackage.banquetType",
+    "BanquetPackage.description",
     "BanquetPackage.imageUrl",
+    "BanquetPackage.isActive",
     "BanquetPackage.name",
     "BanquetPackage.priceCent"
    ],
@@ -1446,7 +1463,9 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "PackageType.isDeleted"
+   ],
    "callers": 1
   },
   {
@@ -1458,7 +1477,9 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "PackageType.isDeleted"
+   ],
    "callers": 1
   },
   {
@@ -1479,7 +1500,8 @@
    "entry_kinds": [],
    "writes": [],
    "derives": [
-    "PackageType.name"
+    "PackageType.name",
+    "PackageType.sortOrder"
    ],
    "callers": 0
   },
@@ -1528,7 +1550,9 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "Product.isActive"
+   ],
    "callers": 1
   },
   {
@@ -1540,7 +1564,10 @@
     "http"
    ],
    "writes": [],
-   "derives": [],
+   "derives": [
+    "Product.isActive",
+    "Product.isDeleted"
+   ],
    "callers": 1
   },
   {
@@ -1577,7 +1604,9 @@
    ],
    "writes": [],
    "derives": [
+    "Product.description",
     "Product.imageUrl",
+    "Product.isActive",
     "Product.name",
     "Product.priceCent",
     "Product.unit"
