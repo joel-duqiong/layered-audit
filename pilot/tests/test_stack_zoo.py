@@ -56,6 +56,8 @@ def test_orm_families_are_all_recognized():
         "org.beetl.sql.core.SQLManager#insert": "beetlsql",
         "com.jfinal.plugin.activerecord.Db#save": "jfinal",
         "org.nutz.dao.Dao#insert": "nutz",
+        "com.jfinal.plugin.activerecord.Db#query": "jfinal",
+        "com.jfinal.plugin.activerecord.Model#save": "jfinal",
         "org.springframework.data.mongodb.core.MongoTemplate#insert": "mongo",
         "org.springframework.data.redis.core.ValueOperations#set": "redis",
         "org.elasticsearch.client.RestHighLevelClient#index": "elasticsearch",

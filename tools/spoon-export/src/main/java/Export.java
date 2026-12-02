@@ -148,16 +148,22 @@ public final class Export {
                         }
                     } catch (Throwable ignored) {
                     }
-                    if (target == null) {
-                        try {
-                            CtTypeReference<?> decl = ex.getDeclaringType();
-                            if (decl != null) target = decl.getQualifiedName() + "#" + ex.getSimpleName();
-                        } catch (Throwable ignored) {
-                            // 未解析时沉默，下面记 resolved=false
-                        }
+                    String declared = null;
+                    try {
+                        CtTypeReference<?> decl = ex.getDeclaringType();
+                        if (decl != null) declared = decl.getQualifiedName() + "#" + ex.getSimpleName();
+                    } catch (Throwable ignored) {
                     }
+                    if (target == null) target = declared;
                     if (target == null) target = "?" + "#" + ex.getSimpleName();
                     if (seen.add(target)) calls.add(target);
+                    // 继承来的框架方法（如 JFinal Model#save、JpaRepository#save）：
+                    // 接收者类型是项目类，但语义在声明类上。两者都留，否则框架语义会丢。
+                    if (declared != null && !declared.equals(target)
+                            && !projectClasses.contains(declared.split("#")[0])
+                            && seen.add(declared)) {
+                        calls.add(declared);
+                    }
                 }
                 mn.set("calls", calls);
 

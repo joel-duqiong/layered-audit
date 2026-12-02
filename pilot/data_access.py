@@ -78,7 +78,10 @@ RULES: list[tuple[str, str, str, str, str]] = [
     # ---- 其它常见 ORM/DB 工具 ----
     ("beetlsql", "write", r"(SQLManager|SQLManagerStyle)$",
      r"^(insert|insertBatch|updateById|update|deleteById|delete|executeUpdate)$", "framework_contract"),
-    ("jfinal", "write", r"^Db$", r"^(save|update|delete|execute)$", "framework_contract"),
+    ("jfinal", "write", r"^Db$", r"^(save|update|delete|execute|batch|batchSave|batchUpdate)$", "framework_contract"),
+    ("jfinal", "read", r"^Db$", r"^(query|find|findFirst|findById|paginate|count|queryLong|queryStr)$", "framework_contract"),
+    # ActiveRecord 的实例方法继承自 Model；声明侧用 Model 兜底，接收者侧仍是具体实体
+    ("jfinal", "write", r"^Model$", r"^(save|update|delete)$", "framework_contract"),
     ("nutz", "write", r"(^Dao$|NutDao|DaoExt)$", r"^(insert|fastInsert|update|delete)$", "framework_contract"),
 
     # ---- MongoDB ----
