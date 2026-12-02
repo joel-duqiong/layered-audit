@@ -99,7 +99,7 @@ public final class Export {
                 ObjectNode fn = om.createObjectNode();
                 fn.put("name", f.getSimpleName());
                 fn.put("type", f.getType() == null ? "" : f.getType().getQualifiedName());
-                fn.put("modifiers", f.getModifiers().toString());
+                fn.put("modifiers", mods(f.getModifiers()));
                 fn.set("annotations", annotations(f.getAnnotations()));
                 fields.add(fn);
             }
@@ -110,7 +110,7 @@ public final class Export {
                 ObjectNode mn = om.createObjectNode();
                 mn.put("name", m.getSimpleName());
                 mn.put("return", m.getType() == null ? "" : m.getType().getQualifiedName());
-                mn.put("modifiers", m.getModifiers().toString());
+                mn.put("modifiers", mods(m.getModifiers()));
                 mn.set("annotations", annotations(m.getAnnotations()));
                 ArrayNode params = om.createArrayNode();
                 for (CtParameter<?> p : m.getParameters()) {
@@ -152,6 +152,16 @@ public final class Export {
         System.out.println("mode=" + mode + " classes=" + types + " skippedLib=" + skippedLib + " -> " + out);
     }
 
+    /** Spoon 的 Set.toString() 是 "[abstract, public]"，下游按 "public abstract" 解析 —— 必须归一。 */
+    private static String mods(Set<ModifierKind> kinds) {
+        List<String> xs = new ArrayList<>();
+        for (ModifierKind k : kinds) {
+            xs.add(k.toString().toLowerCase());
+        }
+        Collections.sort(xs);
+        return String.join(" ", xs);
+    }
+
     private static List<String> sourceRoots(Path project) {
         List<String> out = new ArrayList<>();
         try (var s = java.nio.file.Files.walk(project, 6)) {
@@ -184,11 +194,38 @@ public final class Export {
         ObjectMapper om = new ObjectMapper();
         ArrayNode a = om.createArrayNode();
         for (CtAnnotation<?> an : anns) {
+            ObjectNode node = om.createObjectNode();
             try {
-                a.add(an.getAnnotationType().getQualifiedName());
+                node.put("type", an.getAnnotationType().getQualifiedName());
+            } catch (Throwable ignored) {
+                continue;
+            }
+            ObjectNode vals = om.createObjectNode();
+            try {
+                for (Map.Entry<String, spoon.reflect.code.CtExpression> e : an.getValues().entrySet()) {
+                    vals.put(e.getKey(), exprText(e.getValue()));
+                }
             } catch (Throwable ignored) {
             }
+            node.set("values", vals);
+            a.add(node);
         }
         return a;
+    }
+
+    /** 注解取值转成可被下游正则识别的形态：字符串带引号，数组写成 ["a", "b"]。 */
+    private static String exprText(spoon.reflect.code.CtExpression<?> e) {
+        if (e instanceof spoon.reflect.code.CtNewArray<?> arr) {
+            List<String> items = new ArrayList<>();
+            for (Object o : arr.getElements()) {
+                items.add(exprText((spoon.reflect.code.CtExpression<?>) o));
+            }
+            return "[" + String.join(", ", items) + "]";
+        }
+        if (e instanceof spoon.reflect.code.CtLiteral<?> lit) {
+            Object v = lit.getValue();
+            return v instanceof String ? "\"" + v + "\"" : String.valueOf(v);
+        }
+        return String.valueOf(e);
     }
 }

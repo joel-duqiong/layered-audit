@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,7 +59,7 @@ def discover(repo: Path) -> dict[str, Any]:
             java_roots.append(cur_p)
         if cur_p.name == "java" and cur_p.parent.name == "test" and cur_p.parent.parent.name == "src":
             test_roots.append(cur_p)
-        if cur_p.name in ("migration", "migrations"):
+        if cur_p.name in ("migration", "migrations", "sql", "db"):
             migrations.extend(sorted(cur_p.rglob("*.sql")))
         if cur_p.name == "docs":
             docs_dirs.append(cur_p)
@@ -71,7 +72,7 @@ def discover(repo: Path) -> dict[str, Any]:
         docs.extend(sorted(d.rglob("*.md")))
     packages = {name for name in ROLE_NAMES for jr in java_roots
                 if any(p.is_dir() for p in jr.rglob(name))}
-    return {"java_roots": java_roots, "test_roots": test_roots, "migrations": migrations,
+    return {"java_roots": java_roots, "test_roots": test_roots, "migrations": sorted(set(migrations)),
             "docs": sorted(set(docs)), "openapi": openapi, "packages": packages}
 
 
@@ -432,12 +433,19 @@ def run_producer(script: Path, argv: list[str], out_path: Path | None,
 
 def find_bytecode(repo: Path) -> Path | None:
     """找已编译的 target/classes（只读复用）。找不到不编译 —— 禁 maven/javac。"""
+    dirs = find_bytecode_dirs(repo)
+    return dirs[0] if dirs else None
+
+
+def find_bytecode_dirs(repo: Path) -> list[Path]:
+    """所有 target/classes —— 多模块项目会有多个，只取第一个会丢模块。"""
+    out: list[Path] = []
     for cur, dirs, _files in os.walk(repo):
         dirs[:] = sorted(x for x in dirs if x not in ("node_modules", ".git", "__pycache__"))
         p = Path(cur)
         if p.name == "classes" and p.parent.name == "target" and any(p.rglob("*.class")):
-            return p
-    return None
+            out.append(p)
+    return out
 
 
 def find_entity_dir(java_roots: list[Path]) -> Path | None:
@@ -674,12 +682,32 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
     up = out / "upstream"
     up.mkdir(parents=True, exist_ok=True)
 
-    classes = overrides.get("classes_dir") or find_bytecode(repo)
-    if classes is None or not Path(classes).is_dir():
-        gaps.append("缺字节码目录(--classes-dir)：本入口不编译（禁 maven/javac），"
-                    "函数层/文件层声明无法抽取")
+    spoon = overrides.get("spoon")
+    class_dirs = ([Path(overrides["classes_dir"])] if overrides.get("classes_dir")
+                  else find_bytecode_dirs(repo))
+    classes: Path | None = None
+    if len(class_dirs) == 1:
+        classes = class_dirs[0]
+    elif len(class_dirs) > 1:
+        # 多模块：合并所有 target/classes。只取第一个会丢模块（eladmin 实测 5 个）。
+        merged = up / "classes-merged"
+        merged.mkdir(parents=True, exist_ok=True)
+        for src in class_dirs:
+            shutil.copytree(src, merged, dirs_exist_ok=True)
+        classes = merged
+        info["classes_merged_from"] = [str(x) for x in class_dirs]
+    if classes is None:
+        if spoon:
+            gaps.append("缺字节码目录：文件层声明不可得（文件层判据将 unknown），其余按 Spoon 模型继续")
+        else:
+            gaps.append("缺字节码目录(--classes-dir)：本入口不编译（禁 maven/javac），"
+                        "函数层/文件层声明无法抽取")
+            return None, None, None, None, gaps, info
+    if classes is not None and not Path(classes).is_dir():
+        gaps.append(f"字节码目录不可用：{classes}")
         return None, None, None, None, gaps, info
-    info["classes_dir"] = str(classes)
+    if classes is not None:
+        info["classes_dir"] = str(classes)
 
     layers = overrides.get("layers")
     binding = overrides.get("target") or minimal_binding(repo, d, out, layers)
@@ -687,33 +715,53 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
     info["binding_source"] = "provided" if overrides.get("target") else "auto_derived"
     env = {**os.environ, "LAYERED_AUDIT_TARGET": str(binding)}
 
-    fn_data: Any = None
-    for script, name in (("fn_static.py", "fn_declaration.json"),
-                         ("file_static.py", "file_declaration.json")):
-        rc, err, data = run_producer(PILOT_DIR / script,
-                                     ["--classes-dir", str(classes), "--out", str(up / name)],
-                                     up / name, env)
-        if rc != 0:
-            gaps.append(f"{script} 未成功退出(rc={rc})：{err or '无 stderr'}")
-            return None, None, None, None, gaps, info
-        if name == "fn_declaration.json":
-            fn_data = data
-
     mig_dir = Path(d["migrations"][0]).parent if d["migrations"] else None
-    ent_dir = overrides.get("entity_dir") or find_entity_dir(d["java_roots"])
+
+    fn_data: Any = None
     class_data: Any = None
-    if mig_dir and ent_dir:
-        rc, err, class_data = run_producer(PILOT_DIR / "class_static.py",
-                                           ["--migration-dir", str(mig_dir), "--entity-dir", str(ent_dir),
-                                            "--out", str(up / "class_declaration.json")],
-                                           up / "class_declaration.json", env)
+    if spoon:
+        mig_arg = ["--migrations", str(mig_dir)] if mig_dir else []
+        rc, err, _ = run_producer(PILOT_DIR / "spoon_bridge.py",
+                                  ["--spoon", str(spoon), *mig_arg, "--out-dir", str(up)],
+                                  up / "fn_declaration.json", env)
         if rc != 0:
-            gaps.append(f"class_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
-            class_data = None
+            gaps.append(f"spoon_bridge 未成功退出(rc={rc})：{err or '无 stderr'}")
+            return None, None, None, None, gaps, info
+        fn_data = json.loads((up / "fn_declaration.json").read_text(encoding="utf-8"))
+        class_data = json.loads((up / "class_declaration.json").read_text(encoding="utf-8"))
+        info["declaration_source"] = "spoon"
+        info["declaration_gaps"] = (fn_data.get("meta") or {}).get("degraded_fields", [])
+        if classes is not None:
+            rc, err, _ = run_producer(PILOT_DIR / "file_static.py",
+                                      ["--classes-dir", str(classes), "--out", str(up / "file_declaration.json")],
+                                      up / "file_declaration.json", env)
+            if rc != 0:
+                gaps.append(f"file_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
     else:
-        missing = [n for n, v in (("迁移目录(--migrations)", mig_dir),
-                                  ("实体目录(--entity-dir)", ent_dir)) if not v]
-        gaps.append("类层声明未抽取，缺 " + "、".join(missing) + "（关系网将没有表节点与不变量锚）")
+        for script, name in (("fn_static.py", "fn_declaration.json"),
+                             ("file_static.py", "file_declaration.json")):
+            rc, err, data = run_producer(PILOT_DIR / script,
+                                         ["--classes-dir", str(classes), "--out", str(up / name)],
+                                         up / name, env)
+            if rc != 0:
+                gaps.append(f"{script} 未成功退出(rc={rc})：{err or '无 stderr'}")
+                return None, None, None, None, gaps, info
+            if name == "fn_declaration.json":
+                fn_data = data
+
+        ent_dir = overrides.get("entity_dir") or find_entity_dir(d["java_roots"])
+        if mig_dir and ent_dir:
+            rc, err, class_data = run_producer(PILOT_DIR / "class_static.py",
+                                               ["--migration-dir", str(mig_dir), "--entity-dir", str(ent_dir),
+                                                "--out", str(up / "class_declaration.json")],
+                                               up / "class_declaration.json", env)
+            if rc != 0:
+                gaps.append(f"class_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+                class_data = None
+        else:
+            missing = [n for n, v in (("迁移目录(--migrations)", mig_dir),
+                                      ("实体目录(--entity-dir)", ent_dir)) if not v]
+            gaps.append("类层声明未抽取，缺 " + "、".join(missing) + "（关系网将没有表节点与不变量锚）")
 
     if d["openapi"]:
         # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
@@ -911,6 +959,9 @@ def main() -> int:
     ap.add_argument("--invariants", type=Path, help="业务不变式声明（人工供给，优先于判据推导）")
     ap.add_argument("--target", type=Path, help="项目绑定 target.json（缺省自动派生最小绑定）")
     ap.add_argument("--entity-dir", type=Path, help="JPA 实体目录（缺省从源码根找 entity 包）")
+    ap.add_argument("--spoon", type=Path,
+                    help="Spoon 模型 JSON（Export.java 产物）。给了就用它生成声明产物，"
+                         "不依赖 javap 与手工目录绑定；字节码仍用于文件层与写库链")
     args = ap.parse_args()
     repo = args.repo.resolve()
     if not repo.is_dir():
@@ -934,7 +985,8 @@ def main() -> int:
                  "edges": r1(args.edges), "relation_net": r1(args.relation_net), "rules": r1(args.rules),
                  "layers": r1(args.layers), "members": r1(args.members), "role_facts": r1(args.role_facts),
                  "classes_dir": r1(args.classes_dir), "invariants": r1(args.invariants),
-                 "target": r1(args.target), "entity_dir": r1(args.entity_dir)}
+                 "target": r1(args.target), "entity_dir": r1(args.entity_dir),
+                 "spoon": r1(args.spoon)}
     report = audit(repo, out, overrides)
     report_path = out / "audit_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

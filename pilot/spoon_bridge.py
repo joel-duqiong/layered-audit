@@ -48,7 +48,14 @@ def build_fn(model: dict) -> dict:
     project = {c["fqcn"] for c in classes}
     functions = []
     for c in classes:
+        kind = c.get("kind", "class")
         for m in c.get("methods") or []:
+            mods = m.get("modifiers", "")
+            # 接口/注解的方法在 Java 里隐含 public；Spoon 常给空修饰符，
+            # 若原样传下去会被成员声明读成 package_private，导致大面积假「封装穿透」
+            # （eladmin 实测 628 条，全是注解成员被跨类调用）。
+            if kind in ("interface", "annotation") and "public" not in mods:
+                mods = (mods + " public").strip()
             internal, external = [], []
             for call in m.get("calls") or []:
                 if call.startswith("?"):
@@ -62,7 +69,7 @@ def build_fn(model: dict) -> dict:
             functions.append({
                 "class": c["fqcn"],
                 "method": m["name"],
-                "modifiers": m.get("modifiers", ""),
+                "modifiers": mods,
                 "returns": m.get("return", ""),
                 "params": [p.get("type", "") for p in m.get("params") or []],
                 "arity": len(m.get("params") or []),
