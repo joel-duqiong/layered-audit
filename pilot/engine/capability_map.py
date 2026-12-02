@@ -562,6 +562,13 @@ def validation_index(scans: list[dict[str, Any]]) -> list[dict[str, Any]]:
             c["reference"] = f"{d['file']}:{c['line']}"
             c["anno_names"] = [a["name"] for a in c["annotations"]]
 
+    # @Validated 是 Spring 的变体，同样触发级联校验；只认 @Valid 会把整类入口漏掉
+    # （eladmin 实测：全部用 @Validated，validation_entry_cells 因此为 0）。
+    valid_markers = {"Valid", "Validated"}
+
+    def _validated(node: dict[str, Any]) -> bool:
+        return bool(valid_markers & set(node.get("anno_names") or []))
+
     def reach(root: str, seen: frozenset[str]) -> list[dict[str, Any]]:
         if root in seen or root not in decls:
             return []
@@ -570,7 +577,7 @@ def validation_index(scans: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for c in decls[root]["components"]:
             out.append({"type": root, "field": c["name"], "annotations": c["anno_names"],
                         "reference": c["reference"], "chain": [c["reference"]]})
-            if c["nested"] and "Valid" in c["anno_names"]:
+            if c["nested"] and _validated(c):
                 for r in reach(c["nested"], seen):
                     out.append({**r, "chain": [c["reference"]] + r["chain"]})
         return out
@@ -581,7 +588,7 @@ def validation_index(scans: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if m["kind"] not in ("method", "constructor"):
                 continue
             for p in m.get("parameters") or []:
-                if "Valid" not in [a["name"] for a in p["annotations"]] or not p["nested"]:
+                if not (valid_markers & {a["name"] for a in p["annotations"]}) or not p["nested"]:
                     continue
                 reachable = reach(p["nested"], frozenset())
                 if reachable:
