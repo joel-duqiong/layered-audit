@@ -14,17 +14,18 @@ _PILOT = Path(__file__).resolve().parents[1]
 TOOL = _PILOT / "merge_graphs.py"
 
 
-def _merge(tmp: Path, bytecode: list[dict], graphify: list[dict]) -> dict:
+def _merge(tmp: Path, bytecode: list[dict], graphify: list[dict],
+           xml: list[dict] | None = None) -> dict:
     (tmp / "net.json").write_text(json.dumps({"edges": bytecode}), encoding="utf-8")
     (tmp / "gf.json").write_text(json.dumps({"edges": graphify}), encoding="utf-8")
-    out = tmp / "merged.json"
-    r = subprocess.run(
-        [sys.executable, str(TOOL), "--relation-net", str(tmp / "net.json"),
-         "--graphify", str(tmp / "gf.json"), "--out", str(out)],
-        capture_output=True, text=True, timeout=60,
-    )
+    cmd = [sys.executable, str(TOOL), "--relation-net", str(tmp / "net.json"),
+           "--graphify", str(tmp / "gf.json"), "--out", str(tmp / "merged.json")]
+    if xml is not None:
+        (tmp / "xml.json").write_text(json.dumps({"edges": xml}), encoding="utf-8")
+        cmd += ["--xml", str(tmp / "xml.json")]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
-    return json.loads(out.read_text(encoding="utf-8"))
+    return json.loads((tmp / "merged.json").read_text(encoding="utf-8"))
 
 
 def _gf(f, t, conf):
@@ -77,3 +78,23 @@ def test_duplicate_writes_collapse_but_save_calls_survive(tmp_path):
     assert len(writes) == 1
     saves = [e for e in rep["edges"] if e["type"] == "CALLS"]
     assert len(saves) == 2
+
+
+def test_xml_edges_are_merged_as_extracted_not_clues(tmp_path):
+    xml = [{"from": "com.o.Svc", "to": "com.o.Dao", "type": "WIRES"},
+           {"from": "com.o.Dao#ins", "to": "table:orders", "type": "WRITES"}]
+    rep = _merge(tmp_path, [], [], xml=xml)
+    assert rep["stats"]["added_by_xml"] == 2
+    for e in rep["edges"]:
+        assert e["confidence"] == "EXTRACTED"
+        assert e["clue_only"] is False, "XML 是源码明写，不能当线索"
+
+
+def test_xml_reverse_conflict_still_loses_to_bytecode(tmp_path):
+    rep = _merge(tmp_path,
+                 [{"from": "S#a", "to": "R#b", "type": "CALLS"}],
+                 [],
+                 xml=[{"from": "R#b", "to": "S#a", "type": "CALLS"}])
+    assert rep["stats"]["reversed_conflicts"] == 1
+    keys = [(e["from"], e["to"]) for e in rep["edges"]]
+    assert ("S#a", "R#b") in keys and ("R#b", "S#a") not in keys

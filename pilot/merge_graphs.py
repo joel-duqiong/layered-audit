@@ -50,49 +50,72 @@ def _graphify_edges(d: dict) -> list[dict]:
     return out
 
 
+def _xml_edges(d: dict) -> list[dict]:
+    """XML 提取器的产物：源码明写的配置，按 EXTRACTED 对待，不是线索。"""
+    out = []
+    for e in d.get("edges", []):
+        if not e.get("from") or not e.get("to") or not e.get("type"):
+            continue
+        out.append({"from": e["from"], "to": e["to"], "type": e["type"],
+                    "confidence": "EXTRACTED", "sources": ["xml"],
+                    "clue_only": False, "evidence": e.get("evidence", "xml"),
+                    "source_file": e.get("source_file", "")})
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="合并字节码关系网与 Graphify 图")
     ap.add_argument("--relation-net", required=True)
     ap.add_argument("--graphify", required=True, help="graphify_adapter 的 normalized_edges.json")
+    ap.add_argument("--xml", help="xml_extract 的产物（老项目才有）")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
     byte = _relnet_edges(_load(Path(args.relation_net)))
+    xml = _xml_edges(_load(Path(args.xml))) if args.xml else []
     gram = _graphify_edges(_load(Path(args.graphify)))
 
     merged: dict[tuple[str, str, str], dict] = {}
-    for e in byte:
-        merged[(e["from"], e["to"], e["type"])] = e
+    conflicts: list[dict] = []
+    added: Counter[str] = Counter()
 
-    conflicts, added_by_graphify = [], []
-    for e in gram:
-        k = (e["from"], e["to"], e["type"])
-        if k in merged:
-            m = merged[k]
-            if "graphify" not in m["sources"]:
-                m["sources"].append("graphify")
-            if _RANK[e["confidence"]] > _RANK[m["confidence"]]:
-                m["confidence"] = e["confidence"]
-            continue
-        rev = (e["to"], e["from"], e["type"])
-        if rev in merged and merged[rev]["confidence"] == "BYTECODE":
-            conflicts.append({"bytecode": {"from": rev[0], "to": rev[1], "type": rev[2]},
-                              "graphify": {"from": e["from"], "to": e["to"],
-                                           "confidence": e["confidence"]}})
-            continue
-        merged[k] = e
-        added_by_graphify.append(k)
+    def add(edges: list[dict], label: str) -> None:
+        for e in edges:
+            k = (e["from"], e["to"], e["type"])
+            if k in merged:
+                m = merged[k]
+                if label not in m["sources"]:
+                    m["sources"].append(label)
+                if _RANK[e["confidence"]] > _RANK[m["confidence"]]:
+                    m["confidence"] = e["confidence"]
+                continue
+            rev = (e["to"], e["from"], e["type"])
+            if rev in merged and merged[rev]["confidence"] == "BYTECODE":
+                conflicts.append({"bytecode": {"from": rev[0], "to": rev[1], "type": rev[2]},
+                                  "other": {"from": e["from"], "to": e["to"],
+                                            "type": e["type"], "source": label,
+                                            "confidence": e["confidence"]}})
+                continue
+            merged[k] = e
+            added[label] += 1
+
+    add(byte, "bytecode")   # 字节码优先级最高，先入
+    add(xml, "xml")
+    add(gram, "graphify")
 
     byte_keys = {(e["from"], e["to"], e["type"]) for e in byte}
     gram_keys = {(e["from"], e["to"], e["type"]) for e in gram}
+    xml_keys = {(e["from"], e["to"], e["type"]) for e in xml}
     shared = byte_keys & gram_keys
 
     stats = {
         "bytecode_edges": len(byte_keys),
+        "xml_edges": len(xml_keys),
         "graphify_edges": len(gram_keys),
         "shared": len(shared),
-        "added_by_graphify": len(added_by_graphify),
-        "only_bytecode": len(byte_keys - gram_keys),
+        "added_by_xml": added["xml"],
+        "added_by_graphify": added["graphify"],
+        "only_bytecode": len(byte_keys - gram_keys - xml_keys),
         "reversed_conflicts": len(conflicts),
         "merged_total": len(merged),
         "agreement_rate": round(len(shared) / len(gram_keys), 3) if gram_keys else None,
@@ -104,7 +127,8 @@ def main() -> int:
     out = {
         "schema": "merged-graph/1",
         "inputs": {"relation_net": str(Path(args.relation_net).resolve()),
-                   "graphify": str(Path(args.graphify).resolve())},
+                   "graphify": str(Path(args.graphify).resolve()),
+                   "xml": str(Path(args.xml).resolve()) if args.xml else None},
         "stats": stats,
         "merged_by_type": dict(by_type),
         "merged_by_confidence": dict(by_conf),
@@ -114,8 +138,9 @@ def main() -> int:
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"合并后 {stats['merged_total']} 条")
-    print(f"  字节码 {stats['bytecode_edges']} / Graphify {stats['graphify_edges']}"
-          f" / 重合 {stats['shared']} / Graphify 新增 {stats['added_by_graphify']}"
+    print(f"  字节码 {stats['bytecode_edges']} / XML {stats['xml_edges']}"
+          f" / Graphify {stats['graphify_edges']} / 重合 {stats['shared']}")
+    print(f"  新增: XML {stats['added_by_xml']} / Graphify {stats['added_by_graphify']}"
           f" / 仅字节码 {stats['only_bytecode']}")
     print(f"  反向冲突 {stats['reversed_conflicts']}（已按字节码为准丢弃 Graphify 侧）")
     print(f"  按类型 {dict(by_type)}")
