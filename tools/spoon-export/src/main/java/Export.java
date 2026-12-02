@@ -1,0 +1,194 @@
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import spoon.Launcher;
+import spoon.MavenLauncher;
+import spoon.reflect.CtModel;
+import spoon.reflect.code.CtInvocation;
+import spoon.reflect.declaration.*;
+import spoon.reflect.reference.CtExecutableReference;
+import spoon.reflect.reference.CtTypeReference;
+import spoon.reflect.visitor.filter.TypeFilter;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+
+/**
+ * 用 Spoon 建完整模型并导出 JSON，供 Python 侧消费。
+ *
+ * 目的：替掉「人工合并 target/classes、手工指定 entity 目录」那套绑定。
+ * MavenLauncher 会读 pom、识别多模块、解析依赖类路径；失败时退回 noClasspath。
+ *
+ * 只导出**项目源码里的类型**（跳过库类型）。
+ */
+public final class Export {
+
+    public static void main(String[] args) throws Exception {
+        if (args.length < 2) {
+            System.err.println("usage: Export <project-root> <out.json> [complianceLevel]");
+            System.exit(2);
+        }
+        Path project = Paths.get(args[0]).toAbsolutePath().normalize();
+        Path out = Paths.get(args[1]);
+        int compliance = args.length > 2 ? Integer.parseInt(args[2]) : 17;
+
+        CtModel model;
+        String mode;
+        String note = "";
+        try {
+            MavenLauncher launcher = new MavenLauncher(project.toString(), MavenLauncher.SOURCE_TYPE.APP_SOURCE);
+            launcher.getEnvironment().setComplianceLevel(compliance);
+            // 容忍个别未解析类型：实测 eladmin 因 org.quartz.Scheduler 间接引用直接 AbortCompilation，
+            // 整棵模型一个类都建不出来。noClasspath 只降级解析，不影响模块发现。
+            launcher.getEnvironment().setNoClasspath(true);
+            launcher.getEnvironment().setCommentEnabled(false);
+            model = launcher.buildModel();
+            mode = "maven";
+        } catch (Throwable t) {
+            note = "maven 失败，退回 noClasspath：" + t.getClass().getSimpleName() + ": " + t.getMessage();
+            Launcher launcher = new Launcher();
+            for (String src : sourceRoots(project)) {
+                launcher.addInputResource(src);
+            }
+            launcher.getEnvironment().setNoClasspath(true);
+            launcher.getEnvironment().setComplianceLevel(Math.min(compliance, 8));
+            launcher.getEnvironment().setCommentEnabled(false);
+            model = launcher.buildModel();
+            mode = "noclasspath";
+        }
+
+        String root = project.toString();
+        String realRoot = root;
+        try {
+            realRoot = project.toRealPath().toString();
+        } catch (Throwable ignored) {
+        }
+        ObjectMapper om = new ObjectMapper();
+        ObjectNode rootNode = om.createObjectNode();
+        rootNode.put("schema", "spoon-export/1");
+        rootNode.put("project", root);
+        rootNode.put("mode", mode);
+        if (!note.isEmpty()) rootNode.put("note", note);
+        rootNode.put("compliance", compliance);
+
+        ArrayNode classes = om.createArrayNode();
+        int types = 0, skippedLib = 0;
+        for (CtType<?> t : model.getAllTypes()) {
+            String file = positionFile(t);
+            boolean inProject = file != null && (file.startsWith(root) || file.startsWith(realRoot));
+            if (!inProject) {
+                skippedLib++;
+                continue;
+            }
+            types++;
+            ObjectNode c = om.createObjectNode();
+            c.put("fqcn", t.getQualifiedName());
+            c.put("file", relativize(file.startsWith(realRoot) ? realRoot : root, file));
+            c.put("kind", t.isInterface() ? "interface" : (t.isEnum() ? "enum" : (t.isAnnotationType() ? "annotation" : "class")));
+            c.put("abstract", t.isAbstract());
+            c.put("annotations", annotations(t.getAnnotations()));
+            CtTypeReference<?> sup = t.getSuperclass();
+            c.put("superclass", sup == null ? null : sup.getQualifiedName());
+            ArrayNode ifs = om.createArrayNode();
+            for (CtTypeReference<?> i : t.getSuperInterfaces()) ifs.add(i.getQualifiedName());
+            c.set("interfaces", ifs);
+
+            ArrayNode fields = om.createArrayNode();
+            for (CtField<?> f : t.getFields()) {
+                ObjectNode fn = om.createObjectNode();
+                fn.put("name", f.getSimpleName());
+                fn.put("type", f.getType() == null ? "" : f.getType().getQualifiedName());
+                fn.put("modifiers", f.getModifiers().toString());
+                fn.set("annotations", annotations(f.getAnnotations()));
+                fields.add(fn);
+            }
+            c.set("fields", fields);
+
+            ArrayNode methods = om.createArrayNode();
+            for (CtMethod<?> m : t.getMethods()) {
+                ObjectNode mn = om.createObjectNode();
+                mn.put("name", m.getSimpleName());
+                mn.put("return", m.getType() == null ? "" : m.getType().getQualifiedName());
+                mn.put("modifiers", m.getModifiers().toString());
+                mn.set("annotations", annotations(m.getAnnotations()));
+                ArrayNode params = om.createArrayNode();
+                for (CtParameter<?> p : m.getParameters()) {
+                    ObjectNode pn = om.createObjectNode();
+                    pn.put("name", p.getSimpleName());
+                    pn.put("type", p.getType() == null ? "" : p.getType().getQualifiedName());
+                    pn.set("annotations", annotations(p.getAnnotations()));
+                    params.add(pn);
+                }
+                mn.set("params", params);
+
+                ArrayNode calls = om.createArrayNode();
+                Set<String> seen = new LinkedHashSet<>();
+                for (CtInvocation<?> inv : m.getElements(new TypeFilter<>(CtInvocation.class))) {
+                    CtExecutableReference<?> ex = inv.getExecutable();
+                    String target = null;
+                    try {
+                        CtTypeReference<?> decl = ex.getDeclaringType();
+                        if (decl != null) target = decl.getQualifiedName() + "#" + ex.getSimpleName();
+                    } catch (Throwable ignored) {
+                        // 未解析时沉默，下面记 resolved=false
+                    }
+                    if (target == null) target = "?" + "#" + ex.getSimpleName();
+                    if (seen.add(target)) calls.add(target);
+                }
+                mn.set("calls", calls);
+                methods.add(mn);
+            }
+            c.set("methods", methods);
+            classes.add(c);
+        }
+        rootNode.set("classes", classes);
+        ObjectNode counts = om.createObjectNode();
+        counts.put("classes", types);
+        counts.put("skipped_library_types", skippedLib);
+        rootNode.set("counts", counts);
+
+        om.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), rootNode);
+        System.out.println("mode=" + mode + " classes=" + types + " skippedLib=" + skippedLib + " -> " + out);
+    }
+
+    private static List<String> sourceRoots(Path project) {
+        List<String> out = new ArrayList<>();
+        try (var s = java.nio.file.Files.walk(project, 6)) {
+            s.filter(p -> p.endsWith("src/main/java") && java.nio.file.Files.isDirectory(p))
+                    .forEach(p -> out.add(p.toString()));
+        } catch (Throwable ignored) {
+        }
+        if (out.isEmpty()) {
+            out.add(project.resolve("src/main/java").toString());
+        }
+        return out;
+    }
+
+    private static String positionFile(CtElement e) {
+        try {
+            if (e.getPosition() != null && e.getPosition().isValidPosition() && e.getPosition().getFile() != null) {
+                return e.getPosition().getFile().toString();
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static String relativize(String root, String file) {
+        String r = root.endsWith("/") ? root : root + "/";
+        return file.startsWith(r) ? file.substring(r.length()) : file;
+    }
+
+    private static ArrayNode annotations(Collection<? extends CtAnnotation<?>> anns) {
+        ObjectMapper om = new ObjectMapper();
+        ArrayNode a = om.createArrayNode();
+        for (CtAnnotation<?> an : anns) {
+            try {
+                a.add(an.getAnnotationType().getQualifiedName());
+            } catch (Throwable ignored) {
+            }
+        }
+        return a;
+    }
+}
