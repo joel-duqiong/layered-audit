@@ -99,3 +99,24 @@ public class T {
     out = cs.parse_entities()
     cols = {c["column"] for c in out["T"]["columns"]}
     assert cols == {"y"}, cols
+
+
+def test_mysql_dump_with_backticks_and_table_options(tmp_path, monkeypatch):
+    """国内项目最常见的 MySQL 导出格式：反引号、AUTO_INCREMENT、) ENGINE=...;"""
+    mig = tmp_path / "sql"
+    _write(mig, "dump.sql", """
+CREATE TABLE `user` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `name` varchar(64) NOT NULL,
+  `email` varchar(128) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COMMENT='用户';
+""")
+    monkeypatch.setattr(cs, "MIG", str(mig))
+    tables, _indexes = cs.parse_ddl()
+    assert "user" in tables, tables
+    cols = tables["user"]["columns"]
+    assert {"id", "name", "email"} <= set(cols), cols
+    assert cols["name"]["not_null"] is True
+    assert "PRIMARY" not in cols, "独立的 PRIMARY KEY 行不该被当成列"

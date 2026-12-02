@@ -11,9 +11,11 @@ MIG = str(project.migration_dir())
 ENT = str(project.entity_dir())
 OUT = os.path.join(D, "class_declaration.json")
 
-CREATE = re.compile(r"CREATE TABLE\s+(\w+)\s*\((.*?)\n\);", re.S | re.I)
+CREATE = re.compile(r"CREATE TABLE\s+(?:IF NOT EXISTS\s+)?[`\"\[]?(\w+)[`\"\]]?\s*\((.*?)\n\)\s*[^;]*;", re.S | re.I)
 CONSTRAINT = re.compile(r"CONSTRAINT\s+(\w+)\s+(UNIQUE|CHECK|FOREIGN KEY|PRIMARY KEY)\s*(\([^)]*\)|[^,]*)", re.I)
-COLUMN = re.compile(r"^\s*(\w+)\s+([A-Z]+(?:\([^)]*\))?)((?:\s+NOT NULL|\s+UNIQUE|\s+PRIMARY KEY|\s+DEFAULT [^,\n]+)*)\s*,?\s*$", re.I | re.M)
+COLUMN = re.compile(r"^\s*[`\"\[]?(\w+)[`\"\]]?\s+([A-Za-z]+(?:\([^)]*\))?)(.*)$", re.I | re.M)
+# MySQL 导出的表内约束/索引行：不是列定义，跳过（PRIMARY KEY (`id`)、KEY `idx` (...) 等）
+_NOT_A_COLUMN = ("CONSTRAINT", "PRIMARY KEY", "UNIQUE KEY", "KEY ", "INDEX ", "FULLTEXT")
 CREATE_INDEX = re.compile(r"CREATE INDEX\s+(\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)", re.I)
 ALTER_ADD = re.compile(r"ALTER TABLE\s+(\w+)\s+ADD COLUMN\s+(\w+)\s+([A-Z]+(?:\([^)]*\))?)((?:\s+NOT NULL|\s+DEFAULT [^,\n]+)*)", re.I)
 
@@ -26,7 +28,7 @@ def parse_ddl():
             t = {"columns": {}, "constraints": {}}
             for line in body.splitlines():
                 line = line.strip().rstrip(",")
-                if not line or line.upper().startswith("CONSTRAINT"):
+                if not line or line.upper().startswith(_NOT_A_COLUMN):
                     continue
                 cm = COLUMN.match(line)
                 if cm:
