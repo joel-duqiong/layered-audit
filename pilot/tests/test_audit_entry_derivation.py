@@ -522,7 +522,8 @@ def test_no_bridge_report_keeps_original_irreducible_gap(tmp_path, monkeypatch):
     _, _, _, _, gaps, _ = ae.produce_upstream(repo, ae.discover(repo), out, _overrides())
     assert any("openapi" in g and "无生产者" in g for g in gaps), gaps
     assert any("不变式" in g and "人工声明" in g and "无生产者" in g for g in gaps), gaps
-    assert len(gaps) == 2, gaps
+    real_gaps = [g for g in gaps if not g.startswith("覆盖自检")]
+    assert len(real_gaps) == 2, real_gaps
 
 
 def test_legitimate_empty_path_and_trailing_slash_are_not_flagged_ambiguous():

@@ -100,8 +100,10 @@ def test_missing_artifacts_drive_producers_into_out_only(tmp_path, monkeypatch):
         assert expected in names, f"未驱动 {expected}"
     assert info["binding_source"] == "auto_derived"
     # 合成仓库没有 openapi/不变式，这两条不可约缺口**必须**报；除此之外不许有别的缺口。
-    assert len(gaps) == 2, gaps
-    assert any("openapi" in g for g in gaps) and any("不变式" in g for g in gaps)
+    # 覆盖自检（口径不匹配告警）单列，不计入这条断言。
+    real_gaps = [g for g in gaps if not g.startswith("覆盖自检")]
+    assert len(real_gaps) == 2, real_gaps
+    assert any("openapi" in g for g in real_gaps) and any("不变式" in g for g in real_gaps)
 
 
 def test_extractors_are_called_in_reuse_mode_never_compile(tmp_path, monkeypatch):

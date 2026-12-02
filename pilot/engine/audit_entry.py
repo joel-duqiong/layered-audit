@@ -921,6 +921,9 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
         nc = net_data.get("counts") or {}
         # 推导增益与四支柱分子并排可见：这三个数涨不代表任何支柱分子涨（支柱分子另行报告）。
         info["graph_counts"] = {k: nc.get(k) for k in ("bindings", "unbound", "invariants")}
+        checks = coverage_selfcheck(d, nc)
+        info["coverage_selfcheck"] = checks
+        gaps.extend(checks)
 
     members = overrides.get("members")
     if not members:
@@ -1025,6 +1028,29 @@ def audit(repo: Path, out: Path, overrides: dict[str, Any]) -> dict[str, Any]:
                 "业务 PRD 若在仓库外，需 --docs 显式供给，否则 L0 业务规则采集不全",
                 "本入口只做静态编排，不产出动态观测；判据执行判定需另接求值器与观测",
             ]}
+
+
+def coverage_selfcheck(d: dict[str, Any], net_counts: dict[str, Any]) -> list[str]:
+    """覆盖自检：输入明明有，产出却是 0 —— 最可能是口径不匹配，而不是「本来就没有」。
+
+    实测教训：换项目后各层静默归零（`*Mapper` 不认、反引号建表不认、`@Validated` 不认），
+    报告照常输出、退出码照常 2，看不出「用不了」。这一层把静默变成显式缺口。
+    """
+    bt = net_counts.get("by_type") or {}
+    et = net_counts.get("edges_by_type") or {}
+    has_src = bool(d.get("java_roots"))
+    out: list[str] = []
+    if has_src and bt.get("HTTP_ENTRY", 0) == 0 and bt.get("SVC_OP", 0) == 0:
+        out.append("覆盖自检：有源码但未识别出任何入口/服务 —— 分层口径可能与项目约定不符")
+    if d.get("migrations") and bt.get("TABLE", 0) == 0:
+        out.append("覆盖自检：有 DDL 输入但未解析出表 —— 建表语句格式可能不支持")
+    if has_src and bt.get("REPO_OP", 0) == 0 and et.get("WRITES", 0) == 0:
+        out.append("覆盖自检：有源码但既无数据层节点也无写边 —— 数据访问约定可能未被识别")
+    if bt.get("TABLE", 0) > 0 and bt.get("ENTITY_FIELD", 0) == 0:
+        out.append("覆盖自检：有表但无字段节点 —— 字段级判据将无法定位")
+    if bt.get("HTTP_ENTRY", 0) > 0 and net_counts.get("bindings", 0) == 0:
+        out.append("覆盖自检：有入口节点但零绑定 —— 契约推导与注解口径可能不匹配")
+    return out
 
 
 def main() -> int:
