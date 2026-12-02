@@ -1,10 +1,10 @@
 {
  "schema": "precision-audit/1",
  "auditor": "同一 Agent 自查（非独立证伪）",
- "total": 46,
+ "total": 47,
  "summary": {
-  "真": 38,
-  "假": 5,
+  "真": 40,
+  "假": 4,
   "未验": 3
  },
  "rows": [
@@ -19,8 +19,8 @@
    "key": "upload.content_type_not_sniffed",
    "severity": "CRITICAL",
    "title": "上传只信客户端自报的扩展名与 contentType：任意字节都以 .png 落盘",
-   "verdict": "真",
-   "evidence": "仅校验扩展名与客户端自报 Content-Type（UploadService:47-62），无魔数嗅探"
+   "verdict": "真（严重度偏高）",
+   "evidence": "仅校验扩展名与自报 Content-Type，无魔数嗅探；但 UUID 重命名 + nginx nosniff + 扩展名白名单三层叠加，缺的是纵深防御，CRITICAL 偏高"
   },
   {
    "key": "order.item_quantity_unvalidated",
@@ -68,8 +68,8 @@
    "key": "cors.empty_whitelist_fails_open",
    "severity": "HIGH",
    "title": "CORS 白名单配成空值时反而允许任意来源跨域（fail-open）",
-   "verdict": "真（动态）",
-   "evidence": "原运行实测空名单放行任意 Origin；Spring applyPermitDefaultValues 未被空数组清掉"
+   "verdict": "真（静态可证）",
+   "evidence": "WebConfig:19-22 空数组；CorsRegistration 构造即 applyPermitDefaultValues 置 allowedOrigins=*，setAllowedOriginPatterns(空) 不清它 → checkOrigin 命中 *"
   },
   {
    "key": "frontend.list_hardcoded_limit_100",
@@ -215,8 +215,8 @@
    "key": "package.applyItems.mutate_before_validate",
    "severity": "MEDIUM",
    "title": "PackageService.applyItems 先删后校验：明细被清空后才去查商品",
-   "verdict": "假",
-   "evidence": "先 normalizeItems 校验(133) 再 removeIf(137)，顺序相反"
+   "verdict": "真（低影响）",
+   "evidence": "removeIf(137) 在 findProduct(144) 之前：先删明细后查商品存在性；create/update 有 @Transactional，异常整笔回滚，故影响有限。【2026-12-02 独立抽查更正：原判『假』是拿 133 的查重当反证，答错了题】"
   },
   {
    "key": "package.list.n_plus_one_per_package",
@@ -236,8 +236,8 @@
    "key": "softdelete.resurrects_row",
    "severity": "MEDIUM",
    "title": "软删除的行会被同名重建「复活」，id 与 sort_order 沿用旧值",
-   "verdict": "真（动态）",
-   "evidence": "同名重建命中已软删行，id 复用；UNIQUE(name) 与软删冲突"
+   "verdict": "真（静态可证）",
+   "evidence": "CategoryService:40-49 用 findByName（Repository:11 不过滤 is_deleted）取回已删行再置回 false，同 id 同 sort_order"
   },
   {
    "key": "spring.self_invocation_bypasses_proxy",
@@ -329,6 +329,14 @@
    "title": "分页归一化等 4 组方法在 3 个 service 文件里逐字复制",
    "verdict": "真",
    "evidence": "normalizePage/PageSize 在 Order/Package/Product 三处逐字相同"
+  },
+  {
+   "key": "order.items.null_element_npe",
+   "severity": "MEDIUM",
+   "title": "集合里的 null 元素绕过 @Valid 级联，在归一化处 NPE（500）",
+   "verdict": "真（审计外新发现）",
+   "evidence": "@Valid 对集合级联时跳过 null 元素；{\"packageItems\":[null]} 过 DTO 层 → OrderService:215 / :226 NPE → 兜底 500"
   }
- ]
+ ],
+ "audited_by": "同一 Agent 自查 + 独立 Agent 抽查 10 条（9 同意 / 1 不同意，已按其更正）"
 }
