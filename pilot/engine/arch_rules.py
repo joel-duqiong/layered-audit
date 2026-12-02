@@ -454,6 +454,10 @@ def locate_call(root: Path | None, rel: str, method: str) -> dict[str, Any]:
     return out
 
 
+def _package_of(cls: str) -> str:
+    return cls.rsplit(".", 1)[0] if "." in cls else ""
+
+
 def evaluate_visibility(rule: dict[str, Any], edge: dict[str, Any],
                         members: dict[tuple[str, str], Any] | None) -> tuple[str, str, bool]:
     frm, to = edge["from"], edge["to"]
@@ -479,6 +483,11 @@ def evaluate_visibility(rule: dict[str, Any], edge: dict[str, Any],
     level = visibility_level(members[key])
     if level is None:
         return UNKNOWN, "member_modifiers_ambiguous", True
+    # 包私有成员被**同包**其他类访问是合法 Java，不是封装穿透。
+    # 实测（eladmin）：TokenFilter→TokenProvider#getAuthentication、
+    # GenUtil→ColUtil#cloToJava 都被误报，两对类同包。
+    if level == "package_private" and _package_of(frm["class"]) == _package_of(to["class"]):
+        return NOT_APPLICABLE, "same_package_package_private_legal", True
     if level in rule["levels"]:
         return VIOLATION, f"callee_visibility:{level}", True
     return COMPLIANT, f"callee_visibility:{level}", True

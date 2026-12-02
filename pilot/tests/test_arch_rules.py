@@ -264,6 +264,15 @@ class VisibilityTest(unittest.TestCase):
         self.assertEqual(report["findings"][0]["category"], "class.encapsulation_leak")
         self.assertEqual(report["findings"][0]["category_fit"], "exact")
 
+    def test_package_private_same_package_is_legal(self):
+        """同包访问包私有成员是合法 Java —— 实测在 eladmin 上误报过两条。"""
+        same_pkg = "a.service.T"
+        g = units(unit(f"{S}#list", S, "src/S.java"), unit(f"{same_pkg}#pkg", same_pkg, "src/T.java"))
+        report = ar.audit(g, edges(edge("E1", f"fn:{S}#list", f"fn:{same_pkg}#pkg")),
+                          self.cfg, CATEGORIES, {(same_pkg, "pkg"): ""})
+        self.assertEqual(report["findings"], [])
+        self.assertEqual(by_id(report)["A1"]["counts"][ar.NOT_APPLICABLE], 1)
+
     def test_same_class_and_nestmate_are_exempt(self):
         snapshot = edges(edge("E1", f"fn:{S}#list", f"fn:{S}#secret"),
                          edge("E2", f"fn:{S}$Inner#f", f"fn:{S}#secret"))
