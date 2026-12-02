@@ -763,6 +763,23 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
                                       ("实体目录(--entity-dir)", ent_dir)) if not v]
             gaps.append("类层声明未抽取，缺 " + "、".join(missing) + "（关系网将没有表节点与不变量锚）")
 
+    # ---- 数据访问家族：不按框架逐个写，按家族 + 公共底座归类 ----
+    rc, err, da = run_producer(PILOT_DIR / "data_access.py",
+                               ["--fn", str(up / "fn_declaration.json"),
+                                "--out", str(up / "data_access.json")],
+                               up / "data_access.json", env)
+    if rc == 0 and isinstance(da, dict):
+        info["data_access"] = {"by_family": da.get("by_family"),
+                               "by_access": da.get("by_access"),
+                               "units": da.get("units_with_data_access")}
+        extra = [f for f in (da.get("by_family") or {}) if f not in ("spring_data", "jpa")]
+        if extra:
+            gaps.append("数据访问家族 " + "、".join(sorted(extra)) +
+                        " 已识别，但尚未映射到具体表（非 SQL 家族没有表的概念）；"
+                        "写汇覆盖不完整，不得读成「没有写」")
+    else:
+        gaps.append(f"data_access.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
     if d["openapi"]:
         # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
         raw = Path(d["openapi"]).read_text(encoding="utf-8")
