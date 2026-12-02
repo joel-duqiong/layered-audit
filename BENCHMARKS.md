@@ -74,6 +74,32 @@ audit_entry 把 YAML 原样复制成 upstream/openapi.json
 
 表面上像「仓库有问题」,实际是我们不认 YAML。已修(提交 `d843ddf`)。
 
+
+## 召回：唯一一次真实对照（2026-12-02）
+
+仓库只有 7 个动过后端的提交，其中 fix 类 2 个（另一个是加功能）。
+
+**`dcc9b06 fix: allow lan cors requests` 同时引入了我们报出的两条缺陷：**
+
+| 改动 | 后果 | 我们的对应条目 |
+|---|---|---|
+| `allowedOrigins` → `allowedOriginPatterns` | 空名单时 Spring 的 `applyPermitDefaultValues` 把 `allowedOrigins` 置 `*` → fail-open | `cors.empty_whitelist_fails_open` |
+| 删掉 `address` 的 `@NotBlank` | DDL 仍是 `NOT NULL`，DTO 失去校验 | `dto.required_check_missing` |
+
+**这是正面对照，但不是召回测量。** 我们是在修复后的代码上发现的，不是在当时预测的。
+真正的召回需要「变更前跑一遍，看能否命中所修之物」—— 本仓库的后端修复提交太少（n=2），做不出统计。
+
+## 召回状态：未知（这是当前第一风险）
+
+试过的三个来源都不成立：
+
+1. **AACR-Bench** —— 域不对（Java 子集 4 条抽样，我们 0/4）
+2. **git 历史** —— 后端修复提交只有 2 个，做不出统计
+3. **请人回忆** —— 样本小且依赖记忆
+
+**因此：精度约 91%（抽样），召回未知。** 任何对外表述都必须同时说这两句，
+只说精度不说召回，等于拿一半的真相去卖。
+
 ## 下一步该做什么(建议)
 
 不再找「现成基准」,因为在我们的域里它不存在。改成两件可做的:
