@@ -1002,6 +1002,10 @@ def _resolve_scope(o: dict[str, Any], idx: dict[str, Any]) -> tuple[list[tuple[s
     fields = [camel(f) for f in _oracle_fields(o)]
     entity = target.get("entity") or target.get("schema")
     table = target.get("table")
+    # DDL 默认值由数据库执行（列缺省时生效），不需要任何代码细胞 ——
+    # 报成「没实现」是误导（RuoYi 实测：4 条默认值判据全是这种）。
+    if (o.get("assert") or {}).get("type") == "default":
+        return [], "DDL 默认值由数据库执行（列缺省时生效），不需要代码细胞"
     if entity and fields:
         return [(entity, f) for f in fields], ""
     if table and fields:
@@ -1034,6 +1038,7 @@ def link_oracles(oracles: list[dict[str, Any]], units: list[dict[str, Any]],
     implemented: list[dict[str, Any]] = []
     consumes: list[dict[str, Any]] = []
     unlinked: list[dict[str, Any]] = []
+    not_applicable: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str]] = set()
 
     def emit(bucket: list[dict[str, Any]], o: dict[str, Any], nid: str,
@@ -1106,12 +1111,18 @@ def link_oracles(oracles: list[dict[str, Any]], units: list[dict[str, Any]],
                          [f"READS table:{table}（{nid}）", f"作用域 表 {table}"])
                     hit = True
         if not hit:
-            unlinked.append({"oracle_id": o["id"], "level": o["level"],
-                             "reason": blocker or "关系网里没有触碰该作用域的细胞",
-                             "fields": _oracle_fields(o), "table": table,
-                             "entity": target.get("entity") or target.get("schema")})
+            record = {"oracle_id": o["id"], "level": o["level"],
+                      "fields": _oracle_fields(o), "table": table,
+                      "entity": target.get("entity") or target.get("schema")}
+            if assertion.get("type") == "default":
+                # 默认值由数据库执行，不属于「代码有没有实现」的口径 —— 单列，不计入分母。
+                not_applicable.append({**record, "reason":
+                                       "DDL 默认值由数据库执行（列缺省时生效），不需要代码细胞"})
+            else:
+                unlinked.append({**record, "reason": blocker or "关系网里没有触碰该作用域的细胞"})
     return {"implemented_by": implemented, "consumes_field": consumes,
-            "unlinked_oracles": unlinked, "access_index": idx, "validation": validation}
+            "unlinked_oracles": unlinked, "not_applicable_oracles": not_applicable,
+            "access_index": idx, "validation": validation}
 
 
 def verify_links(links: list[dict[str, Any]], oracles: list[dict[str, Any]],
@@ -1269,9 +1280,12 @@ def build_report(units: list[dict[str, Any]], oracles: list[dict[str, Any]],
                                                    if e["resolution"] == "bean_validation_cascade"}),
             "oracles_implemented": len(linked_ids),
             "oracles_consumed_only": len(consumed_ids - linked_ids),
-            "oracles_unlinked": len(oracles) - len(linked_ids | consumed_ids),
+            "oracles_unlinked": (len(oracles) - len(linked_ids | consumed_ids)
+                                 - len(linked["not_applicable_oracles"])),
             "unlinked_oracles": len(linked["unlinked_oracles"]),
             "oracles_total": len(oracles),
+            "oracles_not_applicable": len(linked["not_applicable_oracles"]),
+            "oracles_total_executable": len(oracles) - len(linked["not_applicable_oracles"]),
             "max_fanout": max(fanout.values()) if fanout else 0,
             "cells_with_edges": len(cell_fanout),
             "top_cells_by_edges": [{"unit_key": k, "edges": v} for k, v in top],

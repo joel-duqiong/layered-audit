@@ -247,7 +247,7 @@ def pillar_capability(d: dict, out: Path, units: Path | None, net: Path | None,
     c = data["counts"]
     if c["unverified_edges"]:
         return pillar(RED, f"复核不过 {c['unverified_edges']} 条边（映射产出不可复核）",
-                      [str(report)], c["oracles_implemented"], c["oracles_total"], c)
+                      [str(report)], c["oracles_implemented"], c.get("oracles_total_executable", c["oracles_total"]), c)
     gaps = []
     if c["oracles_unlinked"]:
         gaps.append(f"{c['oracles_unlinked']} 条判据无实现/消费证据")
@@ -259,7 +259,7 @@ def pillar_capability(d: dict, out: Path, units: Path | None, net: Path | None,
         gaps.append("未发现测试根，confirmed_test 证据缺失")
     state = INCOMPLETE if gaps else GREEN
     return pillar(state, "；".join(gaps) if gaps else "判据全部连边且执行证据完整",
-                  [str(report)], c["oracles_implemented"], c["oracles_total"], c)
+                  [str(report)], c["oracles_implemented"], c.get("oracles_total_executable", c["oracles_total"]), c)
 
 
 def pillar_arch(d: dict, out: Path, units: Path | None, edges: Path | None,

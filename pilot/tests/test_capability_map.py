@@ -994,13 +994,25 @@ public class S {
         missions, index = self.mine(units, with_tests=False)
         self.assertTrue(index["guards"]["com.example.service.OrderService#apply"])
         for atype, extra in (("field_in_set", {"value": ["A", "B"]}),
-                             ("unique", {}), ("default", {"value": 0}),
+                             ("unique", {}),
                              ("acceptance_scenario", {}), ("pattern", {"value": "^x"})):
             o = oracle(f"ddl:orders.{atype}", {"table": "orders"},
                        {"type": atype, "left": "plan_total_cent", **extra})
             linked, _ = self._link(units, [o], self._guard_net())
             self.assertEqual(len(linked["implemented_by"]), 1, atype)
             self.assertEqual(linked["implemented_by"][0]["enforcement"], {"kind": "unknown"}, atype)
+
+    def test_default_oracle_is_not_applicable_not_implemented(self):
+        """DDL 默认值由数据库执行 —— 代码写了该列并不证明默认值生效（RuoYi 实测 32 条）。"""
+        self.write_src("OrderService.java", self.GUARD_SERVICE)
+        units = self._guard_units()
+        self.mine(units, with_tests=False)
+        o = oracle("ddl:orders.plan_total_cent.default", {"table": "orders"},
+                   {"type": "default", "left": "plan_total_cent", "value": 0})
+        linked, _ = self._link(units, [o], self._guard_net())
+        self.assertEqual(linked["implemented_by"], [])
+        self.assertEqual(len(linked["not_applicable_oracles"]), 1)
+        self.assertIn("数据库执行", linked["not_applicable_oracles"][0]["reason"])
 
     def test_not_blank_guard_satisfies_not_null_oracle(self):
         self.write_src("S.java", """package com.example;
