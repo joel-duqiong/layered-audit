@@ -85,6 +85,11 @@ def main() -> int:
     missions = cm["missions"]
     impl = cm["implemented_by"]
     findings = _load(P / "all_findings.json")["findings"]
+    fns = _load(P / "fn_declaration.json")["functions"]
+    params_by_unit = {
+        f"{f['class']}#{f['method']}": f.get("params") or []
+        for f in fns if f.get("class") and f.get("method")
+    }
 
     nodes = rn["nodes"]
     adj: dict[str, list[str]] = defaultdict(list)
@@ -186,6 +191,7 @@ def main() -> int:
             "entryType": "http",
             "handler": handler,
             "handler_file": units.get(handler, {}).get("file", ""),
+            "params": params_by_unit.get(handler, []),
             "steps": steps,
             "findings": [{"id": f["id"], "title": f.get("title", ""), "severity": f.get("severity", "")}
                          for f in findings_by_endpoint.get(endpoint, [])],
@@ -227,6 +233,8 @@ def main() -> int:
         for f in d["flows"]:
             lines.append(f"### 流程 {f['entryPoint']}")
             lines.append(f"处理器 `{f['handler']}`　文件 `{f['handler_file']}`")
+            if f.get("params"):
+                lines.append(f"入参：{', '.join(f['params'])}")
             if f["findings"]:
                 lines.append(f"端点级缺陷：{', '.join(x['id'] for x in f['findings'])}")
             lines.append("")

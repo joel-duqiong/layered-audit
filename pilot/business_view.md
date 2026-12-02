@@ -9,6 +9,7 @@
 
 ### 流程 PUT /api/products/{id}
 处理器 `com.jiuyan.banquet.controller.ProductController#update`　文件 `src/main/java/com/jiuyan/banquet/controller/ProductController.java`
+入参：java.lang.Long, com.jiuyan.banquet.dto.UpdateProductRequest
 端点级缺陷：INTERNAL_LEAK
 
 - [第0层] `ProductController#update`  — com/jiuyan/banquet/controller/ProductController.java:55
@@ -36,6 +37,7 @@
 
 ### 流程 DELETE /api/products/{id}
 处理器 `com.jiuyan.banquet.controller.ProductController#delete`　文件 `src/main/java/com/jiuyan/banquet/controller/ProductController.java`
+入参：java.lang.Long
 
 - [第0层] `ProductController#delete`  — com/jiuyan/banquet/controller/ProductController.java:67
     - 目的（confirmed_test）：删除商品
@@ -56,6 +58,7 @@
 
 ### 流程 GET /api/products
 处理器 `com.jiuyan.banquet.controller.ProductController#list`　文件 `src/main/java/com/jiuyan/banquet/controller/ProductController.java`
+入参：java.lang.String, java.lang.Long, java.lang.Boolean, int, int
 
 - [第0层] `ProductController#list`  — com/jiuyan/banquet/controller/ProductController.java:37
     - 目的（confirmed_test）：商品列表
@@ -73,6 +76,7 @@
 
 ### 流程 POST /api/products
 处理器 `com.jiuyan.banquet.controller.ProductController#create`　文件 `src/main/java/com/jiuyan/banquet/controller/ProductController.java`
+入参：com.jiuyan.banquet.dto.CreateProductRequest
 端点级缺陷：INTERNAL_LEAK
 
 - [第0层] `ProductController#create`  — com/jiuyan/banquet/controller/ProductController.java:49
@@ -95,6 +99,7 @@
 
 ### 流程 PATCH /api/products/{id}/status
 处理器 `com.jiuyan.banquet.controller.ProductController#updateStatus`　文件 `src/main/java/com/jiuyan/banquet/controller/ProductController.java`
+入参：java.lang.Long, com.jiuyan.banquet.dto.StatusRequest
 端点级缺陷：INTERNAL_LEAK
 
 - [第0层] `ProductController#updateStatus`  — com/jiuyan/banquet/controller/ProductController.java:61
@@ -120,6 +125,7 @@
 
 ### 流程 GET /api/packages/{id}
 处理器 `com.jiuyan.banquet.controller.PackageController#get`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageController.java`
+入参：java.lang.Long
 
 - [第0层] `PackageController#get`  — com/jiuyan/banquet/controller/PackageController.java:49
     - 目的（confirmed_test）：套餐详情
@@ -134,6 +140,7 @@
 
 ### 流程 PUT /api/packages/{id}
 处理器 `com.jiuyan.banquet.controller.PackageController#update`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageController.java`
+入参：java.lang.Long, com.jiuyan.banquet.dto.UpdatePackageRequest
 端点级缺陷：INTERNAL_LEAK
 
 - [第0层] `PackageController#update`  — com/jiuyan/banquet/controller/PackageController.java:61
@@ -170,6 +177,7 @@
 
 ### 流程 DELETE /api/packages/{id}
 处理器 `com.jiuyan.banquet.controller.PackageController#delete`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageController.java`
+入参：java.lang.Long
 
 - [第0层] `PackageController#delete`  — com/jiuyan/banquet/controller/PackageController.java:73
     - 目的（confirmed_test）：删除套餐
@@ -188,6 +196,7 @@
 
 ### 流程 GET /api/packages
 处理器 `com.jiuyan.banquet.controller.PackageController#list`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageController.java`
+入参：java.lang.String, java.lang.String, java.lang.Boolean, int, int
 端点级缺陷：SVC-ORM-N-PLUS-ONE-PACKAGE-LIST
 
 - [第0层] `PackageController#list`  — com/jiuyan/banquet/controller/PackageController.java:37
@@ -208,6 +217,7 @@
 
 ### 流程 POST /api/packages
 处理器 `com.jiuyan.banquet.controller.PackageController#create`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageController.java`
+入参：com.jiuyan.banquet.dto.CreatePackageRequest
 端点级缺陷：INTERNAL_LEAK
 
 - [第0层] `PackageController#create`  — com/jiuyan/banquet/controller/PackageController.java:55
@@ -238,6 +248,7 @@
 
 ### 流程 PATCH /api/packages/{id}/status
 处理器 `com.jiuyan.banquet.controller.PackageController#updateStatus`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageController.java`
+入参：java.lang.Long, com.jiuyan.banquet.dto.StatusRequest
 端点级缺陷：INTERNAL_LEAK, RECORDING_COVERAGE_GAP
 
 - [第0层] `PackageController#updateStatus`  — com/jiuyan/banquet/controller/PackageController.java:67
@@ -261,6 +272,7 @@
 
 ### 流程 GET /api/orders/{id}
 处理器 `com.jiuyan.banquet.controller.OrderController#get`　文件 `src/main/java/com/jiuyan/banquet/controller/OrderController.java`
+入参：java.lang.Long
 
 - [第0层] `OrderController#get`  — com/jiuyan/banquet/controller/OrderController.java:48
     - 目的（confirmed_test）：订单详情
@@ -274,6 +286,7 @@
 
 ### 流程 PUT /api/orders/{id}
 处理器 `com.jiuyan.banquet.controller.OrderController#update`　文件 `src/main/java/com/jiuyan/banquet/controller/OrderController.java`
+入参：java.lang.Long, com.jiuyan.banquet.dto.UpdateOrderRequest
 端点级缺陷：SVC-CONCURRENT-WRITE-LOST-UPDATE, SVC-FAILED-WRITE-LEAVES-NO-PARTIAL-STATE
 
 - [第0层] `OrderController#update`  — com/jiuyan/banquet/controller/OrderController.java:60
@@ -322,6 +335,7 @@
 
 ### 流程 GET /api/orders
 处理器 `com.jiuyan.banquet.controller.OrderController#list`　文件 `src/main/java/com/jiuyan/banquet/controller/OrderController.java`
+入参：java.lang.String, java.lang.String, java.lang.String, int, int
 
 - [第0层] `OrderController#list`  — com/jiuyan/banquet/controller/OrderController.java:36
     - 目的（confirmed_test）：订单列表
@@ -343,6 +357,7 @@
 
 ### 流程 POST /api/orders
 处理器 `com.jiuyan.banquet.controller.OrderController#create`　文件 `src/main/java/com/jiuyan/banquet/controller/OrderController.java`
+入参：com.jiuyan.banquet.dto.CreateOrderRequest
 端点级缺陷：PACKAGE_ITEM_NOT_VALIDATED, PACKAGE_QUANTITY_NOT_VALIDATED, UNKNOWN_FIELD_SILENT_DROP, BI-NOT-FINAL-PRICE-AMOUNT-EQ-PLAN, SVC-ORM-N-PLUS-ONE-ORDER-ITEMS
 
 - [第0层] `OrderController#create`  — com/jiuyan/banquet/controller/OrderController.java:54
@@ -394,6 +409,7 @@
 
 ### 流程 PATCH /api/orders/{id}/status
 处理器 `com.jiuyan.banquet.controller.OrderController#updateStatus`　文件 `src/main/java/com/jiuyan/banquet/controller/OrderController.java`
+入参：java.lang.Long, com.jiuyan.banquet.dto.OrderStatusRequest
 端点级缺陷：INTERNAL_LEAK
 
 - [第0层] `OrderController#updateStatus`  — com/jiuyan/banquet/controller/OrderController.java:66
@@ -416,6 +432,7 @@
 
 ### 流程 POST /api/uploads/product-image
 处理器 `com.jiuyan.banquet.controller.UploadController#uploadProductImage`　文件 `src/main/java/com/jiuyan/banquet/controller/UploadController.java`
+入参：org.springframework.web.multipart.MultipartFile
 端点级缺陷：UNHANDLED_HTTP_EXCEPTION, CFG-UPLOAD-ERROR-NO-PATH-LEAK
 
 - [第0层] `UploadController#uploadProductImage`  — com/jiuyan/banquet/controller/UploadController.java:27
@@ -432,6 +449,7 @@
 
 ### 流程 POST /api/uploads/package-image
 处理器 `com.jiuyan.banquet.controller.UploadController#uploadPackageImage`　文件 `src/main/java/com/jiuyan/banquet/controller/UploadController.java`
+入参：org.springframework.web.multipart.MultipartFile
 端点级缺陷：UNHANDLED_HTTP_EXCEPTION
 
 - [第0层] `UploadController#uploadPackageImage`  — com/jiuyan/banquet/controller/UploadController.java:33
@@ -462,6 +480,7 @@
 
 ### 流程 POST /api/package-types
 处理器 `com.jiuyan.banquet.controller.PackageTypeController#create`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java`
+入参：com.jiuyan.banquet.dto.CreatePackageTypeRequest
 
 - [第0层] `PackageTypeController#create`  — com/jiuyan/banquet/controller/PackageTypeController.java:37
     - 目的（confirmed_test）：新增套餐分类
@@ -478,6 +497,7 @@
 
 ### 流程 DELETE /api/package-types/{id}
 处理器 `com.jiuyan.banquet.controller.PackageTypeController#delete`　文件 `src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java`
+入参：java.lang.Long
 
 - [第0层] `PackageTypeController#delete`  — com/jiuyan/banquet/controller/PackageTypeController.java:43
     - 目的（confirmed_test）：删除套餐分类
@@ -510,6 +530,7 @@
 
 ### 流程 POST /api/categories
 处理器 `com.jiuyan.banquet.controller.CategoryController#create`　文件 `src/main/java/com/jiuyan/banquet/controller/CategoryController.java`
+入参：com.jiuyan.banquet.dto.CreateCategoryRequest
 
 - [第0层] `CategoryController#create`  — com/jiuyan/banquet/controller/CategoryController.java:37
     - 目的（confirmed_test）：新增商品分类
@@ -526,6 +547,7 @@
 
 ### 流程 DELETE /api/categories/{id}
 处理器 `com.jiuyan.banquet.controller.CategoryController#delete`　文件 `src/main/java/com/jiuyan/banquet/controller/CategoryController.java`
+入参：java.lang.Long
 
 - [第0层] `CategoryController#delete`  — com/jiuyan/banquet/controller/CategoryController.java:43
     - 目的（confirmed_test）：删除商品分类

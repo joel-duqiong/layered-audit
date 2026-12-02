@@ -1,0 +1,1854 @@
+{
+ "schema": "reachability/1",
+ "counts": {
+  "code_nodes": 130,
+  "entries": {
+   "http": 25
+  },
+  "reachable": 103,
+  "candidates": 3,
+  "candidates_by_reason": {
+   "unused_declaration": 3,
+   "no_caller": 0,
+   "transitively_unreachable": 0
+  },
+  "candidates_that_write": 0,
+  "graph_blind_spot": 24
+ },
+ "scope": "只覆盖可执行层 HTTP_ENTRY / SVC_OP / REPO_OP 与框架入口；DTO/getter/setter 不在图内",
+ "limitations": [
+  "无入口 ≠ 死代码：反射、事件总线、XML 装配、跨进程调用都可能不在图里",
+  "lambda / 方法引用 / invokedynamic 不在调用图内，已单列为 graph_blind_spot 并排除",
+  "输出是待确认清单，不是删除指令"
+ ],
+ "candidates": [
+  {
+   "unit": "com.jiuyan.banquet.repository.OrderRepository#findByOrderNo",
+   "layer": "REPO_OP",
+   "status": "unused_declaration",
+   "reason": "仓库接口声明，全仓库无调用点",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageItemRepository#findByBanquetPackageId",
+   "layer": "REPO_OP",
+   "status": "unused_declaration",
+   "reason": "仓库接口声明，全仓库无调用点",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageItemRepository#deleteByBanquetPackageId",
+   "layer": "REPO_OP",
+   "status": "unused_declaration",
+   "reason": "仓库接口声明，全仓库无调用点",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  }
+ ],
+ "candidates_that_write": [],
+ "graph_blind_spot": [
+  {
+   "unit": "com.jiuyan.banquet.repository.CategoryRepository#findMaxSortOrder",
+   "layer": "REPO_OP",
+   "status": "graph_blind_spot",
+   "reason": "调用方是图表盲区（lambda/方法引用），无法判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findMaxSortOrder",
+   "layer": "REPO_OP",
+   "status": "graph_blind_spot",
+   "reason": "调用方是图表盲区（lambda/方法引用），无法判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#lambda$delete$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [
+    "Category.name"
+   ],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#packageItemSnapshot",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "被方法引用（::）使用，调用图不建模",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#$deserializeLambda$",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$orderSpec$6158dec4$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$findOrder$3",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$findProduct$2",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$buildPackageSnapshot$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$apply$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#$deserializeLambda$",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$packageSpec$cdf9b199$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$findProduct$4",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$applyItems$3",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$applyItems$2",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$applyBase$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$findPackage$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#lambda$delete$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [
+    "PackageType.name"
+   ],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#$deserializeLambda$",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#lambda$productSpec$d619ff4b$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#lambda$findCategory$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#lambda$findProduct$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  }
+ ],
+ "rows": [
+  {
+   "unit": "com.jiuyan.banquet.controller.CategoryController#list",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.CategoryController#create",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.CategoryController#delete",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.HealthController#health",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.OrderController#list",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.OrderController#get",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.OrderController#create",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.OrderController#update",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.OrderController#updateStatus",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageController#list",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageController#get",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageController#create",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageController#update",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageController#updateStatus",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageController#delete",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageTypeController#list",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageTypeController#create",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.PackageTypeController#delete",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.ProductController#list",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.ProductController#create",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.ProductController#update",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.ProductController#updateStatus",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.ProductController#delete",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.UploadController#uploadProductImage",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.controller.UploadController#uploadPackageImage",
+   "layer": "HTTP_ENTRY",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.CategoryRepository#findByName",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.CategoryRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.CategoryRepository#findMaxSortOrder",
+   "layer": "REPO_OP",
+   "status": "graph_blind_spot",
+   "reason": "调用方是图表盲区（lambda/方法引用），无法判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.OrderRepository#existsByOrderNo",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.OrderRepository#findByOrderNo",
+   "layer": "REPO_OP",
+   "status": "unused_declaration",
+   "reason": "仓库接口声明，全仓库无调用点",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageItemRepository#existsByProductId",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageItemRepository#existsNonDeletedPackageReferenceByProductId",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageItemRepository#findByBanquetPackageId",
+   "layer": "REPO_OP",
+   "status": "unused_declaration",
+   "reason": "仓库接口声明，全仓库无调用点",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageItemRepository#deleteByBanquetPackageId",
+   "layer": "REPO_OP",
+   "status": "unused_declaration",
+   "reason": "仓库接口声明，全仓库无调用点",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findByName",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findByNameAndIsDeletedFalse",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findMaxSortOrder",
+   "layer": "REPO_OP",
+   "status": "graph_blind_spot",
+   "reason": "调用方是图表盲区（lambda/方法引用），无法判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 3
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.ProductRepository#existsByCategoryIdAndIsDeletedFalse",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#list",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#create",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#delete",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#lambda$delete$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [
+    "Category.name"
+   ],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#list",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#get",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#create",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [
+    "BanquetOrder.orderNo"
+   ],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#update",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#updateStatus",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [
+    "BanquetOrder.status"
+   ],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#apply",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [
+    "BanquetOrder.addedItemsSnapshot",
+    "BanquetOrder.address",
+    "BanquetOrder.banquetName",
+    "BanquetOrder.banquetType",
+    "BanquetOrder.customerName",
+    "BanquetOrder.customerPhone",
+    "BanquetOrder.finalPriceCent",
+    "BanquetOrder.packageSnapshot",
+    "BanquetOrder.planTotalCent",
+    "BanquetOrder.reservationTime",
+    "BanquetOrder.status",
+    "BanquetOrder.tableCount"
+   ],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#resolveFinalPrice",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#buildPackageSnapshot",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#buildAddedItemsSnapshot",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#packageItemSnapshot",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "被方法引用（::）使用，调用图不建模",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#productSnapshot",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 3
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#normalizePackageItems",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#normalizeAddedItems",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#findProduct",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#findOrder",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 3
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#generateOrderNo",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#parseStatus",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#parseDateScope",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#orderSpec",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#normalizePage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#normalizePageSize",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#$deserializeLambda$",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$orderSpec$6158dec4$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$findOrder$3",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$findProduct$2",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$buildPackageSnapshot$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.OrderService#lambda$apply$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#list",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#get",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#create",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#update",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#updateStatus",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#delete",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#findPackage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 4
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#applyBase",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [
+    "BanquetPackage.banquetType",
+    "BanquetPackage.imageUrl",
+    "BanquetPackage.name",
+    "BanquetPackage.priceCent"
+   ],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#applyItems",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [
+    "PackageItem.quantity"
+   ],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#normalizeItems",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#findProduct",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#packageSpec",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#normalizePage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#normalizePageSize",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#$deserializeLambda$",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$packageSpec$cdf9b199$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$findProduct$4",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$applyItems$3",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$applyItems$2",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$applyBase$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageService#lambda$findPackage$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#list",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#create",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#delete",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#lambda$delete$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [
+    "PackageType.name"
+   ],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#list",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#create",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#update",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#updateStatus",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#delete",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#findProduct",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 3
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#findCategory",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#apply",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [
+    "Product.imageUrl",
+    "Product.name",
+    "Product.priceCent",
+    "Product.unit"
+   ],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#productSpec",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#normalizePage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#normalizePageSize",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#$deserializeLambda$",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#lambda$productSpec$d619ff4b$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#lambda$findCategory$1",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.ProductService#lambda$findProduct$0",
+   "layer": "SVC_OP",
+   "status": "graph_blind_spot",
+   "reason": "lambda / 合成方法，调用图未建模 invokedynamic",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.UploadService#uploadProductImage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.UploadService#uploadPackageImage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.UploadService#uploadImage",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.service.UploadService#extension",
+   "layer": "SVC_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.CategoryRepository#save",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [
+    "table:categories"
+   ],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.CategoryRepository#findById",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.OrderRepository#findAll",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.OrderRepository#save",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [
+    "table:orders"
+   ],
+   "derives": [],
+   "callers": 3
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.OrderRepository#findById",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findAll",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [
+    "table:packages"
+   ],
+   "derives": [],
+   "callers": 4
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#save",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [
+    "table:package_types"
+   ],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findById",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.ProductRepository#findAll",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.repository.ProductRepository#save",
+   "layer": "REPO_OP",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [
+    "table:products"
+   ],
+   "derives": [],
+   "callers": 4
+  }
+ ]
+}

@@ -22,6 +22,10 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.ProductController#update",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "params": [
+      "java.lang.Long",
+      "com.jiuyan.banquet.dto.UpdateProductRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -343,6 +347,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.ProductController#delete",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "params": [
+      "java.lang.Long"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -477,6 +484,13 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.ProductController#list",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "params": [
+      "java.lang.String",
+      "java.lang.Long",
+      "java.lang.Boolean",
+      "int",
+      "int"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -572,6 +586,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.ProductController#create",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "params": [
+      "com.jiuyan.banquet.dto.CreateProductRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -862,6 +879,10 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.ProductController#updateStatus",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "params": [
+      "java.lang.Long",
+      "com.jiuyan.banquet.dto.StatusRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -1011,6 +1032,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageController#get",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "params": [
+      "java.lang.Long"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -1086,6 +1110,10 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageController#update",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "params": [
+      "java.lang.Long",
+      "com.jiuyan.banquet.dto.UpdatePackageRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -1514,6 +1542,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageController#delete",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "params": [
+      "java.lang.Long"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -1636,6 +1667,13 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageController#list",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "params": [
+      "java.lang.String",
+      "java.lang.String",
+      "java.lang.Boolean",
+      "int",
+      "int"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -1749,6 +1787,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageController#create",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "params": [
+      "com.jiuyan.banquet.dto.CreatePackageRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -2140,6 +2181,10 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageController#updateStatus",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "params": [
+      "java.lang.Long",
+      "com.jiuyan.banquet.dto.StatusRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -2282,6 +2327,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.OrderController#get",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "params": [
+      "java.lang.Long"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -2351,6 +2399,10 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.OrderController#update",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "params": [
+      "java.lang.Long",
+      "com.jiuyan.banquet.dto.UpdateOrderRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -3164,6 +3216,13 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.OrderController#list",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "params": [
+      "java.lang.String",
+      "java.lang.String",
+      "java.lang.String",
+      "int",
+      "int"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -3285,6 +3344,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.OrderController#create",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "params": [
+      "com.jiuyan.banquet.dto.CreateOrderRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4147,6 +4209,10 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.OrderController#updateStatus",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "params": [
+      "java.lang.Long",
+      "com.jiuyan.banquet.dto.OrderStatusRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4320,6 +4386,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.UploadController#uploadProductImage",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+     "params": [
+      "org.springframework.web.multipart.MultipartFile"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4412,6 +4481,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.UploadController#uploadPackageImage",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+     "params": [
+      "org.springframework.web.multipart.MultipartFile"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4507,6 +4579,7 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageTypeController#list",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+     "params": [],
      "steps": [
       {
        "depth": 0,
@@ -4563,6 +4636,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageTypeController#create",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+     "params": [
+      "com.jiuyan.banquet.dto.CreatePackageTypeRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4674,6 +4750,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.PackageTypeController#delete",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+     "params": [
+      "java.lang.Long"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4789,6 +4868,7 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.CategoryController#list",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+     "params": [],
      "steps": [
       {
        "depth": 0,
@@ -4845,6 +4925,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.CategoryController#create",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+     "params": [
+      "com.jiuyan.banquet.dto.CreateCategoryRequest"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -4956,6 +5039,9 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.CategoryController#delete",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+     "params": [
+      "java.lang.Long"
+     ],
      "steps": [
       {
        "depth": 0,
@@ -5071,6 +5157,7 @@
      "entryType": "http",
      "handler": "com.jiuyan.banquet.controller.HealthController#health",
      "handler_file": "src/main/java/com/jiuyan/banquet/controller/HealthController.java",
+     "params": [],
      "steps": [
       {
        "depth": 0,
