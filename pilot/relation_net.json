@@ -23,8 +23,8 @@
       "read": 24,
       "unknown": 0
     },
-    "bindings": 19,
-    "unbound": 6,
+    "bindings": 25,
+    "unbound": 0,
     "invariants": 6
   },
   "bindings": {
@@ -41,21 +41,20 @@
     "POST /api/products": "com.jiuyan.banquet.controller.ProductController#create",
     "GET /api/packages": "com.jiuyan.banquet.controller.PackageController#list",
     "POST /api/packages": "com.jiuyan.banquet.controller.PackageController#create",
+    "GET /api/package-types": "com.jiuyan.banquet.controller.PackageTypeController#list",
+    "POST /api/package-types": "com.jiuyan.banquet.controller.PackageTypeController#create",
     "GET /api/orders": "com.jiuyan.banquet.controller.OrderController#list",
     "POST /api/orders": "com.jiuyan.banquet.controller.OrderController#create",
+    "GET /api/categories": "com.jiuyan.banquet.controller.CategoryController#list",
+    "POST /api/categories": "com.jiuyan.banquet.controller.CategoryController#create",
     "PATCH /api/products/{id}/status": "com.jiuyan.banquet.controller.ProductController#updateStatus",
     "PATCH /api/packages/{id}/status": "com.jiuyan.banquet.controller.PackageController#updateStatus",
     "PATCH /api/orders/{id}/status": "com.jiuyan.banquet.controller.OrderController#updateStatus",
-    "GET /api/health": "com.jiuyan.banquet.controller.HealthController#health"
+    "GET /api/health": "com.jiuyan.banquet.controller.HealthController#health",
+    "DELETE /api/package-types/{id}": "com.jiuyan.banquet.controller.PackageTypeController#delete",
+    "DELETE /api/categories/{id}": "com.jiuyan.banquet.controller.CategoryController#delete"
   },
-  "unbound": [
-    "GET /api/package-types",
-    "POST /api/package-types",
-    "GET /api/categories",
-    "POST /api/categories",
-    "DELETE /api/package-types/{id}",
-    "DELETE /api/categories/{id}"
-  ],
+  "unbound": [],
   "invariant_anchors": {
     "BI-DEPOSIT-LTE-FINAL-AMOUNT": {
       "entity": "order",
@@ -170,7 +169,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "GET /api/categories"
     },
     "com.jiuyan.banquet.controller.CategoryController#create": {
       "id": "com.jiuyan.banquet.controller.CategoryController#create",
@@ -191,7 +190,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "POST /api/categories"
     },
     "com.jiuyan.banquet.controller.CategoryController#delete": {
       "id": "com.jiuyan.banquet.controller.CategoryController#delete",
@@ -212,7 +211,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "DELETE /api/categories/{id}"
     },
     "com.jiuyan.banquet.controller.HealthController#health": {
       "id": "com.jiuyan.banquet.controller.HealthController#health",
@@ -489,7 +488,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "GET /api/package-types"
     },
     "com.jiuyan.banquet.controller.PackageTypeController#create": {
       "id": "com.jiuyan.banquet.controller.PackageTypeController#create",
@@ -510,7 +509,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "POST /api/package-types"
     },
     "com.jiuyan.banquet.controller.PackageTypeController#delete": {
       "id": "com.jiuyan.banquet.controller.PackageTypeController#delete",
@@ -531,7 +530,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "DELETE /api/package-types/{id}"
     },
     "com.jiuyan.banquet.controller.ProductController#list": {
       "id": "com.jiuyan.banquet.controller.ProductController#list",

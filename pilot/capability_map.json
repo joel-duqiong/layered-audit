@@ -2,28 +2,28 @@
   "schema_version": 2,
   "engine": "capability_map",
   "counts": {
-    "cells": 531,
-    "distinct_cells": 530,
+    "cells": 536,
+    "distinct_cells": 535,
     "duplicate_unit_keys": 1,
     "missions_by_tier": {
       "confirmed_test": 25,
       "confirmed_annotation": 56,
       "declared_comment": 0,
       "naming_hint": 100,
-      "unknown": 349
+      "unknown": 354
     },
     "statements_by_tier": {
       "confirmed_test": 0,
       "confirmed_annotation": 50,
       "declared_comment": 31,
       "naming_hint": 100,
-      "unknown": 349
+      "unknown": 354
     },
-    "mission_coverage": 0.1528,
-    "stated_mission_coverage": 0.0585,
+    "mission_coverage": 0.1514,
+    "stated_mission_coverage": 0.0579,
     "stated_missions": 31,
     "naming_hint_only": 100,
-    "unknown": 349,
+    "unknown": 354,
     "http_endpoint_cells": 25,
     "http_endpoints_total": 25,
     "http_endpoints_tested": 25,
@@ -31,18 +31,18 @@
     "http_endpoints_no_test_evidence": 0,
     "lambda_cells": 21,
     "lambda_cells_without_declaration": 21,
-    "oracles_with_unrecognized_assertion_type": 48,
+    "oracles_with_unrecognized_assertion_type": 83,
     "unrecognized_assertion_types": {
-      "default": 11,
+      "default": 17,
       "has_fields": 2,
       "in": 15,
-      "references": 4,
+      "references": 25,
       "set_covers": 1,
-      "size": 4,
+      "size": 12,
       "unique": 5,
       "validate_nested": 6
     },
-    "oracles_with_prose_field": 20,
+    "oracles_with_prose_field": 22,
     "prose_field_oracles_linked": 0,
     "prose_field_oracle_ids": [
       "doc:AGENTS:365.allow",
@@ -64,7 +64,9 @@
       "doc:业务校验对照:25.table.2",
       "doc:接口清单:42.iface.11",
       "doc:接口清单:46.iface",
-      "doc:接口清单:47.iface"
+      "doc:接口清单:46.iface.2",
+      "doc:接口清单:47.iface",
+      "doc:接口清单:47.iface.2"
     ],
     "mission_coverage_by_layer": {
       "class": {
@@ -78,7 +80,7 @@
         "stated": 6
       },
       "function": {
-        "cells": 458,
+        "cells": 463,
         "evidenced": 49,
         "stated": 25
       },
@@ -93,24 +95,24 @@
         "stated": 0
       }
     },
-    "classes": 62,
+    "classes": 63,
     "services": 9,
-    "implemented_by_edges": 218,
+    "implemented_by_edges": 271,
     "consumes_field_edges": 133,
     "edges_by_resolution": {
       "bean_validation_cascade": 151,
-      "field_write": 67
+      "field_write": 120
     },
-    "field_write_edges_with_guard_proof": 8,
-    "field_write_edges_enforcement_unknown": 59,
-    "oracles_with_enforcement_proof": 133,
+    "field_write_edges_with_guard_proof": 11,
+    "field_write_edges_enforcement_unknown": 109,
+    "oracles_with_enforcement_proof": 136,
     "validation_entry_cells": 11,
     "oracles_enforced_by_validation": 125,
-    "oracles_implemented": 178,
+    "oracles_implemented": 226,
     "oracles_consumed_only": 0,
-    "oracles_unlinked": 100,
-    "unlinked_oracles": 100,
-    "oracles_total": 278,
+    "oracles_unlinked": 115,
+    "unlinked_oracles": 115,
+    "oracles_total": 341,
     "max_fanout": 4,
     "cells_with_edges": 27,
     "top_cells_by_edges": [
@@ -124,7 +126,7 @@
       },
       {
         "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
-        "edges": 21
+        "edges": 34
       },
       {
         "unit_key": "com.jiuyan.banquet.controller.PackageController#create",
@@ -135,7 +137,7 @@
         "edges": 16
       }
     ],
-    "top5_edge_share": 0.6376,
+    "top5_edge_share": 0.5609,
     "cross_entity_edges": 0,
     "unverified_edges": 0
   },
@@ -222,6 +224,50 @@
       ],
       "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
     },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#run": {
+      "tier": "unknown",
+      "statement": null,
+      "statement_tier": "unknown",
+      "roles": [],
+      "evidence": [],
+      "references": [
+        "com/jiuyan/banquet/config/SeedAssetInitializer.java:31"
+      ],
+      "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages": {
+      "tier": "unknown",
+      "statement": null,
+      "statement_tier": "unknown",
+      "roles": [],
+      "evidence": [],
+      "references": [
+        "com/jiuyan/banquet/config/SeedAssetInitializer.java:40"
+      ],
+      "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource": {
+      "tier": "unknown",
+      "statement": null,
+      "statement_tier": "unknown",
+      "roles": [],
+      "evidence": [],
+      "references": [
+        "com/jiuyan/banquet/config/SeedAssetInitializer.java:50"
+      ],
+      "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory": {
+      "tier": "unknown",
+      "statement": null,
+      "statement_tier": "unknown",
+      "roles": [],
+      "evidence": [],
+      "references": [
+        "com/jiuyan/banquet/config/SeedAssetInitializer.java:57"
+      ],
+      "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
+    },
     "com.jiuyan.banquet.config.TraceContext#setTraceId": {
       "tier": "unknown",
       "statement": null,
@@ -257,6 +303,17 @@
       "evidence": [],
       "references": [
         "com/jiuyan/banquet/config/TraceContext.java:20"
+      ],
+      "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
+    },
+    "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal": {
+      "tier": "unknown",
+      "statement": null,
+      "statement_tier": "unknown",
+      "roles": [],
+      "evidence": [],
+      "references": [
+        "com/jiuyan/banquet/config/TraceIdFilter.java:21"
       ],
       "note": "代码里找不到意图证据 —— 保持 unknown，不编造使命"
     },
@@ -8237,6 +8294,19 @@
           "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI"
         ]
       },
+      "com.jiuyan.banquet.config.SeedAssetInitializer": {
+        "member_count": 4,
+        "mission_coverage": 0.0,
+        "roles": [],
+        "tier": "derived",
+        "declared_mission": null,
+        "members": [
+          "com.jiuyan.banquet.config.SeedAssetInitializer#run",
+          "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+          "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource",
+          "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory"
+        ]
+      },
       "com.jiuyan.banquet.config.TraceContext": {
         "member_count": 3,
         "mission_coverage": 0.0,
@@ -8250,12 +8320,13 @@
         ]
       },
       "com.jiuyan.banquet.config.TraceIdFilter": {
-        "member_count": 1,
+        "member_count": 2,
         "mission_coverage": 0.0,
         "roles": [],
         "tier": "derived",
         "declared_mission": null,
         "members": [
+          "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal",
           "com.jiuyan.banquet.config.TraceIdFilter#clientIp"
         ]
       },
@@ -9293,12 +9364,13 @@
         "classes": [
           "com.jiuyan.banquet.config.ApiResponseAdvice",
           "com.jiuyan.banquet.config.OpenApiConfig",
+          "com.jiuyan.banquet.config.SeedAssetInitializer",
           "com.jiuyan.banquet.config.TraceContext",
           "com.jiuyan.banquet.config.TraceIdFilter",
           "com.jiuyan.banquet.config.WebConfig"
         ],
         "roles": [],
-        "cells": 11,
+        "cells": 16,
         "declared_names": [],
         "tier": "derived",
         "grouping_basis": "java_package",
@@ -13011,6 +13083,23 @@
       }
     },
     {
+      "oracle_id": "ddl:categories.name.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:categories.name.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -13094,6 +13183,23 @@
       }
     },
     {
+      "oracle_id": "ddl:orders.address.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "refuted",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setAddress",
+        "DERIVES field:BanquetOrder.address",
+        "作用域 BanquetOrder.address"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:orders.address.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -13111,6 +13217,23 @@
       }
     },
     {
+      "oracle_id": "ddl:orders.banquet_name.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setBanquetName",
+        "DERIVES field:BanquetOrder.banquetName",
+        "作用域 BanquetOrder.banquetName"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:orders.banquet_name.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -13122,6 +13245,23 @@
         "taint sink com.jiuyan.banquet.entity.BanquetOrder.setBanquetName",
         "DERIVES field:BanquetOrder.banquetName",
         "作用域 BanquetOrder.banquetName"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "ddl:orders.banquet_type.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setBanquetType",
+        "DERIVES field:BanquetOrder.banquetType",
+        "作用域 BanquetOrder.banquetType"
       ],
       "enforcement": {
         "kind": "unknown"
@@ -13256,6 +13396,23 @@
       }
     },
     {
+      "oracle_id": "ddl:orders.customer_name.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setCustomerName",
+        "DERIVES field:BanquetOrder.customerName",
+        "作用域 BanquetOrder.customerName"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:orders.customer_name.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -13267,6 +13424,23 @@
         "taint sink com.jiuyan.banquet.entity.BanquetOrder.setCustomerName",
         "DERIVES field:BanquetOrder.customerName",
         "作用域 BanquetOrder.customerName"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "ddl:orders.customer_phone.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setCustomerPhone",
+        "DERIVES field:BanquetOrder.customerPhone",
+        "作用域 BanquetOrder.customerPhone"
       ],
       "enforcement": {
         "kind": "unknown"
@@ -13344,6 +13518,23 @@
       }
     },
     {
+      "oracle_id": "ddl:orders.order_no.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#create",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setOrderNo",
+        "DERIVES field:BanquetOrder.orderNo",
+        "作用域 BanquetOrder.orderNo"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:orders.order_no.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -13411,6 +13602,40 @@
         "taint sink com.jiuyan.banquet.entity.BanquetOrder.setReservationTime",
         "DERIVES field:BanquetOrder.reservationTime",
         "作用域 BanquetOrder.reservationTime"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "ddl:orders.status.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "ddl:orders.status.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#updateStatus",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
       ],
       "enforcement": {
         "kind": "unknown"
@@ -13615,6 +13840,23 @@
       }
     },
     {
+      "oracle_id": "ddl:package_types.name.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:package_types.name.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -13675,6 +13917,23 @@
       "evidence": [
         "taint sink com.jiuyan.banquet.entity.PackageType.setSortOrder",
         "作用域 PackageType.sortOrder"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "ddl:packages.banquet_type.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setBanquetType",
+        "DERIVES field:BanquetPackage.banquetType",
+        "作用域 BanquetPackage.banquetType"
       ],
       "enforcement": {
         "kind": "unknown"
@@ -13842,6 +14101,23 @@
       "evidence": [
         "taint sink com.jiuyan.banquet.entity.BanquetPackage.setIsDeleted",
         "作用域 BanquetPackage.isDeleted"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "ddl:packages.name.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
       ],
       "enforcement": {
         "kind": "unknown"
@@ -14037,6 +14313,23 @@
       }
     },
     {
+      "oracle_id": "ddl:products.name.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:products.name.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -14076,6 +14369,23 @@
       }
     },
     {
+      "oracle_id": "ddl:products.unit.not_blank_candidate",
+      "oracle_level": "L1_executable_constraint",
+      "confirmation": "needs_confirmation",
+      "source_kind": "inferred",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setUnit",
+        "DERIVES field:Product.unit",
+        "作用域 Product.unit"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
       "oracle_id": "ddl:products.unit.not_null",
       "oracle_level": "L1_executable_constraint",
       "confirmation": "confirmed",
@@ -14087,6 +14397,683 @@
         "taint sink com.jiuyan.banquet.entity.Product.setUnit",
         "DERIVES field:Product.unit",
         "作用域 Product.unit"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:281.price_cent.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setPriceCent",
+        "DERIVES field:BanquetPackage.priceCent",
+        "作用域 BanquetPackage.priceCent"
+      ],
+      "enforcement": {
+        "kind": "guard",
+        "field": "priceCent",
+        "param": "priceCent",
+        "op": ">=",
+        "value": 0,
+        "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:281.price_cent.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setPriceCent",
+        "DERIVES field:Product.priceCent",
+        "作用域 Product.priceCent"
+      ],
+      "enforcement": {
+        "kind": "guard",
+        "field": "priceCent",
+        "param": "priceCent",
+        "op": ">=",
+        "value": 0,
+        "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:282.quantity",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyItems",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageItem.setQuantity",
+        "DERIVES field:PackageItem.quantity",
+        "作用域 PackageItem.quantity"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:283.table_count",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setTableCount",
+        "DERIVES field:BanquetOrder.tableCount",
+        "作用域 BanquetOrder.tableCount"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:284.deposit_cent",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setDepositCent",
+        "作用域 BanquetOrder.depositCent"
+      ],
+      "enforcement": {
+        "kind": "guard",
+        "field": "depositCent",
+        "param": "depositCent",
+        "op": ">=",
+        "value": 0,
+        "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:285.final_price_cent",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setFinalPriceCent",
+        "DERIVES field:BanquetOrder.finalPriceCent",
+        "作用域 BanquetOrder.finalPriceCent"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:286.status",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:AGENTS:286.status",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#updateStatus",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.categories",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.package_types",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.2.categories",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.2.package_types",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.2.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:25.iface.2.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.categories",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.package_types",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.2.categories",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.2.package_types",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.2.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:28.iface.2.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:31.iface.categories",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:31.iface.package_types",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:31.iface.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:31.iface.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:31.iface.4",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setUnit",
+        "DERIVES field:Product.unit",
+        "作用域 Product.unit"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:36.iface.categories",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Category.setName",
+        "DERIVES field:Category.name",
+        "作用域 Category.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:36.iface.package_types",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.PackageType.setName",
+        "DERIVES field:PackageType.name",
+        "作用域 PackageType.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:36.iface.packages",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetPackage.setName",
+        "DERIVES field:BanquetPackage.name",
+        "作用域 BanquetPackage.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:36.iface.products",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.ProductService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.Product.setName",
+        "DERIVES field:Product.name",
+        "作用域 Product.name"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:41.iface",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:41.iface",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#updateStatus",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:42.iface.10",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:42.iface.10",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#updateStatus",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:45.iface",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#apply",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
+      ],
+      "enforcement": {
+        "kind": "unknown"
+      }
+    },
+    {
+      "oracle_id": "doc:接口清单:45.iface",
+      "oracle_level": "L0_business_rule",
+      "confirmation": "confirmed",
+      "source_kind": "document",
+      "unit_key": "com.jiuyan.banquet.service.OrderService#updateStatus",
+      "relation": "implemented_by",
+      "resolution": "field_write",
+      "evidence": [
+        "taint sink com.jiuyan.banquet.entity.BanquetOrder.setStatus",
+        "DERIVES field:BanquetOrder.status",
+        "作用域 BanquetOrder.status"
       ],
       "enforcement": {
         "kind": "unknown"
@@ -16041,66 +17028,6 @@
       "entity": null
     },
     {
-      "oracle_id": "doc:AGENTS:281.price_cent",
-      "level": "L0_business_rule",
-      "reason": "字段 ['priceCent'] 无实体作用域，关系网里跨 6 个实体（BanquetPackage, CreatePackageRequest, CreateProductRequest, Product, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
-      "fields": [
-        "price_cent"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:AGENTS:282.quantity",
-      "level": "L0_business_rule",
-      "reason": "字段 ['quantity'] 无实体作用域，关系网里跨 3 个实体（AddedItemRequest, PackageItem, PackageItemRequest）—— 不做名字匹配",
-      "fields": [
-        "quantity"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:AGENTS:283.table_count",
-      "level": "L0_business_rule",
-      "reason": "字段 ['tableCount'] 无实体作用域，关系网里跨 3 个实体（BanquetOrder, CreateOrderRequest, UpdateOrderRequest）—— 不做名字匹配",
-      "fields": [
-        "table_count"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:AGENTS:284.deposit_cent",
-      "level": "L0_business_rule",
-      "reason": "字段 ['depositCent'] 无实体作用域，关系网里跨 3 个实体（BanquetOrder, CreateOrderRequest, UpdateOrderRequest）—— 不做名字匹配",
-      "fields": [
-        "deposit_cent"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:AGENTS:285.final_price_cent",
-      "level": "L0_business_rule",
-      "reason": "字段 ['finalPriceCent'] 无实体作用域，关系网里跨 3 个实体（BanquetOrder, CreateOrderRequest, UpdateOrderRequest）—— 不做名字匹配",
-      "fields": [
-        "final_price_cent"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:AGENTS:286.status",
-      "level": "L0_business_rule",
-      "reason": "字段 ['status'] 无实体作用域，关系网里跨 4 个实体（BanquetOrder, CreateOrderRequest, OrderStatusRequest, UpdateOrderRequest）—— 不做名字匹配",
-      "fields": [
-        "status"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
       "oracle_id": "doc:AGENTS:365.allow",
       "level": "L0_business_rule",
       "reason": "字段操作数 ['上传格式'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
@@ -16217,6 +17144,26 @@
       "entity": null
     },
     {
+      "oracle_id": "doc:API:183.default",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该字段的细胞",
+      "fields": [
+        "page"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:API:184.default",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该字段的细胞",
+      "fields": [
+        "pageSize"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
       "oracle_id": "doc:API:216.allow.1",
       "level": "L0_business_rule",
       "reason": "字段操作数 ['上传格式'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
@@ -16252,6 +17199,46 @@
       "reason": "字段操作数 ['文件大小'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
       "fields": [
         "文件大小"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:API:247.default",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该字段的细胞",
+      "fields": [
+        "page"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:API:248.default",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该字段的细胞",
+      "fields": [
+        "pageSize"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:API:298.default",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该字段的细胞",
+      "fields": [
+        "page"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:API:299.default",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该字段的细胞",
+      "fields": [
+        "pageSize"
       ],
       "table": null,
       "entity": null
@@ -16455,26 +17442,6 @@
       "entity": null
     },
     {
-      "oracle_id": "doc:接口清单:25.iface",
-      "level": "L0_business_rule",
-      "reason": "字段 ['name'] 无实体作用域，关系网里跨 10 个实体（BanquetPackage, Category, CreateCategoryRequest, CreatePackageRequest, CreatePackageTypeRequest, CreateProductRequest, PackageType, Product, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
-      "fields": [
-        "name"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:接口清单:28.iface",
-      "level": "L0_business_rule",
-      "reason": "字段 ['name'] 无实体作用域，关系网里跨 10 个实体（BanquetPackage, Category, CreateCategoryRequest, CreatePackageRequest, CreatePackageTypeRequest, CreateProductRequest, PackageType, Product, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
-      "fields": [
-        "name"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
       "oracle_id": "doc:接口清单:30.iface",
       "level": "L0_business_rule",
       "reason": "关系网里没有触碰该字段的细胞",
@@ -16490,16 +17457,6 @@
       "reason": "关系网里没有触碰该字段的细胞",
       "fields": [
         "pageSize"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:接口清单:31.iface",
-      "level": "L0_business_rule",
-      "reason": "字段 ['name'] 无实体作用域，关系网里跨 10 个实体（BanquetPackage, Category, CreateCategoryRequest, CreatePackageRequest, CreatePackageTypeRequest, CreateProductRequest, PackageType, Product, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
-      "fields": [
-        "name"
       ],
       "table": null,
       "entity": null
@@ -16525,16 +17482,6 @@
       "entity": null
     },
     {
-      "oracle_id": "doc:接口清单:31.iface.4",
-      "level": "L0_business_rule",
-      "reason": "字段 ['unit'] 无实体作用域，关系网里跨 3 个实体（CreateProductRequest, Product, UpdateProductRequest）—— 不做名字匹配",
-      "fields": [
-        "unit"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
       "oracle_id": "doc:接口清单:31.iface.5",
       "level": "L0_business_rule",
       "reason": "字段 ['priceCent'] 无实体作用域，关系网里跨 6 个实体（BanquetPackage, CreatePackageRequest, CreateProductRequest, Product, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
@@ -16547,11 +17494,81 @@
     {
       "oracle_id": "doc:接口清单:31.iface.6",
       "level": "L0_business_rule",
+      "reason": "字段 ['categoryId'] 无实体作用域，关系网里跨 2 个实体（CreateProductRequest, UpdateProductRequest）—— 不做名字匹配",
+      "fields": [
+        "categoryId"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:31.iface.7",
+      "level": "L0_business_rule",
       "reason": "字段 ['isActive'] 无实体作用域，关系网里跨 7 个实体（BanquetPackage, CreatePackageRequest, CreateProductRequest, Product, StatusRequest, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
       "fields": [
         "isActive"
       ],
       "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:32.iface.categories",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "categories",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:32.iface.orders",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "orders",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:32.iface.package_items",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "package_items",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:32.iface.package_types",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "package_types",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:32.iface.packages",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "packages",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:32.iface.products",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "products",
       "entity": null
     },
     {
@@ -16580,16 +17597,6 @@
       "reason": "关系网里没有触碰该字段的细胞",
       "fields": [
         "pageSize"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
-      "oracle_id": "doc:接口清单:36.iface",
-      "level": "L0_business_rule",
-      "reason": "字段 ['name'] 无实体作用域，关系网里跨 10 个实体（BanquetPackage, Category, CreateCategoryRequest, CreatePackageRequest, CreatePackageTypeRequest, CreateProductRequest, PackageType, Product, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
-      "fields": [
-        "name"
       ],
       "table": null,
       "entity": null
@@ -16635,21 +17642,81 @@
       "entity": null
     },
     {
-      "oracle_id": "doc:接口清单:40.iface",
+      "oracle_id": "doc:接口清单:36.iface.6",
       "level": "L0_business_rule",
-      "reason": "字段 ['isActive'] 无实体作用域，关系网里跨 7 个实体（BanquetPackage, CreatePackageRequest, CreateProductRequest, Product, StatusRequest, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
+      "reason": "字段 ['productId'] 无实体作用域，关系网里跨 2 个实体（AddedItemRequest, PackageItemRequest）—— 不做名字匹配",
       "fields": [
-        "isActive"
+        "productId"
       ],
       "table": null,
       "entity": null
     },
     {
-      "oracle_id": "doc:接口清单:41.iface",
+      "oracle_id": "doc:接口清单:37.iface.categories",
       "level": "L0_business_rule",
-      "reason": "字段 ['status'] 无实体作用域，关系网里跨 4 个实体（BanquetOrder, CreateOrderRequest, OrderStatusRequest, UpdateOrderRequest）—— 不做名字匹配",
+      "reason": "关系网里没有触碰该作用域的细胞",
       "fields": [
-        "status"
+        "id"
+      ],
+      "table": "categories",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:37.iface.orders",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "orders",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:37.iface.package_items",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "package_items",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:37.iface.package_types",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "package_types",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:37.iface.packages",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "packages",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:37.iface.products",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "products",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:40.iface",
+      "level": "L0_business_rule",
+      "reason": "字段 ['isActive'] 无实体作用域，关系网里跨 7 个实体（BanquetPackage, CreatePackageRequest, CreateProductRequest, Product, StatusRequest, UpdatePackageRequest, UpdateProductRequest）—— 不做名字匹配",
+      "fields": [
+        "isActive"
       ],
       "table": null,
       "entity": null
@@ -16675,21 +17742,21 @@
       "entity": null
     },
     {
-      "oracle_id": "doc:接口清单:42.iface.10",
-      "level": "L0_business_rule",
-      "reason": "字段 ['status'] 无实体作用域，关系网里跨 4 个实体（BanquetOrder, CreateOrderRequest, OrderStatusRequest, UpdateOrderRequest）—— 不做名字匹配",
-      "fields": [
-        "status"
-      ],
-      "table": null,
-      "entity": null
-    },
-    {
       "oracle_id": "doc:接口清单:42.iface.11",
       "level": "L0_business_rule",
       "reason": "字段操作数 ['金额'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
       "fields": [
         "金额"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:42.iface.12",
+      "level": "L0_business_rule",
+      "reason": "字段 ['packageId'] 无实体作用域，关系网里跨 2 个实体（CreateOrderRequest, UpdateOrderRequest）—— 不做名字匹配",
+      "fields": [
+        "packageId"
       ],
       "table": null,
       "entity": null
@@ -16775,13 +17842,63 @@
       "entity": null
     },
     {
-      "oracle_id": "doc:接口清单:45.iface",
+      "oracle_id": "doc:接口清单:43.iface.categories",
       "level": "L0_business_rule",
-      "reason": "字段 ['status'] 无实体作用域，关系网里跨 4 个实体（BanquetOrder, CreateOrderRequest, OrderStatusRequest, UpdateOrderRequest）—— 不做名字匹配",
+      "reason": "关系网里没有触碰该作用域的细胞",
       "fields": [
-        "status"
+        "id"
       ],
-      "table": null,
+      "table": "categories",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:43.iface.orders",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "orders",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:43.iface.package_items",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "package_items",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:43.iface.package_types",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "package_types",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:43.iface.packages",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "packages",
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:43.iface.products",
+      "level": "L0_business_rule",
+      "reason": "关系网里没有触碰该作用域的细胞",
+      "fields": [
+        "id"
+      ],
+      "table": "products",
       "entity": null
     },
     {
@@ -16795,11 +17912,31 @@
       "entity": null
     },
     {
+      "oracle_id": "doc:接口清单:46.iface.2",
+      "level": "L0_business_rule",
+      "reason": "字段操作数 ['文件大小'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
+      "fields": [
+        "文件大小"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
       "oracle_id": "doc:接口清单:47.iface",
       "level": "L0_business_rule",
       "reason": "字段操作数 ['上传格式'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
       "fields": [
         "上传格式"
+      ],
+      "table": null,
+      "entity": null
+    },
+    {
+      "oracle_id": "doc:接口清单:47.iface.2",
+      "level": "L0_business_rule",
+      "reason": "字段操作数 ['文件大小'] 是自然语言名词（含 CJK），关系网里没有同名实体字段 —— 上游判据不可连，非连边能力不足",
+      "fields": [
+        "文件大小"
       ],
       "table": null,
       "entity": null
@@ -16810,15 +17947,15 @@
     "inputs": {
       "units": {
         "path": "units.json",
-        "sha256": "b27b5c904f06af1a1222f04479793934fcca796f15456905d8d2223fad8db569"
+        "sha256": "9a8b5176a73ee614079669065ccb1c255ba12419a60e613e9b58bc23a061a95e"
       },
       "oracles": {
         "path": "oracles_harvested.json",
-        "sha256": "c5c2ba218db50ed6d66a757008c1a0aaa555dac9666f704a5be63b7d2b30cccb"
+        "sha256": "82fa1e91293af45cd90980d3a5978ad494e918c169da4c36c708068fead367f7"
       },
       "relation_net": {
         "path": "relation_net.json",
-        "sha256": "c0acee4ff0aed74f4d25010ead9ee50322ea3848f404fac7eae7a2b450a8b4c5"
+        "sha256": "375f8e9b2e82db5d522789ada7a714890d2246371cffcbaba303838967004384"
       }
     },
     "source_roots": [

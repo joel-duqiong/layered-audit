@@ -586,8 +586,8 @@ def bind_entries(openapi: dict[str, Any], nodes: dict[str, Any]) -> tuple[dict[s
             cands: list[str] = []
             for cls in sorted(by_class):
                 simple = _simple(cls)
-                stem = simple[:-len("Controller")] if simple.endswith("Controller") else simple
-                if not wanted or any(w.lower() == stem.lower() for w in wanted):
+                stem = _norm_name(simple[:-len("Controller")] if simple.endswith("Controller") else simple)
+                if not wanted or any(_norm_name(w) == stem for w in wanted):
                     cands.append(cls)
             hit = ""
             for cls in cands:
@@ -607,6 +607,20 @@ def bind_entries(openapi: dict[str, Any], nodes: dict[str, Any]) -> tuple[dict[s
     return bindings, unbound
 
 
+def _norm_name(s: str) -> str:
+    """把 URL 资源名与类名归一到同一形状：去连字符/下划线、复数转单数。
+
+    实测需要：`categories`→`category`（不能只砍尾部 s，会得到 categorie）、
+    `package-types`→`packagetype`（类名里没有连字符）。
+    """
+    s = str(s).lower().replace("-", "").replace("_", "").replace(" ", "")
+    if s.endswith("ies") and len(s) > 4:
+        s = s[:-3] + "y"
+    elif s.endswith("s") and not s.endswith(("ss", "us", "is")) and len(s) > 3:
+        s = s[:-1]
+    return s
+
+
 def _controller_keys(op: dict[str, Any], path: str) -> list[str]:
     """从 tag / 路径推出控制器名关键词（`order-controller` → order）。"""
     keys: list[str] = []
@@ -619,8 +633,7 @@ def _controller_keys(op: dict[str, Any], path: str) -> list[str]:
     if len(segs) >= 2 and segs[0] in ("api", "v1", "v2"):
         segs = segs[1:]
     if segs:
-        resource = segs[0].lower()
-        keys.append(resource[:-1] if resource.endswith("s") else resource)
+        keys.append(segs[0])
     return keys
 
 

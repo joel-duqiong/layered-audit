@@ -696,7 +696,9 @@ def test_m6_cli_default_off_and_publication_gate(tmp_path):
 # ---------------------------------------------------------------- 语料重放（M10，坑123/126）
 
 CORPUS_HASHES = {
-    "relation_net.json": "b128afafe3e349f5937f7d8f0dd6fdf122309b56fd2d299ca6a5041ae2d1e3e0",
+    # 2026-12-02 重裁定（坑126）：入口绑定修复（复数/连字符归一）使 6 个端点从
+    # 未绑定变为已绑定，relation_net.json 语料**有意**变更 19→25 条绑定。
+    "relation_net.json": "375f8e9b2e82db5d522789ada7a714890d2246371cffcbaba303838967004384",
     "units.json": "9a8b5176a73ee614079669065ccb1c255ba12419a60e613e9b58bc23a061a95e",
     "oracles_harvested.json": "82fa1e91293af45cd90980d3a5978ad494e918c169da4c36c708068fead367f7",
 }

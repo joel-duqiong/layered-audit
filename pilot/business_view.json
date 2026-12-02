@@ -1,0 +1,5107 @@
+{
+ "schema": "business-view/1",
+ "source_root": "/Users/june/jiuyan/backend",
+ "counts": {
+  "domains": 7,
+  "flows_bound": 25,
+  "flows_unbound": 0,
+  "steps": 152
+ },
+ "order_basis": "BFS 层数（非源码调用顺序）",
+ "domains": [
+  {
+   "id": "domain:product",
+   "name": "商品",
+   "name_source": "controller @Tag",
+   "controller": "com.jiuyan.banquet.controller.ProductController",
+   "flows": [
+    {
+     "id": "flow:product:put-api-products-{id}",
+     "name": "PUT /api/products/{id}",
+     "entryPoint": "PUT /api/products/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.ProductController#update",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.ProductController#update",
+       "file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+       "reference": "com/jiuyan/banquet/controller/ProductController.java:55",
+       "purpose": "编辑商品",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:UpdateProductRequest.categoryId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateProductRequest.name.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateProductRequest.priceCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateProductRequest.priceCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateProductRequest.unit.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateProductRequest.categoryId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateProductRequest.name.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateProductRequest.priceCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateProductRequest.priceCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateProductRequest.unit.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#update",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:68",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#apply",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:114",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:products.chk_products_price_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+        },
+        {
+         "oracle": "ddl:products.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.price_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+        },
+        {
+         "oracle": "ddl:products.unit.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.unit.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:281.price_cent.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.2.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.2.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:31.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:31.iface.4",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:36.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#findCategory",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:109",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:104",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:product:delete-api-products-{id}",
+     "name": "DELETE /api/products/{id}",
+     "entryPoint": "DELETE /api/products/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.ProductController#delete",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.ProductController#delete",
+       "file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+       "reference": "com/jiuyan/banquet/controller/ProductController.java:67",
+       "purpose": "删除商品",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#delete",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:91",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:products.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.is_deleted.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.is_deleted.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageItemRepository#existsNonDeletedPackageReferenceByProductId",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageItemRepository.java",
+       "reference": "com/jiuyan/banquet/repository/PackageItemRepository.java:19",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:package_items"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:104",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:product:get-api-products",
+     "name": "GET /api/products",
+     "entryPoint": "GET /api/products",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.ProductController#list",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.ProductController#list",
+       "file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+       "reference": "com/jiuyan/banquet/controller/ProductController.java:37",
+       "purpose": "商品列表",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#list",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:47",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findAll",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#normalizePage",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:148",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#normalizePageSize",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:152",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#productSpec",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:128",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:product:post-api-products",
+     "name": "POST /api/products",
+     "entryPoint": "POST /api/products",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.ProductController#create",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.ProductController#create",
+       "file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+       "reference": "com/jiuyan/banquet/controller/ProductController.java:49",
+       "purpose": "新增商品",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:CreateProductRequest.categoryId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateProductRequest.name.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateProductRequest.priceCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateProductRequest.priceCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateProductRequest.unit.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateProductRequest.categoryId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateProductRequest.name.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateProductRequest.priceCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateProductRequest.priceCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateProductRequest.unit.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#create",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:57",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#apply",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:114",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:products.chk_products_price_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+        },
+        {
+         "oracle": "ddl:products.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.price_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+        },
+        {
+         "oracle": "ddl:products.unit.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.unit.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:281.price_cent.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/ProductService.java:116"
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.2.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.2.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:31.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:31.iface.4",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:36.iface.products",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#findCategory",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:109",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:product:patch-api-products-{id}-status",
+     "name": "PATCH /api/products/{id}/status",
+     "entryPoint": "PATCH /api/products/{id}/status",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.ProductController#updateStatus",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.ProductController#updateStatus",
+       "file": "src/main/java/com/jiuyan/banquet/controller/ProductController.java",
+       "reference": "com/jiuyan/banquet/controller/ProductController.java:61",
+       "purpose": "修改商品上架状态",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:StatusRequest.isActive.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:StatusRequest.isActive.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#updateStatus",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:79",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:products.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:products.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageItemRepository#existsByProductId",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageItemRepository.java",
+       "reference": "com/jiuyan/banquet/repository/PackageItemRepository.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:package_items"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.ProductService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/ProductService.java",
+       "reference": "com/jiuyan/banquet/service/ProductService.java:104",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "domain:package",
+   "name": "套餐",
+   "name_source": "controller @Tag",
+   "controller": "com.jiuyan.banquet.controller.PackageController",
+   "flows": [
+    {
+     "id": "flow:package:get-api-packages-{id}",
+     "name": "GET /api/packages/{id}",
+     "entryPoint": "GET /api/packages/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageController#get",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageController#get",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageController.java:49",
+       "purpose": "套餐详情",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#get",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:62",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#findPackage",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:108",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "JAVA-SERVICE-EXPOSES-JPA-ENTITY",
+         "title": "service 层把 JPA 实体当 public API 返回：调用方能绕过全部业务校验直接改实体",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:package:put-api-packages-{id}",
+     "name": "PUT /api/packages/{id}",
+     "entryPoint": "PUT /api/packages/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageController#update",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageController#update",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageController.java:61",
+       "purpose": "编辑套餐",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:PackageItemRequest.productId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdatePackageRequest.banquetType.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdatePackageRequest.items.size",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdatePackageRequest.items.valid",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdatePackageRequest.name.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdatePackageRequest.priceCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdatePackageRequest.priceCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.productId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdatePackageRequest.banquetType.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdatePackageRequest.name.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdatePackageRequest.priceCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdatePackageRequest.priceCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#update",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:78",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#applyBase",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:113",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:packages.banquet_type.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.banquet_type.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.chk_packages_price_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+        },
+        {
+         "oracle": "ddl:packages.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.price_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+        },
+        {
+         "oracle": "doc:AGENTS:281.price_cent.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.2.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.2.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:31.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:36.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#applyItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:129",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:package_items.chk_package_items_quantity",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:package_items.quantity.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:282.quantity",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#findPackage",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:108",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "JAVA-SERVICE-EXPOSES-JPA-ENTITY",
+         "title": "service 层把 JPA 实体当 public API 返回：调用方能绕过全部业务校验直接改实体",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findByNameAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "com/jiuyan/banquet/repository/PackageTypeRepository.java:13",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:162",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#normalizeItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:151",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:package:delete-api-packages-{id}",
+     "name": "DELETE /api/packages/{id}",
+     "entryPoint": "DELETE /api/packages/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageController#delete",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageController#delete",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageController.java:73",
+       "purpose": "删除套餐",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#delete",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:98",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:packages.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.is_deleted.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.is_deleted.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#findPackage",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:108",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "JAVA-SERVICE-EXPOSES-JPA-ENTITY",
+         "title": "service 层把 JPA 实体当 public API 返回：调用方能绕过全部业务校验直接改实体",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:package:get-api-packages",
+     "name": "GET /api/packages",
+     "entryPoint": "GET /api/packages",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageController#list",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageController#list",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageController.java:37",
+       "purpose": "套餐列表",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#list",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:52",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findAll",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#normalizePage",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:184",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "JAVA-ASPECT-SELF-INVOCATION-BYPASS",
+         "title": "同类内部直接调用被切面标注的方法 → 绕过 Spring 代理，切面语义不生效",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#normalizePageSize",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:188",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "JAVA-ASPECT-SELF-INVOCATION-BYPASS",
+         "title": "同类内部直接调用被切面标注的方法 → 绕过 Spring 代理，切面语义不生效",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#packageSpec",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:167",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "SVC-ORM-N-PLUS-ONE-PACKAGE-LIST",
+       "title": "套餐列表每多返回 1 个套餐就多 8.0 条 SQL",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:package:post-api-packages",
+     "name": "POST /api/packages",
+     "entryPoint": "POST /api/packages",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageController#create",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageController#create",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageController.java:55",
+       "purpose": "新增套餐",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:CreatePackageRequest.banquetType.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreatePackageRequest.items.size",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreatePackageRequest.items.valid",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreatePackageRequest.name.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreatePackageRequest.priceCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreatePackageRequest.priceCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.productId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreatePackageRequest.banquetType.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreatePackageRequest.name.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreatePackageRequest.priceCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreatePackageRequest.priceCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.productId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#create",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:67",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#applyBase",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:113",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:packages.banquet_type.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.banquet_type.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.chk_packages_price_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+        },
+        {
+         "oracle": "ddl:packages.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.price_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+        },
+        {
+         "oracle": "doc:AGENTS:281.price_cent.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/PackageService.java:115"
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:25.iface.2.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:28.iface.2.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:31.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:36.iface.packages",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#applyItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:129",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:package_items.chk_package_items_quantity",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:package_items.quantity.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:282.quantity",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findByNameAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "com/jiuyan/banquet/repository/PackageTypeRepository.java:13",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:162",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#normalizeItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:151",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:package:patch-api-packages-{id}-status",
+     "name": "PATCH /api/packages/{id}/status",
+     "entryPoint": "PATCH /api/packages/{id}/status",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageController#updateStatus",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageController#updateStatus",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageController.java:67",
+       "purpose": "修改套餐上架状态",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:StatusRequest.isActive.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:StatusRequest.isActive.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#updateStatus",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:89",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:packages.is_active.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:packages.is_active.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageService#findPackage",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageService.java",
+       "reference": "com/jiuyan/banquet/service/PackageService.java:108",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "JAVA-SERVICE-EXPOSES-JPA-ENTITY",
+         "title": "service 层把 JPA 实体当 public API 返回：调用方能绕过全部业务校验直接改实体",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      },
+      {
+       "id": "RECORDING_COVERAGE_GAP",
+       "title": "1/25 个接口既无真实流量样本、前端也不调用；17 个写接口的真实流量样本为 0",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "domain:order",
+   "name": "订单",
+   "name_source": "controller @Tag",
+   "controller": "com.jiuyan.banquet.controller.OrderController",
+   "flows": [
+    {
+     "id": "flow:order:get-api-orders-{id}",
+     "name": "GET /api/orders/{id}",
+     "entryPoint": "GET /api/orders/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.OrderController#get",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.OrderController#get",
+       "file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+       "reference": "com/jiuyan/banquet/controller/OrderController.java:48",
+       "purpose": "订单详情",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#get",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:81",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#findOrder",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:239",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:order:put-api-orders-{id}",
+     "name": "PUT /api/orders/{id}",
+     "entryPoint": "PUT /api/orders/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.OrderController#update",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.OrderController#update",
+       "file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+       "reference": "com/jiuyan/banquet/controller/OrderController.java:60",
+       "purpose": "编辑订单",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:AddedItemRequest.productId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:AddedItemRequest.quantity.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:AddedItemRequest.quantity.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.productId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.addedItems.valid",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.banquetName.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.banquetType.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.customerName.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.customerPhone.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.depositCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.depositCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.finalPriceCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.packageItems.valid",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.planTotalCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.planTotalCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.reservationTime.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.status.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.tableCount.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.tableCount.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:UpdateOrderRequest.useFinalPrice.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:AddedItemRequest.productId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:AddedItemRequest.quantity.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:AddedItemRequest.quantity.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.productId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.banquetName.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.banquetType.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.customerName.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.customerPhone.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.depositCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.depositCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.finalPriceCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.planTotalCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.planTotalCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.reservationTime.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.status.enum",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.status.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.tableCount.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.tableCount.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:UpdateOrderRequest.useFinalPrice.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#update",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:99",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#apply",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:119",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:orders.added_items_snapshot.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.address.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.address.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_type.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_type.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_deposit_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_final_price_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_plan_total_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_status",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_table_count",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_phone.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_phone.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.deposit_cent.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.deposit_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.final_price_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.package_snapshot.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.plan_total_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.reservation_time.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.status.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.status.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.table_count.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.use_final_price.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.use_final_price.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:283.table_count",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:284.deposit_cent",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "doc:AGENTS:285.final_price_cent",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:286.status",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:41.iface",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:42.iface.10",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:45.iface",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": [
+        {
+         "id": "FN-APPLY-AMOUNT-INVARIANTS",
+         "title": "apply 的金额/状态不变量只查了 >= 0：定金可以大于套餐总价，状态与预订时间可为空",
+         "severity": "MEDIUM"
+        },
+        {
+         "id": "FN-APPLY-NULL-CONTRACT",
+         "title": "apply 直接对入参 .trim()：空值触发 NPE（500）而不是业务异常（422）",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#findOrder",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:239",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#buildAddedItemsSnapshot",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:185",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#buildPackageSnapshot",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:159",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-SNAPSHOT-SEMANTICS",
+         "title": "订单快照：明细归属不校验，空明细静默回退成套餐默认明细",
+         "severity": "HIGH"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#resolveFinalPrice",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:149",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:234",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#normalizeAddedItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:223",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-ITEM-QUANTITY-NOVALIDATION",
+         "title": "明细归一化只查重复，不查 productId/quantity：数量可为空、为 0、为负",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#productSnapshot",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:200",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#normalizePackageItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:212",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-SNAPSHOT-SEMANTICS",
+         "title": "订单快照：明细归属不校验，空明细静默回退成套餐默认明细",
+         "severity": "HIGH"
+        },
+        {
+         "id": "FN-ITEM-QUANTITY-NOVALIDATION",
+         "title": "明细归一化只查重复，不查 productId/quantity：数量可为空、为 0、为负",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 5,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "SVC-CONCURRENT-WRITE-LOST-UPDATE",
+       "title": "并发编辑同一订单会静默丢掉对方的修改：没有版本号、没有冲突检测",
+       "severity": "MEDIUM"
+      },
+      {
+       "id": "SVC-FAILED-WRITE-LEAVES-NO-PARTIAL-STATE",
+       "title": "被拒的写请求不会在订单行留下部分写入（事务边界有效）",
+       "severity": "INFO"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:order:get-api-orders",
+     "name": "GET /api/orders",
+     "entryPoint": "GET /api/orders",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.OrderController#list",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.OrderController#list",
+       "file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+       "reference": "com/jiuyan/banquet/controller/OrderController.java:36",
+       "purpose": "订单列表",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#list",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:69",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#findAll",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#normalizePage",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:314",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#normalizePageSize",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:318",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#orderSpec",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:292",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#parseDateScope",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:266",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#parseStatus",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:255",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:order:post-api-orders",
+     "name": "POST /api/orders",
+     "entryPoint": "POST /api/orders",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.OrderController#create",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.OrderController#create",
+       "file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+       "reference": "com/jiuyan/banquet/controller/OrderController.java:54",
+       "purpose": "生成订单",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:AddedItemRequest.productId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:AddedItemRequest.quantity.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:AddedItemRequest.quantity.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.addedItems.valid",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.banquetName.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.banquetType.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.customerName.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.customerPhone.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.depositCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.depositCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.finalPriceCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.packageItems.valid",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.planTotalCent.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.planTotalCent.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.reservationTime.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.status.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.tableCount.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.tableCount.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateOrderRequest.useFinalPrice.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.productId.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.min",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:PackageItemRequest.quantity.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:AddedItemRequest.productId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:AddedItemRequest.quantity.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:AddedItemRequest.quantity.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.banquetName.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.banquetType.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.customerName.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.customerPhone.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.depositCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.depositCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.finalPriceCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.planTotalCent.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.planTotalCent.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.reservationTime.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.status.enum",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.status.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.tableCount.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.tableCount.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateOrderRequest.useFinalPrice.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.productId.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.range",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:PackageItemRequest.quantity.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#create",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:86",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:orders.order_no.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.order_no.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.uk_orders_order_no",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": [
+        {
+         "id": "FN-APPLY-NULL-CONTRACT",
+         "title": "apply 直接对入参 .trim()：空值触发 NPE（500）而不是业务异常（422）",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#apply",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:119",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:orders.added_items_snapshot.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.address.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.address.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_type.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.banquet_type.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_deposit_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_final_price_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_plan_total_cent",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_status",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.chk_orders_table_count",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_name.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_name.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_phone.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.customer_phone.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.deposit_cent.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.deposit_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.final_price_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.package_snapshot.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.plan_total_cent.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "ddl:orders.reservation_time.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.status.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.status.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.table_count.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.use_final_price.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.use_final_price.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:283.table_count",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:284.deposit_cent",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": true,
+         "reference": "com/jiuyan/banquet/service/OrderService.java:124"
+        },
+        {
+         "oracle": "doc:AGENTS:285.final_price_cent",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:286.status",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:41.iface",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:42.iface.10",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:45.iface",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": [
+        {
+         "id": "FN-APPLY-AMOUNT-INVARIANTS",
+         "title": "apply 的金额/状态不变量只查了 >= 0：定金可以大于套餐总价，状态与预订时间可为空",
+         "severity": "MEDIUM"
+        },
+        {
+         "id": "FN-APPLY-NULL-CONTRACT",
+         "title": "apply 直接对入参 .trim()：空值触发 NPE（500）而不是业务异常（422）",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#generateOrderNo",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:244",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-ORDER-NO-COLLISION",
+         "title": "订单号每秒只有 1000 个槽位，并发下单必然撞号（唯一键冲突 → 500）",
+         "severity": "HIGH"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#buildAddedItemsSnapshot",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:185",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#buildPackageSnapshot",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:159",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-SNAPSHOT-SEMANTICS",
+         "title": "订单快照：明细归属不校验，空明细静默回退成套餐默认明细",
+         "severity": "HIGH"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#resolveFinalPrice",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:149",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#existsByOrderNo",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "com/jiuyan/banquet/repository/OrderRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#findProduct",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:234",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#normalizeAddedItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:223",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-ITEM-QUANTITY-NOVALIDATION",
+         "title": "明细归一化只查重复，不查 productId/quantity：数量可为空、为 0、为负",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#productSnapshot",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:200",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 4,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#normalizePackageItems",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:212",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-SNAPSHOT-SEMANTICS",
+         "title": "订单快照：明细归属不校验，空明细静默回退成套餐默认明细",
+         "severity": "HIGH"
+        },
+        {
+         "id": "FN-ITEM-QUANTITY-NOVALIDATION",
+         "title": "明细归一化只查重复，不查 productId/quantity：数量可为空、为 0、为负",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 5,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:10",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "PACKAGE_ITEM_NOT_VALIDATED",
+       "title": "可以把不属于该套餐的商品写进套餐明细，后端照单全收",
+       "severity": "HIGH"
+      },
+      {
+       "id": "PACKAGE_QUANTITY_NOT_VALIDATED",
+       "title": "明细数量可以改成 99，价格仍按套餐原价结算（加量不加价）",
+       "severity": "HIGH"
+      },
+      {
+       "id": "UNKNOWN_FIELD_SILENT_DROP",
+       "title": "字段名拼错会被静默吞掉，并被「套餐默认明细」悄悄顶替",
+       "severity": "MEDIUM"
+      },
+      {
+       "id": "BI-NOT-FINAL-PRICE-AMOUNT-EQ-PLAN",
+       "title": "未使用成交价时，订单金额是否等于套餐总价？",
+       "severity": "INFO"
+      },
+      {
+       "id": "SVC-ORM-N-PLUS-ONE-ORDER-ITEMS",
+       "title": "下单时每多一个明细就多 2.0 条 SQL（典型 N+1）",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:order:patch-api-orders-{id}-status",
+     "name": "PATCH /api/orders/{id}/status",
+     "entryPoint": "PATCH /api/orders/{id}/status",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.OrderController#updateStatus",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.OrderController#updateStatus",
+       "file": "src/main/java/com/jiuyan/banquet/controller/OrderController.java",
+       "reference": "com/jiuyan/banquet/controller/OrderController.java:66",
+       "purpose": "修改订单状态",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:OrderStatusRequest.status.notnull",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:OrderStatusRequest.status.enum",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:OrderStatusRequest.status.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#updateStatus",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:111",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:orders.chk_orders_status",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.status.not_blank_candidate",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:orders.status.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:AGENTS:286.status",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:41.iface",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:42.iface.10",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "doc:接口清单:45.iface",
+         "level": "L0_business_rule",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.OrderService#findOrder",
+       "file": "src/main/java/com/jiuyan/banquet/service/OrderService.java",
+       "reference": "com/jiuyan/banquet/service/OrderService.java:239",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.OrderRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:orders"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [
+      {
+       "id": "INTERNAL_LEAK",
+       "title": "错误响应把内部实现细节返回给客户端",
+       "severity": "MEDIUM"
+      }
+     ],
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "domain:upload",
+   "name": "上传",
+   "name_source": "controller @Tag",
+   "controller": "com.jiuyan.banquet.controller.UploadController",
+   "flows": [
+    {
+     "id": "flow:upload:post-api-uploads-product-image",
+     "name": "POST /api/uploads/product-image",
+     "entryPoint": "POST /api/uploads/product-image",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.UploadController#uploadProductImage",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.UploadController#uploadProductImage",
+       "file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+       "reference": "com/jiuyan/banquet/controller/UploadController.java:27",
+       "purpose": "上传商品图片",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.UploadService#uploadProductImage",
+       "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+       "reference": "com/jiuyan/banquet/service/UploadService.java:35",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.UploadService#uploadImage",
+       "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+       "reference": "com/jiuyan/banquet/service/UploadService.java:43",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-UPLOAD-NO-CONTENT-SNIFF",
+         "title": "上传只信客户端自报的扩展名与 contentType：任意字节都以 .png 落盘",
+         "severity": "CRITICAL"
+        },
+        {
+         "id": "FN-UPLOAD-NO-SIZE-LIMIT",
+         "title": "上传无体积上限：单请求 20MB 被完整写盘（上传放大 DoS）",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.UploadService#extension",
+       "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+       "reference": "com/jiuyan/banquet/service/UploadService.java:72",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-UPLOAD-NO-CONTENT-SNIFF",
+         "title": "上传只信客户端自报的扩展名与 contentType：任意字节都以 .png 落盘",
+         "severity": "CRITICAL"
+        }
+       ]
+      }
+     ],
+     "findings": [
+      {
+       "id": "UNHANDLED_HTTP_EXCEPTION",
+       "title": "客户端错误被当成服务端错误：返回 [500]",
+       "severity": "HIGH"
+      },
+      {
+       "id": "CFG-UPLOAD-ERROR-NO-PATH-LEAK",
+       "title": "上传失败时错误响应不泄露服务器文件系统路径",
+       "severity": "INFO"
+      }
+     ],
+     "bound": true
+    },
+    {
+     "id": "flow:upload:post-api-uploads-package-image",
+     "name": "POST /api/uploads/package-image",
+     "entryPoint": "POST /api/uploads/package-image",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.UploadController#uploadPackageImage",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.UploadController#uploadPackageImage",
+       "file": "src/main/java/com/jiuyan/banquet/controller/UploadController.java",
+       "reference": "com/jiuyan/banquet/controller/UploadController.java:33",
+       "purpose": "上传套餐图片",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.UploadService#uploadPackageImage",
+       "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+       "reference": "com/jiuyan/banquet/service/UploadService.java:39",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.UploadService#uploadImage",
+       "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+       "reference": "com/jiuyan/banquet/service/UploadService.java:43",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-UPLOAD-NO-CONTENT-SNIFF",
+         "title": "上传只信客户端自报的扩展名与 contentType：任意字节都以 .png 落盘",
+         "severity": "CRITICAL"
+        },
+        {
+         "id": "FN-UPLOAD-NO-SIZE-LIMIT",
+         "title": "上传无体积上限：单请求 20MB 被完整写盘（上传放大 DoS）",
+         "severity": "MEDIUM"
+        }
+       ]
+      },
+      {
+       "depth": 3,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.UploadService#extension",
+       "file": "src/main/java/com/jiuyan/banquet/service/UploadService.java",
+       "reference": "com/jiuyan/banquet/service/UploadService.java:72",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "FN-UPLOAD-NO-CONTENT-SNIFF",
+         "title": "上传只信客户端自报的扩展名与 contentType：任意字节都以 .png 落盘",
+         "severity": "CRITICAL"
+        }
+       ]
+      }
+     ],
+     "findings": [
+      {
+       "id": "UNHANDLED_HTTP_EXCEPTION",
+       "title": "客户端错误被当成服务端错误：返回 [500]",
+       "severity": "HIGH"
+      }
+     ],
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "domain:packagetype",
+   "name": "套餐分类",
+   "name_source": "controller @Tag",
+   "controller": "com.jiuyan.banquet.controller.PackageTypeController",
+   "flows": [
+    {
+     "id": "flow:packagetype:get-api-package-types",
+     "name": "GET /api/package-types",
+     "entryPoint": "GET /api/package-types",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageTypeController#list",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageTypeController#list",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageTypeController.java:31",
+       "purpose": "获取套餐分类",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageTypeService#list",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageTypeService.java",
+       "reference": "com/jiuyan/banquet/service/PackageTypeService.java:31",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "com/jiuyan/banquet/repository/PackageTypeRepository.java:15",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:packagetype:post-api-package-types",
+     "name": "POST /api/package-types",
+     "entryPoint": "POST /api/package-types",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageTypeController#create",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageTypeController#create",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageTypeController.java:37",
+       "purpose": "新增套餐分类",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:CreatePackageTypeRequest.name.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreatePackageTypeRequest.name.size",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreatePackageTypeRequest.name.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageTypeService#create",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageTypeService.java",
+       "reference": "com/jiuyan/banquet/service/PackageTypeService.java:38",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:package_types.is_deleted.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:package_types.is_deleted.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findByName",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "com/jiuyan/banquet/repository/PackageTypeRepository.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:packagetype:delete-api-package-types-{id}",
+     "name": "DELETE /api/package-types/{id}",
+     "entryPoint": "DELETE /api/package-types/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.PackageTypeController#delete",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.PackageTypeController#delete",
+       "file": "src/main/java/com/jiuyan/banquet/controller/PackageTypeController.java",
+       "reference": "com/jiuyan/banquet/controller/PackageTypeController.java:43",
+       "purpose": "删除套餐分类",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.PackageTypeService#delete",
+       "file": "src/main/java/com/jiuyan/banquet/service/PackageTypeService.java",
+       "reference": "com/jiuyan/banquet/service/PackageTypeService.java:55",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:package_types.is_deleted.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:package_types.is_deleted.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
+       "reference": "com/jiuyan/banquet/repository/BanquetPackageRepository.java:12",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:packages"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:package_types"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "domain:category",
+   "name": "分类",
+   "name_source": "controller @Tag",
+   "controller": "com.jiuyan.banquet.controller.CategoryController",
+   "flows": [
+    {
+     "id": "flow:category:get-api-categories",
+     "name": "GET /api/categories",
+     "entryPoint": "GET /api/categories",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.CategoryController#list",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.CategoryController#list",
+       "file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+       "reference": "com/jiuyan/banquet/controller/CategoryController.java:31",
+       "purpose": "获取商品分类",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.CategoryService#list",
+       "file": "src/main/java/com/jiuyan/banquet/service/CategoryService.java",
+       "reference": "com/jiuyan/banquet/service/CategoryService.java:31",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "com/jiuyan/banquet/repository/CategoryRepository.java:13",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:category:post-api-categories",
+     "name": "POST /api/categories",
+     "entryPoint": "POST /api/categories",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.CategoryController#create",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.CategoryController#create",
+       "file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+       "reference": "com/jiuyan/banquet/controller/CategoryController.java:37",
+       "purpose": "新增商品分类",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "anno:CreateCategoryRequest.name.notblank",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "anno:CreateCategoryRequest.name.size",
+         "level": "L1_executable_constraint",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "api:CreateCategoryRequest.name.required",
+         "level": "L2_interface_contract",
+         "resolution": "bean_validation_cascade",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.CategoryService#create",
+       "file": "src/main/java/com/jiuyan/banquet/service/CategoryService.java",
+       "reference": "com/jiuyan/banquet/service/CategoryService.java:38",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:categories.is_deleted.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:categories.is_deleted.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#findByName",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "com/jiuyan/banquet/repository/CategoryRepository.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [
+        [
+         "READS",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    },
+    {
+     "id": "flow:category:delete-api-categories-{id}",
+     "name": "DELETE /api/categories/{id}",
+     "entryPoint": "DELETE /api/categories/{id}",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.CategoryController#delete",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.CategoryController#delete",
+       "file": "src/main/java/com/jiuyan/banquet/controller/CategoryController.java",
+       "reference": "com/jiuyan/banquet/controller/CategoryController.java:43",
+       "purpose": "删除商品分类",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 1,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.service.CategoryService#delete",
+       "file": "src/main/java/com/jiuyan/banquet/service/CategoryService.java",
+       "reference": "com/jiuyan/banquet/service/CategoryService.java:55",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [
+        {
+         "oracle": "ddl:categories.is_deleted.default",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        },
+        {
+         "oracle": "ddl:categories.is_deleted.not_null",
+         "level": "L1_executable_constraint",
+         "resolution": "field_write",
+         "enforced": false,
+         "reference": ""
+        }
+       ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#findById",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.CategoryRepository#save",
+       "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
+       "reference": "",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "WRITES",
+         "table:categories"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.repository.ProductRepository#existsByCategoryIdAndIsDeletedFalse",
+       "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
+       "reference": "com/jiuyan/banquet/repository/ProductRepository.java:12",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "unknown",
+       "effects": [
+        [
+         "READS",
+         "table:products"
+        ]
+       ],
+       "rules": [],
+       "findings": []
+      }
+     ],
+     "findings": [],
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "domain:health",
+   "name": "health",
+   "name_source": "url segment",
+   "controller": "com.jiuyan.banquet.controller.HealthController",
+   "flows": [
+    {
+     "id": "flow:health:get-api-health",
+     "name": "GET /api/health",
+     "entryPoint": "GET /api/health",
+     "entryType": "http",
+     "handler": "com.jiuyan.banquet.controller.HealthController#health",
+     "handler_file": "src/main/java/com/jiuyan/banquet/controller/HealthController.java",
+     "steps": [
+      {
+       "depth": 0,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.controller.HealthController#health",
+       "file": "src/main/java/com/jiuyan/banquet/controller/HealthController.java",
+       "reference": "com/jiuyan/banquet/controller/HealthController.java:17",
+       "purpose": "健康检查",
+       "purpose_tier": "confirmed_test",
+       "evidence_tier": "confirmed_test",
+       "effects": [],
+       "rules": [],
+       "findings": [
+        {
+         "id": "DEAD_BACKEND_ENDPOINT",
+         "title": "后端 4 个接口前端从不调用",
+         "severity": "LOW"
+        }
+       ]
+      }
+     ],
+     "findings": [],
+     "bound": true
+    }
+   ]
+  }
+ ],
+ "unbound_endpoints": [],
+ "limitations": [
+  "步骤顺序是 BFS 层数，不是源码里的调用先后；要真实顺序需要执行轨迹或字节码指令序",
+  "使命为 unknown 的步骤只列证据，不写目的",
+  "未绑定端点不得读成「未实现」"
+ ]
+}

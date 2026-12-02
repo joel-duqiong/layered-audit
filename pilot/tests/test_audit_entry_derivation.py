@@ -304,6 +304,27 @@ def test_synthesized_contract_is_consumed_by_relation_net_bind_entries():
     assert bindings["GET /api/orders/{id}"] == f"{CONTROLLER}#get"
 
 
+def test_bind_entries_handles_plural_ies_and_hyphenated_resources():
+    """实测缺陷：`categories` 被砍成 `categorie`、`package-types` 带连字符，
+    与类名 CategoryController / PackageTypeController 对不上，导致 6 个端点假性未绑定。
+    修复后必须两边归一：复数转单数、去连字符。"""
+    doc = {"paths": {
+        "/api/categories": {"get": {"operationId": "list_1", "tags": []}},
+        "/api/package-types": {"get": {"operationId": "list_2", "tags": []}},
+        "/api/products": {"get": {"operationId": "list_3", "tags": []}},
+    }}
+    nodes = {
+        f"{c}#list": {"id": f"{c}#list", "type": "HTTP_ENTRY", "cls": c,
+                      "method": "list"}
+        for c in ("x.CategoryController", "x.PackageTypeController", "x.ProductController")
+    }
+    bindings, unbound = rn.bind_entries(doc, nodes)
+    assert unbound == [], unbound
+    assert bindings["GET /api/categories"] == "x.CategoryController#list"
+    assert bindings["GET /api/package-types"] == "x.PackageTypeController#list"
+    assert bindings["GET /api/products"] == "x.ProductController#list"
+
+
 def test_synthesized_contract_carries_no_schema_and_is_not_harvested(tmp_path, monkeypatch):
     """合成契约只供入口绑定：喂给采集器会与 annotation 判据重复计数。"""
     decl = _fn_decl(_fn(CONTROLLER, "list", ("GetMapping", ""),
