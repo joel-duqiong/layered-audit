@@ -54,8 +54,11 @@ from surface import load_surfaces
 
 SEED = 20261107
 
-NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD")
-EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES")
+NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD", "STORE")
+EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES", "MUTATES")
+
+# 非 SQL 存储家族：没有「表」的概念，但同样会被代码改
+NON_SQL_STORES = ("redis", "mongo", "elasticsearch", "cassandra", "file", "mq")
 
 # 语句首词分类词表（用于解析输入里携带的 @Query 原文，不是内置的项目 SQL）
 READ_HINTS = ("find", "exists", "read", "get", "query", "list", "select", "load", "count")
@@ -776,6 +779,80 @@ def validate_field_access(data: Any) -> dict[str, Any]:
     return classes
 
 
+def _enrich_data_targets(net: dict[str, Any], base: Path) -> None:
+    """把数据访问落到目标上：SQL 文本 → 表（WRITES/READS），非 SQL 家族 → 存储（MUTATES）。
+
+    没有这一步，「JDBC 那条 UPDATE 动了哪张表」「谁在改 Redis」都答不了。
+    只在单元已被收进图时加边；跳过的单元计数，不静默。
+    """
+    nodes, edges = net["nodes"], net["edges"]
+    added = {"sql_edges": 0, "store_edges": 0, "skipped_units": 0, "added_nodes": 0}
+
+    def ensure_node(unit: str) -> None:
+        """有数据访问的单元必须进图 —— 否则 RedisUtils 这类工具类的写会被静默丢掉。
+        它们不匹配任何分层后缀，但确实在改外部状态。"""
+        if unit in nodes:
+            return
+        cls, _, method = unit.partition("#")
+        nodes[unit] = {"id": unit, "type": "COMPONENT", "cls": cls, "method": method,
+                       "simple": _simple(cls), "declared": False,
+                       "note": "由数据访问事件补入（不匹配分层后缀）"}
+        added["added_nodes"] += 1
+
+    su = base / "sql_usage.json"
+    if su.exists():
+        doc = json.loads(su.read_text(encoding="utf-8"))
+        for unit, events in (doc.get("units") or {}).items():
+            if unit not in nodes:
+                ensure_node(unit)
+            for ev in events:
+                acc = ev.get("access")
+                if acc not in ("read", "write"):
+                    continue
+                for tbl in ev.get("tables") or []:
+                    tid = f"table:{tbl}"
+                    if tid not in nodes:
+                        continue
+                    etype = "WRITES" if acc == "write" else "READS"
+                    if any(e["from"] == unit and e["to"] == tid and e["type"] == etype for e in edges):
+                        continue
+                    edges.append({"from": unit, "to": tid, "type": etype,
+                                  "evidence": "sql-text", "access": acc,
+                                  "statement": str(ev.get("text", ""))[:120]})
+                    added["sql_edges"] += 1
+
+    da = base / "data_access.json"
+    if da.exists():
+        doc = json.loads(da.read_text(encoding="utf-8"))
+        for unit, events in (doc.get("units") or {}).items():
+            has_store = any(ev.get("family") in NON_SQL_STORES for ev in events)
+            if unit not in nodes:
+                if not has_store:
+                    added["skipped_units"] += 1
+                    continue
+                ensure_node(unit)
+            for ev in events:
+                fam = ev.get("family")
+                if fam not in NON_SQL_STORES:
+                    continue
+                sid = f"store:{fam}"
+                if sid not in nodes:
+                    nodes[sid] = {"id": sid, "type": "STORE", "store": fam}
+                if any(e["from"] == unit and e["to"] == sid and e["type"] == "MUTATES" for e in edges):
+                    continue
+                edges.append({"from": unit, "to": sid, "type": "MUTATES",
+                              "access": ev.get("access"),
+                              "via": f"{ev.get('class')}#{ev.get('method')}"})
+                added["store_edges"] += 1
+
+    c = net["counts"]
+    c["nodes"] = len(nodes)
+    c["edges"] = len(edges)
+    c["by_type"] = {t: sum(1 for n in nodes.values() if n["type"] == t) for t in NODE_TYPES}
+    c["edges_by_type"] = {t: sum(1 for e in edges if e["type"] == t) for t in EDGE_TYPES}
+    net["data_targets"] = added
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="可执行依赖图构建器（通用引擎）")
     ap.add_argument("--out", default="", help="输出路径（默认 <产物目录>/relation_net.json）")
@@ -821,6 +898,7 @@ def main() -> int:
     # 显式声明本图的建模域：消费者据此把域外细胞标 not_applicable，而不是静默算成「未知足迹」。
     # 实测教训：net 是方法层的，units 含类层/文件层细胞，混在一个分母里会产出误导性覆盖率。
     net["modeling_domain"] = modeling_domain_declaration(getter_reads_active=fa_classes is not None)
+    _enrich_data_targets(net, base)
     out = Path(args.out) if args.out else base / "relation_net.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     # 实测过陈旧产物：relation_net.json 比 fn_declaration.json 旧 → 少 47 条自调用边，

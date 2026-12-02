@@ -5,6 +5,7 @@ import spoon.Launcher;
 import spoon.MavenLauncher;
 import spoon.reflect.CtModel;
 import spoon.reflect.code.CtInvocation;
+import spoon.reflect.code.CtLiteral;
 import spoon.reflect.declaration.*;
 import spoon.reflect.reference.CtExecutableReference;
 import spoon.reflect.reference.CtTypeReference;
@@ -159,6 +160,23 @@ public final class Export {
                     if (seen.add(target)) calls.add(target);
                 }
                 mn.set("calls", calls);
+
+                // SQL 字面量：映射到具体表的关键证据。
+                // 只收看起来像 SQL 的字符串，避免把普通文本灌进来。
+                ArrayNode sqls = om.createArrayNode();
+                for (CtLiteral<?> lit : m.getElements(new TypeFilter<>(CtLiteral.class))) {
+                    Object v;
+                    try {
+                        v = lit.getValue();
+                    } catch (Throwable ignored) {
+                        continue;
+                    }
+                    if (v instanceof String s && looksSql(s)) {
+                        sqls.add(s);
+                    }
+                }
+                mn.set("sql", sqls);
+
                 methods.add(mn);
             }
             c.set("methods", methods);
@@ -172,6 +190,17 @@ public final class Export {
 
         om.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), rootNode);
         System.out.println("mode=" + mode + " classes=" + types + " skippedLib=" + skippedLib + " -> " + out);
+    }
+
+    private static boolean looksSql(String s) {
+        String t = s.trim().toLowerCase();
+        if (t.length() < 12) {
+            return false;
+        }
+        return t.startsWith("select ") || t.startsWith("insert into")
+                || t.startsWith("update ") || t.startsWith("delete from")
+                || t.contains(" select ") || t.contains(" insert into ")
+                || t.contains(" update ") || t.contains(" delete from ");
     }
 
     /** Spoon 的 Set.toString() 是 "[abstract, public]"，下游按 "public abstract" 解析 —— 必须归一。 */

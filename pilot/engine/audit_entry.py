@@ -780,6 +780,20 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
     else:
         gaps.append(f"data_access.py 未成功退出(rc={rc})：{err or '无 stderr'}")
 
+    if spoon:
+        rc, err, su = run_producer(PILOT_DIR / "sql_text.py",
+                                   ["--spoon", str(spoon), "--out", str(up / "sql_usage.json")],
+                                   up / "sql_usage.json", env)
+        if rc == 0 and isinstance(su, dict):
+            info["sql_text"] = {"statements": su.get("statements"),
+                                "tables": su.get("tables"),
+                                "unresolved": len(su.get("unresolved") or [])}
+            if su.get("unresolved"):
+                gaps.append(f"SQL 有 {len(su['unresolved'])} 条取不到表名"
+                            "（动态拼接或未知语法），这些语句的表归属保持未知")
+        else:
+            gaps.append(f"sql_text.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
     if d["openapi"]:
         # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
         raw = Path(d["openapi"]).read_text(encoding="utf-8")
