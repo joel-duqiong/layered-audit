@@ -35,6 +35,43 @@ _RE_METHOD = re.compile(
     r"[\w<>\[\],.?\s]+\s+(\w+)\s*\("
 )
 _RE_EXEC = re.compile(r"execution\s*\(\s*(.*?)\s*\)\s*$")
+# ---- MyBatis 语句里的列与实体（字段级判据靠它才能连到实现）----
+_RE_INSERT_COLS = re.compile(
+    r"(?is)\binsert\s+into\s+[`\"\[]?(\w+)[`\"\]]?\s*\(([^)]*)\)")
+_RE_UPDATE_COLS = re.compile(
+    r"(?is)\bupdate\s+[`\"\[]?(\w+)[`\"\]]?\s+set\s+(.*?)(?:\bwhere\b|$)")
+_RE_SELECT_COLS = re.compile(
+    r"(?is)\bselect\s+(.*?)\s+from\s+[`\"\[]?(\w+)[`\"\]]?")
+_RE_ASSIGN = re.compile(r"(\w+)\s*=")
+
+
+def _statement_columns(sql: str, tables: set[str]) -> dict[str, list[str]]:
+    """单表语句 → {表: [列]}。多表或含 `*` 的语句不猜。"""
+    if len(tables) != 1:
+        return {}
+    m = _RE_INSERT_COLS.search(sql)
+    if m:
+        return {m.group(1): [c.strip().strip("`\"[]") for c in m.group(2).split(",") if c.strip()]}
+    m = _RE_UPDATE_COLS.search(sql)
+    if m:
+        return {m.group(1): [a for a in _RE_ASSIGN.findall(m.group(2))]}
+    m = _RE_SELECT_COLS.search(sql)
+    if m:
+        cols = [c.strip().strip("`\"[]") for c in m.group(1).split(",")]
+        cols = [c for c in cols if c and c != "*" and re.fullmatch(r"\w+", c)]
+        return {m.group(2): cols} if cols else {}
+    return {}
+
+
+def _entity_of(attrs: dict[str, str]) -> str | None:
+    """parameterType/resultType 指向项目实体时，取简单类名。"""
+    for key in ("parameterType", "resultType", "ofType"):
+        v = attrs.get(key)
+        if not v:
+            continue
+        if any(seg in v for seg in (".entity.", ".domain.", ".model.", ".po.")):
+            return v.rsplit(".", 1)[-1]
+    return None
 
 
 def _local(tag: str) -> str:
@@ -170,6 +207,7 @@ def scan(root: Path) -> dict:
     tx_annotation_driven: list[str] = []
     filters: dict[str, str] = {}
     filter_order: list[str] = []
+    entity_tables: dict[str, set[str]] = {}
 
     for path in _xml_files(root):
         root_el = _parse(path)
@@ -247,7 +285,8 @@ def scan(root: Path) -> dict:
                 sql = " ".join(el.itertext())
                 dynamic = any(_local(x.tag) in ("if", "choose", "foreach", "where", "when")
                               for x in el.iter())
-                for tbl in _tables(sql):
+                tables_here = _tables(sql)
+                for tbl in tables_here:
                     edges.append({
                         "from": f"{ns}#{sid}" if ns else sid,
                         "to": f"table:{tbl}",
@@ -256,6 +295,22 @@ def scan(root: Path) -> dict:
                         "evidence": "mybatis-xml",
                         "source_file": rel,
                     })
+                # 字段级：没有它，DDL 的 NOT NULL/UNIQUE 判据在 MyBatis 项目上永远连不上实现
+                cols = _statement_columns(sql, tables_here)
+                for tbl, cs in cols.items():
+                    for col in cs:
+                        edges.append({
+                            "from": f"{ns}#{sid}" if ns else sid,
+                            "to": f"field:{tbl}.{col}",
+                            "type": "WRITES" if t in _MYBATIS_WRITE else "READS",
+                            "confidence": "EXTRACTED",
+                            "evidence": "mybatis-xml",
+                            "source_file": rel,
+                            "level": "field",
+                        })
+                ent = _entity_of(el.attrib)
+                if ent and len(tables_here) == 1:
+                    entity_tables.setdefault(next(iter(tables_here)), set()).add(ent)
                 if dynamic:
                     approximate.append(f"{rel}:{sid}")
 
@@ -380,6 +435,7 @@ def scan(root: Path) -> dict:
         "tx_unmatched": tx_unmatched[:50],
         "ambiguous_java_files": ambiguous_files[:20],
         "tx_annotation_driven": tx_annotation_driven,
+        "entity_tables": {t: sorted(v) for t, v in entity_tables.items()},
         "notes": [
             "只覆盖：Spring bean 依赖 / MyBatis 表访问 / Struts 与 web.xml 入口 / 事务边界 / filter 顺序",
             "事务边界来自 <tx:advice>+<aop:pointcut> 与 TransactionProxyFactoryBean，已展开到具体方法；"

@@ -959,6 +959,19 @@ def _access_index(relation_net: dict[str, Any]) -> dict[str, Any]:
             if ent and fld:
                 writes[(ent, camel(fld))].add(src)
                 write_why[(ent, camel(fld), src)].append(f"DERIVES {dst}")
+        elif etype in ("WRITES", "READS") and dst.startswith("field:"):
+            # 字段级读写边（MyBatis XML 的列、SQL 文本的列）：实体名取节点属性，
+            # 因为 id 里的前缀是表名，而细胞侧用的是实体名（XML 的 parameterType 已回填）。
+            node = nodes.get(dst) or {}
+            ent = node.get("entity") or dst[len("field:"):].partition(".")[0]
+            fld = node.get("field") or dst[len("field:"):].partition(".")[2]
+            if ent and fld:
+                if etype == "WRITES":
+                    writes[(ent, camel(fld))].add(src)
+                    write_why[(ent, camel(fld), src)].append(f"SQL {etype} {dst}")
+                else:
+                    reads[(ent, camel(fld))].add(src)
+                    read_why[(ent, camel(fld), src)].append(f"SQL {etype} {dst}")
         elif dst.startswith("table:") and etype in ("WRITES", "READS"):
             tbl = dst[len("table:"):]
             (table_writes if etype == "WRITES" else table_reads)[tbl].add(src)

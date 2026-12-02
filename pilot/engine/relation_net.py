@@ -839,6 +839,15 @@ def _enrich_data_targets(net: dict[str, Any], base: Path) -> None:
     xe = base / "xml_edges.json"
     if xe.exists():
         doc = json.loads(xe.read_text(encoding="utf-8"))
+        # MyBatis 的实体↔表映射：XML 的 parameterType/resultType 是作者写下的，不是猜。
+        # 没有它，DDL 判据只能定位到「表名」，而细胞写的是「实体名」，两边对不上。
+        for table, ents in (doc.get("entity_tables") or {}).items():
+            if len(ents) != 1:
+                continue
+            for node in nodes.values():
+                if (node.get("type") == "ENTITY_FIELD" and node.get("table") == table
+                        and node.get("entity") == table):
+                    node["entity"] = ents[0]
         for e in doc.get("edges") or []:
             src, dst, etype = e.get("from"), e.get("to"), e.get("type")
             if etype not in ("WRITES", "READS") or src not in nodes or dst not in nodes:

@@ -163,3 +163,38 @@ def test_webxml_filter_order_emits_chain(tmp_path):
     chain = [(e["from"], e["to"]) for e in rep["edges"] if e["type"] == "FILTER_BEFORE"]
     assert chain == [("filter:com.o.A", "filter:com.o.B")], chain
     assert rep["counts"]["filter_chain"] == 2
+
+
+COL_MAPPER = """<?xml version="1.0"?>
+<mapper namespace="com.o.GoodsMapper">
+  <insert id="insert" parameterType="com.o.entity.Goods">
+    insert into tb_goods (goods_id, goods_name, price) values (#{goodsId}, #{goodsName}, #{price})
+  </insert>
+  <update id="updateStock">
+    update tb_goods set stock = #{stock}, update_time = now() where goods_id = #{id}
+  </update>
+  <select id="selectById" resultType="com.o.entity.Goods">
+    select goods_id, goods_name from tb_goods where goods_id = #{id}
+  </select>
+</mapper>
+"""
+
+
+def test_mybatis_statements_emit_field_edges_and_entity_table(tmp_path):
+    """字段级判据在 MyBatis 项目上要靠列名连到实现；实体↔表取 parameterType/resultType。"""
+    _, rep = _run(tmp_path, {"mapper/GoodsMapper.xml": COL_MAPPER})
+    fields = {(e["from"], e["to"], e["type"]) for e in rep["edges"] if e["to"].startswith("field:")}
+    assert ("com.o.GoodsMapper#insert", "field:tb_goods.goods_name", "WRITES") in fields
+    assert ("com.o.GoodsMapper#updateStock", "field:tb_goods.stock", "WRITES") in fields
+    assert ("com.o.GoodsMapper#selectById", "field:tb_goods.goods_name", "READS") in fields
+    assert rep["entity_tables"] == {"tb_goods": ["Goods"]}
+
+
+def test_multi_table_statement_does_not_guess_columns(tmp_path):
+    sql = """<?xml version="1.0"?>
+<mapper namespace="com.o.M">
+  <select id="join">select a.id, b.name from a join b on a.id = b.a_id</select>
+</mapper>
+"""
+    _, rep = _run(tmp_path, {"m/M.xml": sql})
+    assert not [e for e in rep["edges"] if e["to"].startswith("field:")], "多表语句不猜列归属"
