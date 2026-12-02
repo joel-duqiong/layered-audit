@@ -25,6 +25,8 @@ SKIP_DIRS = {"target", "build", ".git", "node_modules", "out", ".idea", "dist"}
 RE_PKG = re.compile(r"(?m)^\s*package\s+([\w.]+)\s*;")
 RE_CLASS = re.compile(r"(?:public\s+)?(?:final\s+)?(?:class|record|interface)\s+(\w+)")
 RE_INJ = re.compile(r"private\s+(?:static\s+)?(?:final\s+)?([A-Z][\w.]*)(?:<[^>]*>)?\s+(\w+)\s*(?:=[^;]*)?;")
+RE_CTOR = re.compile(r"(?:public|protected|private)\s+(\w+)\s*\(([^)]*)\)\s*\{")
+RE_ANN = re.compile(r"@\w+(?:\([^)]*\))?")
 JDK_TYPES = {"String", "Integer", "Long", "Boolean", "Double", "Float", "Short", "Byte",
              "Character", "BigDecimal", "BigInteger", "List", "Map", "Set", "Object",
              "Optional", "LocalDate", "LocalDateTime", "OffsetDateTime", "Instant", "UUID"}
@@ -37,8 +39,25 @@ def _read(p: Path, limit: int = 400_000) -> str:
         return ""
 
 
+def _ctor_params(txt: str, simple: str) -> list[str]:
+    """构造器参数类型。构造器是「装配」不是「执行」，所以不进调用图，只在视图层解析。"""
+    for m in RE_CTOR.finditer(txt):
+        if m.group(1) != simple:
+            continue
+        types = []
+        for part in RE_ANN.sub(" ", m.group(2)).split(","):
+            toks = part.strip().split()
+            if not toks:
+                continue
+            t = toks[0].replace("final", "").strip()
+            if t and t[0].isupper() and t not in JDK_TYPES:
+                types.append(t)
+        return types
+    return []
+
+
 def scan_wiring(source_root: Path) -> list[dict]:
-    """类 → 它持有哪些别的类型的字段（注入/组合）。只看声明，不猜语义。"""
+    """类 → 它依赖哪些类型（字段持有 + 构造器注入）。只看声明，不猜语义。"""
     out = []
     for p in source_root.rglob("*.java"):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.parts):
@@ -47,13 +66,19 @@ def scan_wiring(source_root: Path) -> list[dict]:
         m = RE_CLASS.search(txt)
         if not m:
             continue
+        simple = m.group(1)
         pkg = RE_PKG.search(txt)
-        fq = f"{pkg.group(1)}.{m.group(1)}" if pkg else m.group(1)
+        fq = f"{pkg.group(1)}.{simple}" if pkg else simple
         fields = [
-            {"type": t, "field": n}
+            {"type": t, "field": n, "basis": "字段持有"}
             for t, n in RE_INJ.findall(txt)
             if t not in JDK_TYPES
         ]
+        seen = {f["type"] for f in fields}
+        for t in _ctor_params(txt, simple):
+            if t not in seen:
+                fields.append({"type": t, "field": "(ctor)", "basis": "构造器注入"})
+                seen.add(t)
         if fields:
             out.append({"class": fq, "file": str(p.relative_to(source_root)), "fields": fields})
     return sorted(out, key=lambda x: x["class"])
@@ -141,6 +166,8 @@ def main() -> int:
         "limitations": [
             "无消费者 ≠ 死代码：可能是框架消费（如 OpenAPI 由 springdoc 使用）或运行期按名查找",
             "消费判定只看参数类型与对该类型的调用，反射/泛型注入可能漏",
+            "构造器注入从源码解析、**不进调用图**：构造器是装配不是执行，进图会污染可达性",
+            "fn_declaration 刻意排除 <init>/<clinit>/$values（后两个是编译器合成、无源码证据）",
         ],
         "config_classes": sorted(config_classes),
         "beans": beans,
@@ -173,7 +200,9 @@ def main() -> int:
         lines.append("")
         for w in wiring:
             parts = "，".join(
-                f"`{f['type']}`" + (f"（{f['kind']}）" if f.get("kind") else "")
+                f"`{f['type']}`"
+                + (f"（{f['kind']}）" if f.get("kind") else "")
+                + ("" if f.get("basis") == "字段持有" else f"[{f['basis']}]")
                 for f in w["fields"])
             lines.append(f"- `{w['class'].rsplit('.', 1)[-1]}` → {parts}")
         lines.append("")

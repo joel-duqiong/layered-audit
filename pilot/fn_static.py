@@ -334,8 +334,11 @@ def main() -> None:
             if deployed_text is not None and deployed_text != text:
                 drift.append(fqcn)
         for method in parse_methods(text, fqcn):
-            # $values 是枚举的编译器合成方法，源码里不存在 ——
+            # <clinit> / $values 是编译器合成的方法，源码里不存在 ——
             # 放进声明会让图里长出无源码证据的假单元/假边。
+            # <init> 源码里**有**，但构造器是「装配」不是「执行」：
+            # 进调用图会变成无人调用、也无人被调的可达性噪声。
+            # 注入关系由 bean_view 从源码解析，不在这里产出节点。
             if method["name"] in ("<init>", "<clinit>", "$values"):
                 continue
             params = [p.strip() for p in method["params_raw"].split(",") if p.strip()]

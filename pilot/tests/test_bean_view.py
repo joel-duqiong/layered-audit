@@ -90,3 +90,24 @@ def test_field_wiring_is_scanned_and_kinded(tmp_path):
     assert wiring["d.OrderController"]["OrderService"] == "SVC_OP"
     assert "String" not in wiring["d.OrderController"], "JDK 类型不该算依赖"
     assert wiring["d.OrderService"]["OrderRepository"] == "REPO_OP"
+
+
+def test_constructor_injection_is_captured_from_source(tmp_path):
+    # 有些写法不留字段（或用了 Lombok），只能从构造器参数看出来
+    src = tmp_path / "src"
+    (src / "d").mkdir(parents=True)
+    (src / "d" / "Svc.java").write_text(
+        "package d;\npublic class Svc {\n"
+        "  public Svc(Repo repo, @Nullable Other other) { this.repo = repo; }\n}\n",
+        encoding="utf-8")
+    (tmp_path / "fn_declaration.json").write_text('{"functions": []}', encoding="utf-8")
+
+    out = tmp_path / "bv.json"
+    r = subprocess.run([sys.executable, str(TOOL), "--pilot", str(tmp_path),
+                        "--source-root", str(src), "--out-json", str(out),
+                        "--out-md", str(tmp_path / "bv.md")],
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    rep = json.loads(out.read_text(encoding="utf-8"))
+    fields = {f["type"]: f["basis"] for f in rep["wiring"][0]["fields"]}
+    assert fields == {"Repo": "构造器注入", "Other": "构造器注入"}, fields
