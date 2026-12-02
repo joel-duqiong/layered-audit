@@ -31,6 +31,9 @@ RULES: list[tuple[str, str, str, str, str]] = [
     # ---- RPC ----
     ("rpc", "tcp", r"(ReferenceConfig|ManagedChannel|ThriftClient|HessianProxyFactory|DubboBootstrap)$",
      r"^.*$", "framework_contract"),
+    # ---- JAX-RS 客户端（Jersey / RESTEasy / CXF 通用）----
+    ("http", "tcp", r"(WebTarget|Invocation\.Builder|InvocationBuilder)$",
+     r"^(request|get|post|put|delete|invoke|build)$", "framework_contract"),
     # ---- MQ：家族不同，底座同是 TCP ----
     ("mq", "tcp", r"(KafkaTemplate|RabbitTemplate|JmsTemplate|RocketMQTemplate|PulsarTemplate|AmqpTemplate|StreamBridge)$",
      r"^(send|convertAndSend|syncSend|sendAsync|sendOneWay|sendAndReceive|convertSendAndReceive)$",

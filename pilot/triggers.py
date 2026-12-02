@@ -30,7 +30,9 @@ from pathlib import Path
 ANNOTATION_FAMILIES = {
     "Scheduled": "spring_scheduled",
     "Async": "async",
+    "SchedulerLock": "shedlock",
     "XxlJob": "xxl_job",
+    "PowerJobHandler": "powerjob",
     "JobScope": "spring_batch",
     "StepScope": "spring_batch",
     "KafkaListener": "listener",
@@ -47,6 +49,9 @@ INTERFACE_FAMILIES = {
     "com.dangdang.ddframe.job.api.simple.SimpleJob": "elastic_job",
     "com.dangdang.ddframe.job.api.dataflow.DataflowJob": "elastic_job",
     "com.dangdang.ddframe.job.api.script.ScriptJob": "elastic_job",
+    "org.springframework.batch.core.step.tasklet.Tasklet": "spring_batch",
+    "tech.powerjob.worker.core.processor.BasicProcessor": "powerjob",
+    "com.github.kfcfans.powerjob.worker.core.processor.BasicProcessor": "powerjob",
 }
 
 SUPERCLASS_FAMILIES = {

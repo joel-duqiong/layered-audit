@@ -49,6 +49,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import conventions
 import findings_schema
 from surface import load_surfaces
 
@@ -204,18 +205,11 @@ COMPONENT_SUFFIXES = (
 
 
 def _classify(simple: str, kind: str | None = None) -> str | None:
-    # `XxxServiceImpl` / `XxxRepositoryImpl` 是主流写法；只认裸后缀会把整个实现层丢掉
-    # （eladmin 实测：Service 全叫 *ServiceImpl，写库链因此全断）。
-    if simple.endswith(("Controller", "ControllerImpl")):
-        return "HTTP_ENTRY"
-    if simple.endswith(("Service", "ServiceImpl")):
-        return "SVC_OP"
-    if simple.endswith(("Repository", "RepositoryImpl")):
-        return "REPO_OP"
-    # MyBatis 约定：DAO 是 *Mapper / *Dao 接口（newbee-mall 实测）。
-    # 只对**接口**这么判 —— MapStruct 之类的 DTO 转换器是类，不是数据访问层。
-    if kind == "interface" and simple.endswith(("Mapper", "Dao")):
-        return "REPO_OP"
+    # 分层命名来自可扩充的约定表（pilot/conventions/java_ecosystem.json）：
+    # 换项目翻出的 *ServiceImpl / *Mapper / *Dao 之类，应当先铺进去，而不是坏了再补。
+    ntype = conventions.layer_of(simple, kind)
+    if ntype:
+        return ntype
     if simple.endswith(COMPONENT_SUFFIXES):
         return "COMPONENT"
     return None

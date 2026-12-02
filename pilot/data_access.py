@@ -75,6 +75,12 @@ RULES: list[tuple[str, str, str, str, str]] = [
     ("jooq", "write", r"^DSLContext$", r"^(insertInto|update|delete|merge|batch|execute)$", "framework_contract"),
     ("jooq", "read", r"^DSLContext$", r"^(select|selectFrom|selectOne|fetch|fetchOne|fetchInto)$", "framework_contract"),
 
+    # ---- 其它常见 ORM/DB 工具 ----
+    ("beetlsql", "write", r"(SQLManager|SQLManagerStyle)$",
+     r"^(insert|insertBatch|updateById|update|deleteById|delete|executeUpdate)$", "framework_contract"),
+    ("jfinal", "write", r"^Db$", r"^(save|update|delete|execute)$", "framework_contract"),
+    ("nutz", "write", r"(^Dao$|NutDao|DaoExt)$", r"^(insert|fastInsert|update|delete)$", "framework_contract"),
+
     # ---- MongoDB ----
     ("mongo", "write", r"^MongoTemplate$",
      r"^(insert|save|upsert|updateFirst|updateMulti|remove|findAndModify|findAndReplace)$", "framework_contract"),
