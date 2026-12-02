@@ -42,8 +42,11 @@ HOOK_SUFFIXES = {
     "PostUpdate": "jpa_callback",
 }
 RUNNER_RE = re.compile(r"class\s+(\w+)[^{]*implements[^{]*\b(ApplicationRunner|CommandLineRunner)\b")
+FILTER_RE = re.compile(
+    r"class\s+(\w+)[^{]*(?:implements|extends)[^{]*\b(Filter|OncePerRequestFilter|HandlerInterceptor)\b")
 PKG_RE = re.compile(r"(?m)^\s*package\s+([\w.]+)\s*;")
 REF_RE = re.compile(r"::\s*(\w+)")
+FILTER_METHODS = ("doFilter", "doFilterInternal", "preHandle", "postHandle", "afterCompletion")
 
 
 def collect_method_refs(source_root: Path) -> set[str]:
@@ -91,16 +94,26 @@ def framework_entries(source_root: Path, fns: list[dict]) -> dict[str, list[str]
             if kind:
                 add(unit, kind)
 
+    by_class_methods: dict[str, set[str]] = defaultdict(set)
+    for f in fns:
+        if f.get("class") and f.get("method"):
+            by_class_methods[f["class"]].add(f["method"])
+
     for p in source_root.rglob("*.java"):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.parts):
             continue
         txt = _read(p)
-        m = RUNNER_RE.search(txt)
-        if not m:
-            continue
         pkg = PKG_RE.search(txt)
-        cls = f"{pkg.group(1)}.{m.group(1)}" if pkg else m.group(1)
-        add(f"{cls}#run", "runner")
+        prefix = pkg.group(1) + "." if pkg else ""
+        m = RUNNER_RE.search(txt)
+        if m:
+            add(f"{prefix}{m.group(1)}#run", "runner")
+        fm = FILTER_RE.search(txt)
+        if fm:
+            cls = f"{prefix}{fm.group(1)}"
+            for meth in FILTER_METHODS:
+                if meth in by_class_methods.get(cls, set()):
+                    add(f"{cls}#{meth}", "filter")
     return dict(entries)
 
 
@@ -180,7 +193,8 @@ def main() -> int:
 
     rows = []
     for nid, n in nodes.items():
-        if n.get("type") not in ("HTTP_ENTRY", "SVC_OP", "REPO_OP"):
+        ntype = n.get("type")
+        if ntype not in ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT"):
             continue
         kinds = sorted(reached.get(nid, set()))
         callers = len(rev.get(nid, []))
@@ -188,8 +202,11 @@ def main() -> int:
             status, reason = "reachable", "由入口可达"
         elif nid in fw:
             status, reason = "reachable", "框架钩子即入口"
+        elif ntype == "COMPONENT":
+            # 配置/切面/装配类由框架在启动期调用，调用图看不到 —— 不可判定，不做死代码结论
+            status, reason = "component_unresolved", "组件类：框架可能调用（装配/切面/回调），不可判定"
         else:
-            status, reason = classify(nid, n.get("type", ""), callers)
+            status, reason = classify(nid, ntype, callers)
         w = sorted(set(writes.get(nid, [])))
         d = sorted(set(derives.get(nid, [])))
         rows.append({
@@ -210,14 +227,15 @@ def main() -> int:
     while changed:
         changed = False
         for r in rows:
-            if r["status"] == "reachable" or r["unit"] in tainted:
+            if r["status"] in ("reachable", "component_unresolved") or r["unit"] in tainted:
                 continue
             callers = rev.get(r["unit"], [])
             if callers and all(c in tainted for c in callers):
                 tainted.add(r["unit"])
                 changed = True
     for r in rows:
-        if r["unit"] in tainted and r["status"] != "reachable" and r["status"] != "graph_blind_spot":
+        if (r["unit"] in tainted and r["status"] not in
+                ("reachable", "graph_blind_spot", "component_unresolved")):
             r["status"] = "graph_blind_spot"
             r["reason"] = "调用方是图表盲区（lambda/方法引用），无法判定"
 
@@ -238,6 +256,7 @@ def main() -> int:
             },
             "candidates_that_write": len(cand_writes),
             "graph_blind_spot": len(blind),
+            "component_unresolved": sum(1 for r in rows if r["status"] == "component_unresolved"),
         },
         "scope": "只覆盖可执行层 HTTP_ENTRY / SVC_OP / REPO_OP 与框架入口；DTO/getter/setter 不在图内",
         "limitations": [

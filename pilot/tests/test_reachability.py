@@ -103,3 +103,29 @@ def test_application_runner_counts_as_entry(tmp_path):
     )
     assert rep["counts"]["reachable"] == 1, rep["counts"]
     assert rep["rows"][0]["entry_kinds"] == ["runner"]
+
+
+def test_filter_implementation_counts_as_entry(tmp_path):
+    rep = _run(
+        tmp_path,
+        [_node("com.o.F#doFilterInternal", "COMPONENT")],
+        [],
+        [{"class": "com.o.F", "method": "doFilterInternal", "annotations": []}],
+        {"src/F.java": "package com.o;\npublic class F extends OncePerRequestFilter {\n"
+                       "  protected void doFilterInternal() {}\n}\n"},
+    )
+    assert rep["counts"]["reachable"] == 1, rep["counts"]
+    assert rep["rows"][0]["entry_kinds"] == ["filter"]
+
+
+def test_unreachable_component_is_unknown_not_candidate(tmp_path):
+    # 配置/切面/异常处理由框架调用，调用图看不到 —— 不能判死
+    rep = _run(
+        tmp_path,
+        [_node("A#go", "HTTP_ENTRY"), _node("C#advise", "COMPONENT")],
+        [],
+        [{"class": "A", "method": "go", "annotations": []}],
+    )
+    assert rep["counts"]["candidates"] == 0, rep["candidates"]
+    assert rep["counts"]["component_unresolved"] == 1
+    assert rep["rows"][1]["status"] == "component_unresolved"

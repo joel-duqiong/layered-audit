@@ -5,7 +5,7 @@
   "domains": 7,
   "flows_bound": 25,
   "flows_unbound": 0,
-  "steps": 152
+  "steps": 169
  },
  "order_basis": "BFS 层数（非源码调用顺序）",
  "domains": [
@@ -120,6 +120,19 @@
        "purpose": null,
        "purpose_tier": null,
        "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/ProductMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/ProductMapper.java:12",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
        "effects": [],
        "rules": [],
        "findings": []
@@ -409,6 +422,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/ProductMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/ProductMapper.java:12",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.PackageItemRepository#existsNonDeletedPackageReferenceByProductId",
        "file": "src/main/java/com/jiuyan/banquet/repository/PackageItemRepository.java",
        "reference": "com/jiuyan/banquet/repository/PackageItemRepository.java:19",
@@ -690,6 +716,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/ProductMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/ProductMapper.java:12",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.ProductRepository#save",
        "file": "src/main/java/com/jiuyan/banquet/repository/ProductRepository.java",
        "reference": "",
@@ -943,6 +982,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/ProductMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/ProductMapper.java:12",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.PackageItemRepository#existsByProductId",
        "file": "src/main/java/com/jiuyan/banquet/repository/PackageItemRepository.java",
        "reference": "com/jiuyan/banquet/repository/PackageItemRepository.java:11",
@@ -1058,6 +1110,19 @@
        "purpose": null,
        "purpose_tier": null,
        "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageMapper.java:17",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
        "effects": [],
        "rules": [],
        "findings": []
@@ -1250,6 +1315,19 @@
        "purpose": null,
        "purpose_tier": null,
        "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageMapper.java:17",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
        "effects": [],
        "rules": [],
        "findings": []
@@ -1604,6 +1682,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageMapper.java:17",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
        "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
        "reference": "",
@@ -1933,6 +2024,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageMapper.java:17",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
        "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
        "reference": "",
@@ -2245,6 +2349,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageMapper.java:17",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
        "file": "src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java",
        "reference": "",
@@ -2353,6 +2470,19 @@
        "purpose": null,
        "purpose_tier": null,
        "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/OrderMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/OrderMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
        "effects": [],
        "rules": [],
        "findings": []
@@ -2728,6 +2858,19 @@
        "purpose": null,
        "purpose_tier": null,
        "evidence_tier": "confirmed_annotation",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/OrderMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/OrderMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
        "effects": [],
        "rules": [],
        "findings": []
@@ -3707,6 +3850,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/OrderMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/OrderMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.OrderRepository#save",
        "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
        "reference": "",
@@ -4315,6 +4471,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/OrderMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/OrderMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.OrderRepository#save",
        "file": "src/main/java/com/jiuyan/banquet/repository/OrderRepository.java",
        "reference": "",
@@ -4706,6 +4875,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageTypeMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageTypeMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.PackageTypeRepository#findByName",
        "file": "src/main/java/com/jiuyan/banquet/repository/PackageTypeRepository.java",
        "reference": "com/jiuyan/banquet/repository/PackageTypeRepository.java:11",
@@ -4793,6 +4975,19 @@
          "reference": ""
         }
        ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/PackageTypeMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/PackageTypeMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
        "findings": []
       },
       {
@@ -4995,6 +5190,19 @@
       {
        "depth": 2,
        "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/CategoryMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/CategoryMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
        "unit": "com.jiuyan.banquet.repository.CategoryRepository#findByName",
        "file": "src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java",
        "reference": "com/jiuyan/banquet/repository/CategoryRepository.java:11",
@@ -5082,6 +5290,19 @@
          "reference": ""
         }
        ],
+       "findings": []
+      },
+      {
+       "depth": 2,
+       "depth_basis": "BFS 层数，非源码调用顺序",
+       "unit": "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+       "file": "src/main/java/com/jiuyan/banquet/mapper/CategoryMapper.java",
+       "reference": "com/jiuyan/banquet/mapper/CategoryMapper.java:11",
+       "purpose": null,
+       "purpose_tier": null,
+       "evidence_tier": "naming_hint",
+       "effects": [],
+       "rules": [],
        "findings": []
       },
       {

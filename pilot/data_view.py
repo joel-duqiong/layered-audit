@@ -214,7 +214,8 @@ def main() -> int:
                 reach_data.add(caller)
                 q.append(caller)
 
-    exec_units = [n for n, v in nodes.items() if v.get("type") in ("HTTP_ENTRY", "SVC_OP", "REPO_OP")]
+    exec_units = [n for n, v in nodes.items()
+                  if v.get("type") in ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT")]
     no_data = sorted(u for u in exec_units if u not in reach_data)
 
     out = {

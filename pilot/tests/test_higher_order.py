@@ -696,10 +696,12 @@ def test_m6_cli_default_off_and_publication_gate(tmp_path):
 # ---------------------------------------------------------------- 语料重放（M10，坑123/126）
 
 CORPUS_HASHES = {
-    # 2026-12-02 重裁定（坑126，两次）：
-    #   ① 入口绑定修复（复数/连字符归一）使 6 个端点从 19→25 条绑定
-    #   ② 实体列解析修复（初始化值/裸注解/父类合并）使 ENTITY_FIELD 26→51
-    "relation_net.json": "741a6c69eb7da93f73b80ac1305e99bbaf00c90e840a2f72822b9abc5efef3a6",
+    # 2026-12-02 重裁定（坑126，三次）：
+    #   ① 入口绑定修复（复数/连字符归一）19→25 条绑定
+    #   ② 实体列解析修复 ENTITY_FIELD 26→51
+    #   ③ COMPONENT 节点纳入（config 包/过滤器/启动任务/Mapper）130→160 足迹
+    # 三次都只改输入/构图，高阶量值逐项不变。
+    "relation_net.json": "9a44edcaba2a00da6f51c6d5c118d7fbeceb72ce683c1ed355c3ac69ef98597d",
     "units.json": "9a8b5176a73ee614079669065ccb1c255ba12419a60e613e9b58bc23a061a95e",
     "oracles_harvested.json": "82fa1e91293af45cd90980d3a5978ad494e918c169da4c36c708068fead367f7",
 }

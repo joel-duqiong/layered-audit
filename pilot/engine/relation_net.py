@@ -54,7 +54,7 @@ from surface import load_surfaces
 
 SEED = 20261107
 
-NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "TABLE", "ENTITY_FIELD")
+NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD")
 EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES")
 
 # 语句首词分类词表（用于解析输入里携带的 @Query 原文，不是内置的项目 SQL）
@@ -190,6 +190,16 @@ def anchor_tables(invariant: dict[str, Any], ent_map: dict[str, str]) -> list[st
 
 # ---------------------------------------------------------------- 图构建
 
+# 非控制器/服务/仓库的可执行组件：过滤器、拦截器、异常处理、启动任务、Mapper、配置。
+# 之前只认三个后缀，导致 config 包整体消失 —— 启动任务与过滤器成了完全看不见的盲区。
+COMPONENT_SUFFIXES = (
+    "Initializer", "Filter", "Interceptor", "Advice", "Handler",
+    "Config", "Configuration", "Listener", "Aspect", "Job", "Task",
+    "Scheduler", "Runner", "Validator", "Provider", "Factory", "Resolver",
+    "Mapper", "Application",
+)
+
+
 def _classify(simple: str) -> str | None:
     if simple.endswith("Controller"):
         return "HTTP_ENTRY"
@@ -197,6 +207,8 @@ def _classify(simple: str) -> str | None:
         return "SVC_OP"
     if simple.endswith("Repository"):
         return "REPO_OP"
+    if simple.endswith(COMPONENT_SUFFIXES):
+        return "COMPONENT"
     return None
 
 
@@ -379,7 +391,7 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
     # ---- 污点 ----
     getter_reads_emitted = 0
     for nid, node in nodes.items():
-        if node["type"] not in ("HTTP_ENTRY", "SVC_OP", "REPO_OP"):
+        if node["type"] not in ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT"):
             continue
         f = by_cm.get((node["cls"], node["method"]), {})
         calls = list(f.get("internal_calls") or [])

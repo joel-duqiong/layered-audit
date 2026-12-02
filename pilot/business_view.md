@@ -1,6 +1,6 @@
 # 业务视图（backend）
 
-**7 个业务域 / 25 条已绑定流程 / 152 个步骤 / 0 个未绑定端点**
+**7 个业务域 / 25 条已绑定流程 / 169 个步骤 / 0 个未绑定端点**
 
 > 步骤顺序 = BFS 层数，非源码调用顺序。使命为 unknown 的只列证据。
 
@@ -17,6 +17,8 @@
     - 另有 10 条仅数据流到达（不证明执行）
 - [第1层] `ProductService#update`  — com/jiuyan/banquet/service/ProductService.java:68
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `ProductMapper#toResponse`  — com/jiuyan/banquet/mapper/ProductMapper.java:12
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `ProductRepository#save`  — src/main/java/com/jiuyan/banquet/repository/ProductRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:products`
@@ -44,6 +46,8 @@
 - [第1层] `ProductService#delete`  — com/jiuyan/banquet/service/ProductService.java:91
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 4 条仅数据流到达（不证明执行）
+- [第2层] `ProductMapper#toResponse`  — com/jiuyan/banquet/mapper/ProductMapper.java:12
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `PackageItemRepository#existsNonDeletedPackageReferenceByProductId`  — com/jiuyan/banquet/repository/PackageItemRepository.java:19
     - 目的未证实（证据档：unknown）
     - 读 `table:package_items`
@@ -84,6 +88,8 @@
     - 另有 10 条仅数据流到达（不证明执行）
 - [第1层] `ProductService#create`  — com/jiuyan/banquet/service/ProductService.java:57
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `ProductMapper#toResponse`  — com/jiuyan/banquet/mapper/ProductMapper.java:12
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `ProductRepository#save`  — src/main/java/com/jiuyan/banquet/repository/ProductRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:products`
@@ -108,6 +114,8 @@
 - [第1层] `ProductService#updateStatus`  — com/jiuyan/banquet/service/ProductService.java:79
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 2 条仅数据流到达（不证明执行）
+- [第2层] `ProductMapper#toResponse`  — com/jiuyan/banquet/mapper/ProductMapper.java:12
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `PackageItemRepository#existsByProductId`  — com/jiuyan/banquet/repository/PackageItemRepository.java:11
     - 目的未证实（证据档：unknown）
     - 读 `table:package_items`
@@ -131,6 +139,8 @@
     - 目的（confirmed_test）：套餐详情
 - [第1层] `PackageService#get`  — com/jiuyan/banquet/service/PackageService.java:62
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `PackageMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageMapper.java:17
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `PackageService#findPackage`  — com/jiuyan/banquet/service/PackageService.java:108
     - 目的未证实（证据档：confirmed_annotation）
     - 缺陷 `JAVA-SERVICE-EXPOSES-JPA-ENTITY` [MEDIUM] service 层把 JPA 实体当 public API 返回：调用方能绕过全部业务校验直接改实体
@@ -148,6 +158,8 @@
     - 另有 16 条仅数据流到达（不证明执行）
 - [第1层] `PackageService#update`  — com/jiuyan/banquet/service/PackageService.java:78
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `PackageMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageMapper.java:17
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `BanquetPackageRepository#save`  — src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:packages`
@@ -184,6 +196,8 @@
 - [第1层] `PackageService#delete`  — com/jiuyan/banquet/service/PackageService.java:98
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 4 条仅数据流到达（不证明执行）
+- [第2层] `PackageMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageMapper.java:17
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `BanquetPackageRepository#save`  — src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:packages`
@@ -225,6 +239,8 @@
     - 另有 16 条仅数据流到达（不证明执行）
 - [第1层] `PackageService#create`  — com/jiuyan/banquet/service/PackageService.java:67
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `PackageMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageMapper.java:17
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `BanquetPackageRepository#save`  — src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:packages`
@@ -257,6 +273,8 @@
 - [第1层] `PackageService#updateStatus`  — com/jiuyan/banquet/service/PackageService.java:89
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 2 条仅数据流到达（不证明执行）
+- [第2层] `PackageMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageMapper.java:17
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `BanquetPackageRepository#save`  — src/main/java/com/jiuyan/banquet/repository/BanquetPackageRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:packages`
@@ -278,6 +296,8 @@
     - 目的（confirmed_test）：订单详情
 - [第1层] `OrderService#get`  — com/jiuyan/banquet/service/OrderService.java:81
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `OrderMapper#toResponse`  — com/jiuyan/banquet/mapper/OrderMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `OrderService#findOrder`  — com/jiuyan/banquet/service/OrderService.java:239
     - 目的未证实（证据档：naming_hint）
 - [第3层] `OrderRepository#findById`  — src/main/java/com/jiuyan/banquet/repository/OrderRepository.java
@@ -294,6 +314,8 @@
     - 另有 43 条仅数据流到达（不证明执行）
 - [第1层] `OrderService#update`  — com/jiuyan/banquet/service/OrderService.java:99
     - 目的未证实（证据档：confirmed_annotation）
+- [第2层] `OrderMapper#toResponse`  — com/jiuyan/banquet/mapper/OrderMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `OrderRepository#save`  — src/main/java/com/jiuyan/banquet/repository/OrderRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:orders`
@@ -367,6 +389,8 @@
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 3 条仅数据流到达（不证明执行）
     - 缺陷 `FN-APPLY-NULL-CONTRACT` [MEDIUM] apply 直接对入参 .trim()：空值触发 NPE（500）而不是业务异常（422）
+- [第2层] `OrderMapper#toResponse`  — com/jiuyan/banquet/mapper/OrderMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `OrderRepository#save`  — src/main/java/com/jiuyan/banquet/repository/OrderRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:orders`
@@ -418,6 +442,8 @@
 - [第1层] `OrderService#updateStatus`  — com/jiuyan/banquet/service/OrderService.java:111
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 7 条仅数据流到达（不证明执行）
+- [第2层] `OrderMapper#toResponse`  — com/jiuyan/banquet/mapper/OrderMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `OrderRepository#save`  — src/main/java/com/jiuyan/banquet/repository/OrderRepository.java
     - 目的未证实（证据档：unknown）
     - 写 `table:orders`
@@ -488,6 +514,8 @@
 - [第1层] `PackageTypeService#create`  — com/jiuyan/banquet/service/PackageTypeService.java:38
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 2 条仅数据流到达（不证明执行）
+- [第2层] `PackageTypeMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageTypeMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `PackageTypeRepository#findByName`  — com/jiuyan/banquet/repository/PackageTypeRepository.java:11
     - 目的未证实（证据档：naming_hint）
     - 读 `table:package_types`
@@ -504,6 +532,8 @@
 - [第1层] `PackageTypeService#delete`  — com/jiuyan/banquet/service/PackageTypeService.java:55
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 2 条仅数据流到达（不证明执行）
+- [第2层] `PackageTypeMapper#toResponse`  — com/jiuyan/banquet/mapper/PackageTypeMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse`  — com/jiuyan/banquet/repository/BanquetPackageRepository.java:12
     - 目的未证实（证据档：unknown）
     - 读 `table:packages`
@@ -538,6 +568,8 @@
 - [第1层] `CategoryService#create`  — com/jiuyan/banquet/service/CategoryService.java:38
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 2 条仅数据流到达（不证明执行）
+- [第2层] `CategoryMapper#toResponse`  — com/jiuyan/banquet/mapper/CategoryMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `CategoryRepository#findByName`  — com/jiuyan/banquet/repository/CategoryRepository.java:11
     - 目的未证实（证据档：naming_hint）
     - 读 `table:categories`
@@ -554,6 +586,8 @@
 - [第1层] `CategoryService#delete`  — com/jiuyan/banquet/service/CategoryService.java:55
     - 目的未证实（证据档：confirmed_annotation）
     - 另有 2 条仅数据流到达（不证明执行）
+- [第2层] `CategoryMapper#toResponse`  — com/jiuyan/banquet/mapper/CategoryMapper.java:11
+    - 目的未证实（证据档：naming_hint）
 - [第2层] `CategoryRepository#findById`  — src/main/java/com/jiuyan/banquet/repository/CategoryRepository.java
     - 目的未证实（证据档：unknown）
     - 读 `table:categories`

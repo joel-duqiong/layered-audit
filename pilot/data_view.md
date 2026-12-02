@@ -1,6 +1,6 @@
 # 数据视图（backend）
 
-6 张表 / DTO 归属 9 个（未归属 10） / 不碰数据的可执行单元 46 个
+6 张表 / DTO 归属 9 个（未归属 10） / 不碰数据的可执行单元 76 个
 
 > 「用途」由触达它的业务域推导，不是业务方原话。DTO 归属是字段重合推断。
 
@@ -49,11 +49,41 @@
 - 读取：2 个仓库方法
 - 触达接口 2 个：DELETE /api/products/{id}, PATCH /api/products/{id}/status
 
-## 不读不写不改数据的可执行单元（46）
+## 不读不写不改数据的可执行单元（76）
 > 按「程序为处理数据而存在」的前提，这些最可疑；但入口可达的仍可能是纯编排/校验。
+- `com.jiuyan.banquet.BanquetApplication#main`
+- `com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite`
+- `com.jiuyan.banquet.config.ApiResponseAdvice#supports`
+- `com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI`
+- `com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory`
+- `com.jiuyan.banquet.config.SeedAssetInitializer#copyResource`
+- `com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages`
+- `com.jiuyan.banquet.config.SeedAssetInitializer#run`
+- `com.jiuyan.banquet.config.TraceIdFilter#clientIp`
+- `com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal`
+- `com.jiuyan.banquet.config.WebConfig#addCorsMappings`
+- `com.jiuyan.banquet.config.WebConfig#addResourceHandlers`
+- `com.jiuyan.banquet.config.WebConfig#lambda$new$0`
+- `com.jiuyan.banquet.config.WebConfig#lambda$new$1`
 - `com.jiuyan.banquet.controller.HealthController#health`
 - `com.jiuyan.banquet.controller.UploadController#uploadPackageImage`
 - `com.jiuyan.banquet.controller.UploadController#uploadProductImage`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#error`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation`
+- `com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0`
+- `com.jiuyan.banquet.mapper.CategoryMapper#toResponse`
+- `com.jiuyan.banquet.mapper.OrderMapper#toResponse`
+- `com.jiuyan.banquet.mapper.PackageMapper#toItemResponse`
+- `com.jiuyan.banquet.mapper.PackageMapper#toResponse`
+- `com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse`
+- `com.jiuyan.banquet.mapper.ProductMapper#toResponse`
 - `com.jiuyan.banquet.repository.OrderRepository#findByOrderNo`
 - `com.jiuyan.banquet.repository.PackageItemRepository#deleteByBanquetPackageId`
 - `com.jiuyan.banquet.repository.PackageItemRepository#findByBanquetPackageId`
@@ -61,33 +91,3 @@
 - `com.jiuyan.banquet.service.OrderService#$deserializeLambda$`
 - `com.jiuyan.banquet.service.OrderService#lambda$apply$0`
 - `com.jiuyan.banquet.service.OrderService#lambda$buildPackageSnapshot$1`
-- `com.jiuyan.banquet.service.OrderService#lambda$findOrder$3`
-- `com.jiuyan.banquet.service.OrderService#lambda$findProduct$2`
-- `com.jiuyan.banquet.service.OrderService#lambda$orderSpec$6158dec4$1`
-- `com.jiuyan.banquet.service.OrderService#normalizeAddedItems`
-- `com.jiuyan.banquet.service.OrderService#normalizePackageItems`
-- `com.jiuyan.banquet.service.OrderService#normalizePage`
-- `com.jiuyan.banquet.service.OrderService#normalizePageSize`
-- `com.jiuyan.banquet.service.OrderService#orderSpec`
-- `com.jiuyan.banquet.service.OrderService#packageItemSnapshot`
-- `com.jiuyan.banquet.service.OrderService#parseDateScope`
-- `com.jiuyan.banquet.service.OrderService#parseStatus`
-- `com.jiuyan.banquet.service.OrderService#productSnapshot`
-- `com.jiuyan.banquet.service.OrderService#resolveFinalPrice`
-- `com.jiuyan.banquet.service.PackageService#$deserializeLambda$`
-- `com.jiuyan.banquet.service.PackageService#lambda$applyBase$1`
-- `com.jiuyan.banquet.service.PackageService#lambda$applyItems$2`
-- `com.jiuyan.banquet.service.PackageService#lambda$applyItems$3`
-- `com.jiuyan.banquet.service.PackageService#lambda$findPackage$0`
-- `com.jiuyan.banquet.service.PackageService#lambda$findProduct$4`
-- `com.jiuyan.banquet.service.PackageService#lambda$packageSpec$cdf9b199$1`
-- `com.jiuyan.banquet.service.PackageService#normalizeItems`
-- `com.jiuyan.banquet.service.PackageService#normalizePage`
-- `com.jiuyan.banquet.service.PackageService#normalizePageSize`
-- `com.jiuyan.banquet.service.PackageService#packageSpec`
-- `com.jiuyan.banquet.service.PackageTypeService#lambda$delete$1`
-- `com.jiuyan.banquet.service.ProductService#$deserializeLambda$`
-- `com.jiuyan.banquet.service.ProductService#lambda$findCategory$1`
-- `com.jiuyan.banquet.service.ProductService#lambda$findProduct$0`
-- `com.jiuyan.banquet.service.ProductService#lambda$productSpec$d619ff4b$1`
-- `com.jiuyan.banquet.service.ProductService#normalizePage`

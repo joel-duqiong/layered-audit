@@ -1,11 +1,14 @@
 {
  "schema": "reachability/1",
  "counts": {
-  "code_nodes": 130,
+  "code_nodes": 160,
   "entries": {
-   "http": 25
+   "filter": 1,
+   "http": 25,
+   "main": 1,
+   "runner": 1
   },
-  "reachable": 103,
+  "reachable": 115,
   "candidates": 3,
   "candidates_by_reason": {
    "unused_declaration": 3,
@@ -13,7 +16,8 @@
    "transitively_unreachable": 0
   },
   "candidates_that_write": 0,
-  "graph_blind_spot": 24
+  "graph_blind_spot": 24,
+  "component_unresolved": 18
  },
  "scope": "只覆盖可执行层 HTTP_ENTRY / SVC_OP / REPO_OP 与框架入口；DTO/getter/setter 不在图内",
  "limitations": [
@@ -303,6 +307,160 @@
   }
  ],
  "rows": [
+  {
+   "unit": "com.jiuyan.banquet.BanquetApplication#main",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "main"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.ApiResponseAdvice#supports",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.SeedAssetInitializer#run",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "runner"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "runner"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "runner"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "runner"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "filter"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.TraceIdFilter#clientIp",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "filter"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 1
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.WebConfig#addCorsMappings",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.WebConfig#addResourceHandlers",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.WebConfig#lambda$new$1",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.config.WebConfig#lambda$new$0",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
   {
    "unit": "com.jiuyan.banquet.controller.CategoryController#list",
    "layer": "HTTP_ENTRY",
@@ -602,6 +760,176 @@
    "writes": [],
    "derives": [],
    "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 7
+  },
+  {
+   "unit": "com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 4
+  },
+  {
+   "unit": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 5
+  },
+  {
+   "unit": "com.jiuyan.banquet.mapper.PackageMapper#toItemResponse",
+   "layer": "COMPONENT",
+   "status": "component_unresolved",
+   "reason": "组件类：框架可能调用（装配/切面/回调），不可判定",
+   "entry_kinds": [],
+   "writes": [],
+   "derives": [],
+   "callers": 0
+  },
+  {
+   "unit": "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 2
+  },
+  {
+   "unit": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+   "layer": "COMPONENT",
+   "status": "reachable",
+   "reason": "由入口可达",
+   "entry_kinds": [
+    "http"
+   ],
+   "writes": [],
+   "derives": [],
+   "callers": 4
   },
   {
    "unit": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
