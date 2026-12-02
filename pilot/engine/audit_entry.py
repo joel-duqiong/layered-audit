@@ -459,6 +459,32 @@ def derive_java_package(java_roots: list[Path]) -> str:
 # 这两项原先被声明为「不可约、无生产者」。实测形状可推导，但**推导 ≠ 人工确认**：
 # 产物与缺口都显式标降级，人工供给永远优先。
 
+
+def normalize_openapi(raw: str) -> tuple[dict[str, Any], str, str | None]:
+    """OpenAPI 原文 → (doc, 原始格式, 错误说明)。
+
+    下游（relation_net / capability_map）一律按 JSON 读。YAML 是常见格式
+    （Spring Boot 项目尤其），原样落盘成 openapi.json 会让整条图支柱崩。
+    环境无 PyYAML 时返回空对象并给出明确错误 —— 不伪造契约。
+    """
+    try:
+        doc = json.loads(raw)
+        return (doc if isinstance(doc, dict) else {}), "json", None
+    except json.JSONDecodeError:
+        pass
+    try:
+        import yaml  # 可选依赖
+    except ImportError:
+        return {}, "yaml", "OpenAPI 是 YAML 且当前环境无 PyYAML，未纳入入口契约"
+    try:
+        doc = yaml.safe_load(raw)
+    except Exception as exc:  # noqa: BLE001 - 解析器异常类型不稳定
+        return {}, "yaml", f"OpenAPI YAML 解析失败（{exc}）"
+    if not isinstance(doc, dict):
+        return {}, "yaml", "OpenAPI 解析结果不是对象，未纳入入口契约"
+    return doc, "yaml", None
+
+
 MAPPING_VERBS = {"GetMapping": "get", "PostMapping": "post", "PutMapping": "put",
                  "DeleteMapping": "delete", "PatchMapping": "patch"}
 _ANN_VALUE = re.compile(r'(?:value|path)\s*=\s*(\[[^\]]*\]|"[^"]*")')
@@ -690,9 +716,15 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
         gaps.append("类层声明未抽取，缺 " + "、".join(missing) + "（关系网将没有表节点与不变量锚）")
 
     if d["openapi"]:
-        (up / "openapi.json").write_text(Path(d["openapi"]).read_text(encoding="utf-8"),
+        # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
+        raw = Path(d["openapi"]).read_text(encoding="utf-8")
+        normalized, fmt, err = normalize_openapi(raw)
+        if err:
+            gaps.append(f"{err}：{d['openapi']}")
+        (up / "openapi.json").write_text(json.dumps(normalized, ensure_ascii=False, indent=2),
                                          encoding="utf-8")
-        info["entry_contract"] = {"source": "provided", "path": str(d["openapi"])}
+        info["entry_contract"] = {"source": "provided", "path": str(d["openapi"]),
+                                  "normalized_from": fmt}
     else:
         doc, syn = synthesize_entry_contract(fn_data if isinstance(fn_data, dict) else {})
         if not isinstance(fn_data, dict):

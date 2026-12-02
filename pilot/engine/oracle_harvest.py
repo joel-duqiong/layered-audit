@@ -328,8 +328,34 @@ def _ptr_token(token: str) -> str:
     return token.replace("~", "~0").replace("/", "~1")
 
 
+def _load_spec(path: Path) -> dict[str, Any]:
+    """读接口契约：先按 JSON，再按 YAML（PyYAML 为可选依赖）。
+
+    实测故障：OpenAPI 大量以 .yaml 提供，旧实现直接 json.loads 会抛异常，
+    整个 oracle 支柱崩掉 —— 「没解析」被表现成「引擎失败」，很容易被读成仓库有问题。
+    """
+    text = path.read_text(encoding="utf-8")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    if path.suffix.lower() in (".yaml", ".yml") or text.lstrip().startswith(("openapi:", "swagger:")):
+        try:
+            import yaml  # 可选依赖；缺失时显式报缺口，不静默跳过
+        except ImportError as exc:
+            raise ValueError(f"{path.name} 是 YAML，当前环境无 PyYAML，未解析") from exc
+        try:
+            doc = yaml.safe_load(text)
+        except Exception as exc:  # noqa: BLE001 - 解析器异常类型不稳定
+            raise ValueError(f"{path.name} YAML 解析失败：{exc}") from exc
+        if not isinstance(doc, dict):
+            raise ValueError(f"{path.name} 解析后不是对象")
+        return doc
+    raise ValueError(f"{path.name} 既不是 JSON，也不是可识别的 YAML")
+
+
 def harvest_openapi(path: Path) -> list[dict[str, Any]]:
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc = _load_spec(path)
     out: list[dict[str, Any]] = []
     schemas = (doc.get("components") or {}).get("schemas") or {}
     for name, schema in schemas.items():
@@ -690,7 +716,11 @@ def openapi_parameter_names(path: Path) -> set[str]:
     """OpenAPI 路径参数名（page/pageSize 等真实字段，不在 components/schemas 里）。"""
     if not path or not path.is_file():
         return set()
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        doc = _load_spec(path)
+    except ValueError:
+        # 解析失败已在 main 里登记为缺口；这里返回空集，不再二次崩溃
+        return set()
     names: set[str] = set()
     for item in (doc.get("paths") or {}).values():
         if not isinstance(item, dict):
@@ -1019,7 +1049,18 @@ def main() -> int:
     oracles += harvest_ddl(ddl_files)
     oracles += harvest_annotations(java_files)
     if openapi and openapi.is_file():
-        oracles += harvest_openapi(openapi)
+        try:
+            oracles += harvest_openapi(openapi)
+        except ValueError as exc:
+            # 解析失败必须变成可见缺口，不能崩、也不能当「没有问题」
+            untranscribed.append({
+                "id": f"openapi:unparsed:{openapi.name}",
+                "level": LEVEL_CONTRACT,
+                "confirmation": NEEDS_CONFIRMATION,
+                "gate_eligible": False,
+                "source": {"kind": "openapi", "reference": openapi.name, "text": ""},
+                "note": f"接口契约未解析：{exc} —— 该来源的判据缺失，不是没有问题",
+            })
     oracles = dedupe(oracles)
     oracles = demote_unverified_fields(oracles, field_inventory(oracles))
     oracles, scope_stats = bind_l0_scope(oracles, ddl_column_tables(ddl_files))

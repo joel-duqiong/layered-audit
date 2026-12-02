@@ -435,8 +435,10 @@ def test_manual_openapi_takes_priority_over_synthesis(tmp_path, monkeypatch):
     d = ae.discover(repo)
     d["openapi"] = manual
     _, _, _, _, gaps, info = ae.produce_upstream(repo, d, out, _overrides())
-    assert (out / "upstream" / "openapi.json").read_text(encoding="utf-8") == \
-        manual.read_text(encoding="utf-8"), "人工 openapi 被合成覆盖"
+    # 2026-12-02：落盘前统一归一化为 JSON（YAML 原样复制会让下游 JSON 解析崩），
+    # 因此比对**语义等价**，不再是逐字节相等。人工契约优先这一意图不变。
+    assert json.loads((out / "upstream" / "openapi.json").read_text(encoding="utf-8")) == \
+        json.loads(manual.read_text(encoding="utf-8")), "人工 openapi 被合成覆盖"
     assert info["entry_contract"]["source"] == "provided"
     assert not any("openapi" in g for g in gaps), gaps
 
