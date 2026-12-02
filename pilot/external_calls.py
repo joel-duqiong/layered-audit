@@ -98,6 +98,28 @@ def _hosts(urls: list[str]) -> list[str]:
 def scan(model: dict) -> dict:
     units: dict[str, list[dict]] = {}
     for c in model.get("classes") or []:
+        fq = c.get("fqcn", "")
+        # 声明式客户端：Feign 的方法是任意命名的，只能靠类上的 @FeignClient 认
+        for a in c.get("annotations") or []:
+            simple = str(a.get("type", "")).rsplit(".", 1)[-1]
+            if simple == "FeignClient":
+                vals = a.get("values") or {}
+                url = str(vals.get("url") or "").strip('"')
+                dest = urlparse(url).hostname if url.startswith(("http://", "https://")) else \
+                    str(vals.get("name") or "").strip('"')
+                units.setdefault(fq, []).append({
+                    "family": "http", "protocol": "tcp", "class": "FeignClient",
+                    "method": "<client>", "evidence": "annotation",
+                    **({"destination": dest} if dest else {})})
+        # 声明式 RPC 引用：字段上的 @DubboReference / @Reference(dubbo)
+        for f in c.get("fields") or []:
+            for a in f.get("annotations") or []:
+                typ = str(a.get("type", ""))
+                simple = typ.rsplit(".", 1)[-1]
+                if simple == "DubboReference" or (simple == "Reference" and "dubbo" in typ):
+                    units.setdefault(fq, []).append({
+                        "family": "rpc", "protocol": "tcp", "class": "DubboReference",
+                        "method": f.get("name", "<field>"), "evidence": "annotation"})
         for m in c.get("methods") or []:
             unit = f"{c['fqcn']}#{m.get('name')}"
             events = []

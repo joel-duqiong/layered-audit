@@ -921,7 +921,7 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
         nc = net_data.get("counts") or {}
         # 推导增益与四支柱分子并排可见：这三个数涨不代表任何支柱分子涨（支柱分子另行报告）。
         info["graph_counts"] = {k: nc.get(k) for k in ("bindings", "unbound", "invariants")}
-        checks = coverage_selfcheck(d, nc)
+        checks = coverage_selfcheck(d, nc, (da or {}).get("by_family") if isinstance(da, dict) else None)
         info["coverage_selfcheck"] = checks
         gaps.extend(checks)
 
@@ -1030,22 +1030,28 @@ def audit(repo: Path, out: Path, overrides: dict[str, Any]) -> dict[str, Any]:
             ]}
 
 
-def coverage_selfcheck(d: dict[str, Any], net_counts: dict[str, Any]) -> list[str]:
+def coverage_selfcheck(d: dict[str, Any], net_counts: dict[str, Any],
+                       data_families: dict[str, Any] | None = None) -> list[str]:
     """覆盖自检：输入明明有，产出却是 0 —— 最可能是口径不匹配，而不是「本来就没有」。
 
     实测教训：换项目后各层静默归零（`*Mapper` 不认、反引号建表不认、`@Validated` 不认），
     报告照常输出、退出码照常 2，看不出「用不了」。这一层把静默变成显式缺口。
+
+    「数据层」只在**确实有数据访问信号**时才告警，否则纯 RPC/工具库会被误报
+    （Dubbo quickstart 实测：无数据库，却被警告「数据层未识别」）。
     """
     bt = net_counts.get("by_type") or {}
     et = net_counts.get("edges_by_type") or {}
     has_src = bool(d.get("java_roots"))
+    has_data_signal = bool(data_families) or bool(d.get("migrations"))
     out: list[str] = []
     if has_src and bt.get("HTTP_ENTRY", 0) == 0 and bt.get("SVC_OP", 0) == 0:
         out.append("覆盖自检：有源码但未识别出任何入口/服务 —— 分层口径可能与项目约定不符")
     if d.get("migrations") and bt.get("TABLE", 0) == 0:
         out.append("覆盖自检：有 DDL 输入但未解析出表 —— 建表语句格式可能不支持")
-    if has_src and bt.get("REPO_OP", 0) == 0 and et.get("WRITES", 0) == 0:
-        out.append("覆盖自检：有源码但既无数据层节点也无写边 —— 数据访问约定可能未被识别")
+    if (has_src and has_data_signal and bt.get("REPO_OP", 0) == 0
+            and et.get("WRITES", 0) == 0):
+        out.append("覆盖自检：有数据访问信号但既无数据层节点也无写边 —— 数据访问约定可能未被识别")
     if bt.get("TABLE", 0) > 0 and bt.get("ENTITY_FIELD", 0) == 0:
         out.append("覆盖自检：有表但无字段节点 —— 字段级判据将无法定位")
     if bt.get("HTTP_ENTRY", 0) > 0 and net_counts.get("bindings", 0) == 0:

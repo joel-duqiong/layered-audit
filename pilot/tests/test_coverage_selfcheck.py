@@ -16,9 +16,10 @@ import audit_entry as ae  # noqa: E402
 SRC = {"java_roots": [Path("/x/src/main/java")]}
 
 
-def _check(d: dict, by_type: dict, edges: dict | None = None, bindings: int = 0) -> list[str]:
+def _check(d: dict, by_type: dict, edges: dict | None = None, bindings: int = 0,
+           families: dict | None = None) -> list[str]:
     counts = {"by_type": by_type, "edges_by_type": edges or {}, "bindings": bindings}
-    return ae.coverage_selfcheck(d, counts)
+    return ae.coverage_selfcheck(d, counts, families)
 
 
 def test_source_but_no_entry_or_service():
@@ -33,8 +34,15 @@ def test_ddl_input_but_no_tables():
 
 def test_source_but_no_data_layer():
     out = _check(SRC, {"HTTP_ENTRY": 3, "SVC_OP": 5, "REPO_OP": 0, "TABLE": 1},
-                 {"WRITES": 0})
+                 {"WRITES": 0}, families={"spring_data": 1})
     assert any("数据访问约定" in x for x in out)
+
+
+def test_pure_rpc_repo_without_db_is_not_warned():
+    """Dubbo quickstart 实测：没有数据库的纯 RPC 工程，不该被警告「数据层未识别」。"""
+    out = _check(SRC, {"HTTP_ENTRY": 0, "SVC_OP": 2, "REPO_OP": 0, "TABLE": 0},
+                 {"WRITES": 0}, families={})
+    assert not any("数据访问约定" in x for x in out), out
 
 
 def test_tables_without_field_nodes():
