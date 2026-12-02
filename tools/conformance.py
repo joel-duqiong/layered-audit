@@ -53,6 +53,14 @@ TARGETS: list[dict] = [
                 "bindings": 20},
         "source": "git@github.com:newbee-ltd/newbee-mall.git（MyBatis）",
     },
+    {
+        "name": "ruoyi",
+        "path": "/tmp/ruoyi",
+        "extra": ["--spoon", "/tmp/ruoyi-spoon.json"],
+        "min": {"HTTP_ENTRY": 240, "REPO_OP": 120, "TABLE": 24, "WRITES": 190, "READS": 60,
+                "bindings": 200},
+        "source": "git@github.com:yangzongzhuan/RuoYi.git（Shiro + MyBatis + Quartz + 多模块）",
+    },
 ]
 
 
