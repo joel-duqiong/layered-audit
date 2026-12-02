@@ -103,3 +103,63 @@ def test_no_xml_repo_reports_incomplete(tmp_path):
     code, rep = _run(tmp_path, {})
     assert code == 2
     assert rep["edges"] == []
+
+
+TX_SPRING = """<?xml version="1.0"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xmlns:aop="http://www.springframework.org/schema/aop">
+  <bean id="svc" class="com.o.service.OrderServiceImpl"/>
+  <tx:advice id="txAdvice">
+    <tx:attributes>
+      <tx:method name="add*" propagation="REQUIRED"/>
+      <tx:method name="update*" propagation="REQUIRES_NEW"/>
+      <tx:method name="delete*" propagation="REQUIRED"/>
+    </tx:attributes>
+  </tx:advice>
+  <aop:config>
+    <aop:pointcut id="svcOps" expression="execution(* com.o.service.*.*(..))"/>
+    <aop:advisor advice-ref="txAdvice" pointcut-ref="svcOps"/>
+  </aop:config>
+</beans>
+"""
+
+TX_JAVA = "package com.o.service;\npublic class OrderServiceImpl {\n" \
+          "  public void addOrder() {}\n  public void updateOrder() {}\n  public void findOrder() {}\n}\n"
+
+
+def test_tx_advice_expands_to_concrete_methods(tmp_path):
+    _, rep = _run(tmp_path, {
+        "cfg/applicationContext.xml": TX_SPRING,
+        "src/main/java/com/o/service/OrderServiceImpl.java": TX_JAVA,
+    })
+    tx = {e["from"]: e["to"] for e in rep["edges"] if e["type"] == "TRANSACTIONAL"}
+    assert tx["com.o.service.OrderServiceImpl#addOrder"] == "tx:REQUIRED"
+    assert tx["com.o.service.OrderServiceImpl#updateOrder"] == "tx:REQUIRES_NEW"
+    assert "com.o.service.OrderServiceImpl#findOrder" not in tx, "未被切点/规则命中的方法不能凭空带上事务"
+    assert rep["counts"]["transactional_methods"] == 2
+
+
+def test_tx_unmatched_pattern_is_reported(tmp_path):
+    # delete* 没有任何方法匹配 —— 必须报出来，不能静默丢规则
+    _, rep = _run(tmp_path, {
+        "cfg/applicationContext.xml": TX_SPRING,
+        "src/main/java/com/o/service/OrderServiceImpl.java": TX_JAVA,
+    })
+    assert rep["counts"]["tx_unmatched_patterns"] == 1
+    assert any("delete*" in u for u in rep["tx_unmatched"]), rep["tx_unmatched"]
+
+
+def test_webxml_filter_order_emits_chain(tmp_path):
+    rep_src = """<?xml version="1.0"?>
+<web-app>
+  <filter><filter-name>a</filter-name><filter-class>com.o.A</filter-class></filter>
+  <filter><filter-name>b</filter-name><filter-class>com.o.B</filter-class></filter>
+  <filter-mapping><filter-name>a</filter-name><url-pattern>/*</url-pattern></filter-mapping>
+  <filter-mapping><filter-name>b</filter-name><url-pattern>/*</url-pattern></filter-mapping>
+</web-app>
+"""
+    _, rep = _run(tmp_path, {"WEB-INF/web.xml": rep_src})
+    chain = [(e["from"], e["to"]) for e in rep["edges"] if e["type"] == "FILTER_BEFORE"]
+    assert chain == [("filter:com.o.A", "filter:com.o.B")], chain
+    assert rep["counts"]["filter_chain"] == 2
