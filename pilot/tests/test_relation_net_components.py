@@ -28,6 +28,14 @@ def test_three_core_roles_still_win():
     assert rn._classify("OrderRepository") == "REPO_OP"
 
 
+def test_impl_suffix_is_not_dropped():
+    """`*ServiceImpl` 是主流写法；只认裸后缀会把整个实现层丢掉。
+    eladmin 实测：Service 全叫 *ServiceImpl，写库链因此全断（WRITES 0）。"""
+    assert rn._classify("GenConfigServiceImpl") == "SVC_OP"
+    assert rn._classify("UserRepositoryImpl") == "REPO_OP"
+    assert rn._classify("OrderControllerImpl") == "HTTP_ENTRY"
+
+
 def test_data_carriers_are_not_classified():
     # 实体与 DTO 不是执行单元，不能被当成组件收进来
     for name in ("BanquetOrder", "CreateOrderRequest", "ApiResponse", "PageResponse"):

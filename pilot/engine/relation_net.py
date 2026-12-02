@@ -201,11 +201,13 @@ COMPONENT_SUFFIXES = (
 
 
 def _classify(simple: str) -> str | None:
-    if simple.endswith("Controller"):
+    # `XxxServiceImpl` / `XxxRepositoryImpl` 是主流写法；只认裸后缀会把整个实现层丢掉
+    # （eladmin 实测：Service 全叫 *ServiceImpl，写库链因此全断）。
+    if simple.endswith(("Controller", "ControllerImpl")):
         return "HTTP_ENTRY"
-    if simple.endswith("Service"):
+    if simple.endswith(("Service", "ServiceImpl")):
         return "SVC_OP"
-    if simple.endswith("Repository"):
+    if simple.endswith(("Repository", "RepositoryImpl")):
         return "REPO_OP"
     if simple.endswith(COMPONENT_SUFFIXES):
         return "COMPONENT"

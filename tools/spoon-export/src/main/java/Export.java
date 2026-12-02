@@ -74,6 +74,16 @@ public final class Export {
 
         ArrayNode classes = om.createArrayNode();
         int types = 0, skippedLib = 0;
+        // 先收集项目内类型：调用解析要优先落到接收者的静态类型上。
+        // 否则 userRepository.save() 会被解析成 JpaRepository.save（库接口），
+        // 整条写库链（Service → Repository.save → table）会凭空消失。
+        Set<String> projectClasses = new HashSet<>();
+        for (CtType<?> t : model.getAllTypes()) {
+            String f = positionFile(t);
+            if (f != null && (f.startsWith(root) || f.startsWith(realRoot))) {
+                projectClasses.add(t.getQualifiedName());
+            }
+        }
         for (CtType<?> t : model.getAllTypes()) {
             String file = positionFile(t);
             boolean inProject = file != null && (file.startsWith(root) || file.startsWith(realRoot));
@@ -128,10 +138,22 @@ public final class Export {
                     CtExecutableReference<?> ex = inv.getExecutable();
                     String target = null;
                     try {
-                        CtTypeReference<?> decl = ex.getDeclaringType();
-                        if (decl != null) target = decl.getQualifiedName() + "#" + ex.getSimpleName();
+                        // 优先接收者静态类型：userRepository.save() → UserRepository.save
+                        if (inv.getTarget() != null && inv.getTarget().getType() != null) {
+                            String tn = inv.getTarget().getType().getQualifiedName();
+                            if (projectClasses.contains(tn)) {
+                                target = tn + "#" + ex.getSimpleName();
+                            }
+                        }
                     } catch (Throwable ignored) {
-                        // 未解析时沉默，下面记 resolved=false
+                    }
+                    if (target == null) {
+                        try {
+                            CtTypeReference<?> decl = ex.getDeclaringType();
+                            if (decl != null) target = decl.getQualifiedName() + "#" + ex.getSimpleName();
+                        } catch (Throwable ignored) {
+                            // 未解析时沉默，下面记 resolved=false
+                        }
                     }
                     if (target == null) target = "?" + "#" + ex.getSimpleName();
                     if (seen.add(target)) calls.add(target);
