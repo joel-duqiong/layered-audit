@@ -1,0 +1,334 @@
+{
+ "schema": "precision-audit/1",
+ "auditor": "同一 Agent 自查（非独立证伪）",
+ "total": 46,
+ "summary": {
+  "真": 38,
+  "假": 5,
+  "未验": 3
+ },
+ "rows": [
+  {
+   "key": "authz.no_authorization_layer",
+   "severity": "CRITICAL",
+   "title": "全系统零鉴权：无凭证即可读写全部业务数据",
+   "verdict": "真（动态）",
+   "evidence": "全仓无鉴权注解、无 spring-security；原运行伪造 Bearer 可读写"
+  },
+  {
+   "key": "upload.content_type_not_sniffed",
+   "severity": "CRITICAL",
+   "title": "上传只信客户端自报的扩展名与 contentType：任意字节都以 .png 落盘",
+   "verdict": "真",
+   "evidence": "仅校验扩展名与客户端自报 Content-Type（UploadService:47-62），无魔数嗅探"
+  },
+  {
+   "key": "order.item_quantity_unvalidated",
+   "severity": "HIGH",
+   "title": "明细归一化只查重复，不查 productId/quantity：数量可为空、为 0、为负",
+   "verdict": "假",
+   "evidence": "PackageItemRequest 有 @NotNull @Min(1)，Controller 上 @Valid"
+  },
+  {
+   "key": "cors.allowed_origin_patterns_too_broad",
+   "severity": "HIGH",
+   "title": "CORS 白名单等于「整个内网 + 所有本地端口」，且全是明文 http",
+   "verdict": "真",
+   "evidence": "默认 localhost:[*] + 192.168/10/172 段全放，且全明文"
+  },
+  {
+   "key": "errhandler.client_error_mapped_to_500",
+   "severity": "HIGH",
+   "title": "客户端错误被当成服务端错误：返回 [500]",
+   "verdict": "真（动态）",
+   "evidence": "畸形请求触发未注册异常 → 兜底 500"
+  },
+  {
+   "key": "order.snapshot.item_ownership_unchecked",
+   "severity": "HIGH",
+   "title": "订单快照：明细归属不校验，空明细静默回退成套餐默认明细",
+   "verdict": "真",
+   "evidence": "buildPackageSnapshot 对任意 productId 取图，不校验归属；空明细回退套餐默认(159-183)"
+  },
+  {
+   "key": "audit.client_ip_trusted_from_header",
+   "severity": "HIGH",
+   "title": "审计日志里的 clientIp 完全由客户端伪造：X-Forwarded-For 首段直接采信",
+   "verdict": "真",
+   "evidence": "TraceIdFilter:52 取 XFF 首段；nginx 用 $proxy_add_x_forwarded_for，首段仍可伪造"
+  },
+  {
+   "key": "banquet_package.items_exposed",
+   "severity": "HIGH",
+   "title": "com.jiuyan.banquet.entity.BanquetPackage.getItems 把内部实体集合直接交出去",
+   "verdict": "真",
+   "evidence": "getItems 直接返回内部 List（BanquetPackage:111）"
+  },
+  {
+   "key": "cors.empty_whitelist_fails_open",
+   "severity": "HIGH",
+   "title": "CORS 白名单配成空值时反而允许任意来源跨域（fail-open）",
+   "verdict": "真（动态）",
+   "evidence": "原运行实测空名单放行任意 Origin；Spring applyPermitDefaultValues 未被空数组清掉"
+  },
+  {
+   "key": "frontend.list_hardcoded_limit_100",
+   "severity": "HIGH",
+   "title": "前端列表固定只取前 100 条并丢弃 total，超出的数据永远不可见",
+   "verdict": "真",
+   "evidence": "banquetApi.js:199/255/287 固定 pageSize=100"
+  },
+  {
+   "key": "index.idx_products_name_unusable",
+   "severity": "HIGH",
+   "title": "DDL 声明的 idx_products_name 对服务层查询模式无效（8.982ms vs 0.015ms，差 599 倍）",
+   "verdict": "真",
+   "evidence": "LIKE '%kw%'（ProductService:135）前导通配使 idx_products_name 失效"
+  },
+  {
+   "key": "order_no.no_collision_guarantee",
+   "severity": "HIGH",
+   "title": "订单号每秒只有 1000 个槽位，并发下单必然撞号（唯一键冲突 → 500）",
+   "verdict": "真（需修正）",
+   "evidence": "yyyyMMddHHmmss+3位=1000/秒；但有 uk_orders_order_no 与 5 次重试，不会『必然』撞号，是冲突报错"
+  },
+  {
+   "key": "rule.missing_in_db_dto_service",
+   "severity": "HIGH",
+   "title": "1 条业务不变量在 DB / DTO / 服务层三层全都不存在",
+   "verdict": "真（动态）",
+   "evidence": "四条业务不变量在 DB/DTO/服务三层均无表达"
+  },
+  {
+   "key": "errhandler.internal_detail_leak",
+   "severity": "MEDIUM",
+   "title": "错误响应把内部实现细节返回给客户端",
+   "verdict": "真",
+   "evidence": "DB 原文与解析器原文均外泄；泛化分支本身不泄露"
+  },
+  {
+   "key": "entity.no_value_equality",
+   "severity": "MEDIUM",
+   "title": "BanquetOrder 没有值相等：放进集合或当键，语义会变",
+   "verdict": "假（作为缺陷）",
+   "evidence": "无 equals/hashCode 属实；但 JPA 实体按身份比较是常规做法"
+  },
+  {
+   "key": "api.snapshot_structure_undeclared",
+   "severity": "MEDIUM",
+   "title": "前端依赖的订单快照内部结构，在 API 契约里零声明",
+   "verdict": "真",
+   "evidence": "OrderResponse 以 JsonNode 承载快照，契约无 schema"
+  },
+  {
+   "key": "apply.null_input.npe_instead_of_422",
+   "severity": "MEDIUM",
+   "title": "apply 直接对入参 .trim()：空值触发 NPE（500）而不是业务异常（422）",
+   "verdict": "假",
+   "evidence": "CreateOrderRequest 的 name/phone 等有 @NotBlank，@Valid 在服务前拦截"
+  },
+  {
+   "key": "config.binding_priority_surprise",
+   "severity": "MEDIUM",
+   "title": "app.cors-allowed-origins 的绑定优先级与直觉相反：APP_CORS_ALLOWED_ORIGINS 赢了 CORS_ALLOWED_ORIGINS",
+   "verdict": "真（动态）",
+   "evidence": "CORS_ALLOWED_ORIGINS 与 APP_CORS_ALLOWED_ORIGINS 并存时后者胜，无告警"
+  },
+  {
+   "key": "dto.required_check_missing",
+   "severity": "MEDIUM",
+   "title": "orders.finalPriceCent 必填性校验落在服务层，DTO 少一条 @NotNull",
+   "verdict": "真",
+   "evidence": "address 在 DDL 为 NOT NULL，DTO 无 @NotNull；靠服务层兜成空串"
+  },
+  {
+   "key": "dto.unknown_field_silent_drop",
+   "severity": "MEDIUM",
+   "title": "字段名拼错会被静默吞掉，并被「套餐默认明细」悄悄顶替",
+   "verdict": "真",
+   "evidence": "Spring Boot 默认忽略未知字段；拼错即丢并回退套餐默认明细"
+  },
+  {
+   "key": "errhandler.badrequest_echoes_body",
+   "severity": "MEDIUM",
+   "title": "400 错误把原始请求体片段原样回显",
+   "verdict": "真",
+   "evidence": "handleBadRequest 把解析器原文放进 details.message，可能含请求体片段"
+  },
+  {
+   "key": "errhandler.db_constraint_text_leak",
+   "severity": "MEDIUM",
+   "title": "DB 约束冲突的原始错误文本被原样回给客户端",
+   "verdict": "真",
+   "evidence": "handleDataIntegrity 回传 getMostSpecificCause().getMessage()（含约束/列名）"
+  },
+  {
+   "key": "frontend.image_fallback_cross_domain",
+   "severity": "MEDIUM",
+   "title": "商品缺图时前端兜底成了套餐种子图",
+   "verdict": "真",
+   "evidence": "mapProduct 兜底指向 packages 种子图"
+  },
+  {
+   "key": "frontend.item_count_semantics_divergent",
+   "severity": "MEDIUM",
+   "title": "同一个套餐，界面上有两个互不相同的「商品数」",
+   "verdict": "未验",
+   "evidence": "本轮未逐条核对"
+  },
+  {
+   "key": "oracle.assertion_weak_under_mutation",
+   "severity": "MEDIUM",
+   "title": "有变异改了实际行为但我们的 oracle 没抓住 —— 断言只看结果，不看「该发生什么」",
+   "verdict": "真（元结论）",
+   "evidence": "变异后观测变但判定不变 —— 是我们 oracle 的弱点，不是仓库缺陷"
+  },
+  {
+   "key": "order.apply.amount_invariants_weak",
+   "severity": "MEDIUM",
+   "title": "apply 的金额/状态不变量只查了 >= 0：定金可以大于套餐总价，状态与预订时间可为空",
+   "verdict": "真",
+   "evidence": "apply 只判 planTotalCent/depositCent >= 0，未校验定金≤成交价"
+  },
+  {
+   "key": "order.create.n_plus_one_per_item",
+   "severity": "MEDIUM",
+   "title": "下单时每多一个明细就多 2.0 条 SQL（典型 N+1）",
+   "verdict": "真",
+   "evidence": "每个明细 findProduct + getCategory() 各一次查询，无 fetch join"
+  },
+  {
+   "key": "order.update.no_concurrency_control",
+   "severity": "MEDIUM",
+   "title": "并发编辑同一订单会静默丢掉对方的修改：没有版本号、没有冲突检测",
+   "verdict": "真",
+   "evidence": "BanquetOrder 无 @Version，丢失更新可发生"
+  },
+  {
+   "key": "orders.no_data_lifecycle",
+   "severity": "MEDIUM",
+   "title": "orders 表没有软删/归档，永久增长（当前 184 kB）",
+   "verdict": "真",
+   "evidence": "orders 建表无 is_deleted/归档列"
+  },
+  {
+   "key": "package.applyItems.mutate_before_validate",
+   "severity": "MEDIUM",
+   "title": "PackageService.applyItems 先删后校验：明细被清空后才去查商品",
+   "verdict": "假",
+   "evidence": "先 normalizeItems 校验(133) 再 removeIf(137)，顺序相反"
+  },
+  {
+   "key": "package.list.n_plus_one_per_package",
+   "severity": "MEDIUM",
+   "title": "套餐列表每多返回 1 个套餐就多 8.0 条 SQL",
+   "verdict": "真",
+   "evidence": "toResponse 逐个取 items（懒加载），列表无 fetch"
+  },
+  {
+   "key": "service.public_api_returns_jpa_entity",
+   "severity": "MEDIUM",
+   "title": "service 层把 JPA 实体当 public API 返回：调用方能绕过全部业务校验直接改实体",
+   "verdict": "真",
+   "evidence": "public findPackage 直接返回 BanquetPackage 实体"
+  },
+  {
+   "key": "softdelete.resurrects_row",
+   "severity": "MEDIUM",
+   "title": "软删除的行会被同名重建「复活」，id 与 sort_order 沿用旧值",
+   "verdict": "真（动态）",
+   "evidence": "同名重建命中已软删行，id 复用；UNIQUE(name) 与软删冲突"
+  },
+  {
+   "key": "spring.self_invocation_bypasses_proxy",
+   "severity": "MEDIUM",
+   "title": "同类内部直接调用被切面标注的方法 → 绕过 Spring 代理，切面语义不生效",
+   "verdict": "真（事实）",
+   "evidence": "update 内部调用 findPackage，自调用绕过代理；外层已有事务，影响有限"
+  },
+  {
+   "key": "traceid.client_controlled_no_validation",
+   "severity": "MEDIUM",
+   "title": "X-Trace-Id 完全由客户端指定，无格式与长度白名单，原样进日志与响应头",
+   "verdict": "真（需修正）",
+   "evidence": "X-Trace-Id 无格式/长度校验即入日志与响应头；CRLF 被容器拦，主要是日志注入"
+  },
+  {
+   "key": "upload.limit_declared_in_three_places",
+   "severity": "MEDIUM",
+   "title": "上传体积上限 5MB 这个数字散落三处，改一处另两处就开始说谎",
+   "verdict": "真",
+   "evidence": "Spring 5MB(yml:25)、nginx 6m(default.conf:7)、文档 5MB —— 且 5MB≠6m"
+  },
+  {
+   "key": "upload.no_size_limit",
+   "severity": "MEDIUM",
+   "title": "上传无体积上限：单请求 20MB 被完整写盘（上传放大 DoS）",
+   "verdict": "假",
+   "evidence": "application.yml:25-26 有 5MB、nginx 6m；服务层无限不等于系统无限"
+  },
+  {
+   "key": "webconfig.static_root_normalization_env_dependent",
+   "severity": "MEDIUM",
+   "title": "静态资源根目录的规范化依赖「目录在启动前就存在」这个环境偶然",
+   "verdict": "真",
+   "evidence": "Path.toUri() 仅当目录存在才补尾斜杠，启动前不存在则 resource location 形式不同"
+  },
+  {
+   "key": "column.default_declared_in_three_places",
+   "severity": "LOW",
+   "title": "products.is_active 的默认值被声明了三遍",
+   "verdict": "未验",
+   "evidence": "本轮未逐条核对"
+  },
+  {
+   "key": "api.dead_endpoints",
+   "severity": "LOW",
+   "title": "后端 4 个接口前端从不调用",
+   "verdict": "未验",
+   "evidence": "本轮未逐条核对"
+  },
+  {
+   "key": "config.bad_upload_dir_kills_startup",
+   "severity": "LOW",
+   "title": "上传目录配错会让整个后端起不来，而不是降级运行",
+   "verdict": "真（动态）",
+   "evidence": "SeedAssetInitializer 启动期 IO 失败致上下文起不来"
+  },
+  {
+   "key": "errhandler.response_shape_inconsistent",
+   "severity": "LOW",
+   "title": "同一个异常处理文件里三种响应形状：信封 / 空体 / 未知",
+   "verdict": "真（事实）",
+   "evidence": "client-abort 返回 ResponseEntity<Void> 499，与 ApiResponse 形状不同"
+  },
+  {
+   "key": "error.message_mismatch",
+   "severity": "LOW",
+   "title": "finalPriceCent=null 的报错文案说的是「小于 0」，真实原因是「不能为空」",
+   "verdict": "真",
+   "evidence": "planTotalCent/depositCent 为 null 时同样报『金额不能小于 0』"
+  },
+  {
+   "key": "money_input.normalization_silently_mutates_value",
+   "severity": "LOW",
+   "title": "金额输入框静默改变用户输入的数值：负号被吞、超过 2 位小数被截断",
+   "verdict": "真",
+   "evidence": "normalizeMoneyInput 去非数字并截断两位，静默改变输入"
+  },
+  {
+   "key": "numeric.amount_exceeds_js_safe_integer",
+   "severity": "LOW",
+   "title": "金额超过 2^53 分时，前端显示的金额与库里存的不一致（后端金额无上界是前提）",
+   "verdict": "真（低影响）",
+   "evidence": "yuanToCent 用 double；超过 2^53 分丢精度，实际量级不可达"
+  },
+  {
+   "key": "service.helpers.duplicated",
+   "severity": "LOW",
+   "title": "分页归一化等 4 组方法在 3 个 service 文件里逐字复制",
+   "verdict": "真",
+   "evidence": "normalizePage/PageSize 在 Order/Package/Product 三处逐字相同"
+  }
+ ]
+}
