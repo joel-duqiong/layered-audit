@@ -1,0 +1,85 @@
+# 外部基准评估（2026-12-02）
+
+## 结论先说
+
+**AACR-Bench 不是我们的尺子。** 实测判定,不是读分类得出的印象。
+
+它量的是「通用代码评审意见是否成立」;我们做的是「Spring 应用有没有实现业务规则、写库链是否正确」。
+两者在 Java 子集上的交集接近 0。
+
+## 数据事实
+
+| 项 | 值 |
+|---|---|
+| 数据集 | `Alibaba-Aone/aacr-bench`,Apache-2.0,2145 条评论(1505 正确 / 640 错误) |
+| 可达性 | HuggingFace 直连不通,**经 hf-mirror.com 可下**(`dataset.json` 2.1MB) |
+| 字段 | `pr_url` / `pr_source_commit`(修复前) / `path` / `from_line` / `to_line` / `note` / `label` |
+| Java 子集 | **272 条 / 30 个 PR / 5 个仓库** |
+
+Java 五仓库:spring-ai-alibaba、dbeaver、elasticsearch、kestra、keycloak —— 四个是超大基础设施项目。
+
+问题类型(Java,label=1,共 212 条):
+
+| category | 条数 |
+|---|---|
+| Code Defect | 107 |
+| Maintainability and Readability | 88 |
+| Performance | 14 |
+| Security Vulnerability | 3 |
+
+## 冒烟测试:spring-ai-alibaba PR #869
+
+稀疏检出(base `76c06b5`,只取 `alitranslate` 模块):832 KB / 3 个 Java 文件。
+
+我们的管道产出:
+
+```
+oracle 0/0 | capability 缺上游 | architecture 缺上游 | emergence 缺上游
+```
+
+原因:库模块,无编译产物、无迁移/实体绑定 —— 属于本管道的适用域之外。
+
+### 逐条对人工结论(4 条 label=1)
+
+| 位置 | 人工问题 | 我们的规则能否覆盖 |
+|---|---|---|
+| AutoConfig:38 | 方法名带 `Function` 后缀但返回 service 实例 | ✗ 命名规范 |
+| Properties:34 | 环境变量缺服务前缀,有命名冲突风险 | ✗ 配置命名 |
+| Properties:38 | 凭证属性处理应统一到父类 | ✗ 可维护性 |
+| Service:84 | 校验逻辑与实际参数矛盾 | ✗ 无 PRD,判不了 |
+
+**0/4。** 关键词层面 57% 的「相关」是上界,不是检出率 —— 不拿它当成绩。
+
+## 我们在四个真实仓库上的实际表现
+
+| 项目 | 文件 | oracle | capability | architecture | emergence |
+|---|---|---|---|---|---|
+| jiuyan | 63 | 156/275 | **167/275** | 347/610 | 8385/148785 |
+| demos/shop | 27 | 39/51 | 12/51 | 42/72 | 300/7021 |
+| autoStress | 78 | 40/106 | **0/106** | — | 10153/233586 |
+| emergentest | 101 | 37/48 | **0/48** | 630/1629 | 79003/673380 |
+
+**capability 那列是核心**:自有仓库 167,陌生仓库 0。不是「陌生仓库没问题」,
+是**绑定断了**(缺实体目录/迁移目录,规则连不到实现)。
+
+## 顺带修掉的真 bug
+
+emergentest 首轮**三条支柱直接崩**,根因是 OpenAPI 契约是 YAML 而三处硬解 JSON:
+
+```
+audit_entry 把 YAML 原样复制成 upstream/openapi.json
+→ relation_net json.loads 抛错 → 图支柱 rc=1
+→ capability / architecture / emergence 全 INCOMPLETE
+```
+
+表面上像「仓库有问题」,实际是我们不认 YAML。已修(提交 `d843ddf`)。
+
+## 下一步该做什么(建议)
+
+不再找「现成基准」,因为在我们的域里它不存在。改成两件可做的:
+
+1. **精度审计**:63 条真实发现逐条回源码判真假,给出精度 —— 这是买主第一个会问的。
+2. **已知缺陷复现**:请一位熟悉被测仓库的人,说出 2–3 个他记得的真实 bug,
+   把代码回退到修复前,看我们能否命中。分母虽小,但**真**。
+
+两者的共同点:**不需要外部基准,只需要真值和一次诚实的比对。**
