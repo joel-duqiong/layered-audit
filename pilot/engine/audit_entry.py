@@ -794,6 +794,17 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
         else:
             gaps.append(f"sql_text.py 未成功退出(rc={rc})：{err or '无 stderr'}")
 
+    if spoon:
+        rc, err, ec = run_producer(PILOT_DIR / "external_calls.py",
+                                   ["--spoon", str(spoon), "--out", str(up / "external_calls.json")],
+                                   up / "external_calls.json", env)
+        if rc == 0 and isinstance(ec, dict):
+            info["external_calls"] = {"by_family": ec.get("by_family"),
+                                      "by_protocol": ec.get("by_protocol"),
+                                      "destinations": ec.get("destinations")}
+        else:
+            gaps.append(f"external_calls.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
     if d["openapi"]:
         # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
         raw = Path(d["openapi"]).read_text(encoding="utf-8")

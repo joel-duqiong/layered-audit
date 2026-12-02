@@ -70,3 +70,20 @@ def test_unit_with_data_access_is_added_even_if_unclassified(tmp_path):
     rn._enrich_data_targets(net, tmp_path)
     assert net["nodes"]["a.RedisUtils#del"]["type"] == "COMPONENT"
     assert net["data_targets"]["added_nodes"] == 1
+
+
+def test_external_peer_nodes_and_calls_out(tmp_path):
+    net = _net()
+    _write(tmp_path, "external_calls.json", {"units": {
+        "a.Svc#do": [{"family": "ssh", "protocol": "tcp", "class": "ExecuteShellUtil",
+                      "method": "execute", "evidence": "framework_contract"}],
+        "a.Svc#pay": [{"family": "http", "protocol": "tcp", "class": "RestTemplate",
+                       "method": "exchange", "evidence": "framework_contract",
+                       "destination": "api.example.com"}],
+    }})
+    rn._enrich_external_peers(net, tmp_path)
+    assert net["nodes"]["peer:ssh:*"]["type"] == "PEER"
+    assert net["nodes"]["peer:http:api.example.com"]["protocol"] == "tcp"
+    edges = {(e["from"], e["to"]) for e in net["edges"] if e["type"] == "CALLS_OUT"}
+    assert ("a.Svc#do", "peer:ssh:*") in edges
+    assert ("a.Svc#pay", "peer:http:api.example.com") in edges

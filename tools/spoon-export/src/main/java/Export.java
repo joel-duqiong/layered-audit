@@ -164,6 +164,7 @@ public final class Export {
                 // SQL 字面量：映射到具体表的关键证据。
                 // 只收看起来像 SQL 的字符串，避免把普通文本灌进来。
                 ArrayNode sqls = om.createArrayNode();
+                ArrayNode urls = om.createArrayNode();
                 for (CtLiteral<?> lit : m.getElements(new TypeFilter<>(CtLiteral.class))) {
                     Object v;
                     try {
@@ -171,11 +172,18 @@ public final class Export {
                     } catch (Throwable ignored) {
                         continue;
                     }
-                    if (v instanceof String s && looksSql(s)) {
+                    if (!(v instanceof String s)) {
+                        continue;
+                    }
+                    if (looksSql(s)) {
                         sqls.add(s);
+                    }
+                    if (looksUrl(s)) {
+                        urls.add(s.trim());
                     }
                 }
                 mn.set("sql", sqls);
+                mn.set("urls", urls);
 
                 methods.add(mn);
             }
@@ -190,6 +198,13 @@ public final class Export {
 
         om.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), rootNode);
         System.out.println("mode=" + mode + " classes=" + types + " skippedLib=" + skippedLib + " -> " + out);
+    }
+
+    private static boolean looksUrl(String s) {
+        String t = s.trim().toLowerCase();
+        return t.startsWith("http://") || t.startsWith("https://")
+                || t.startsWith("tcp://") || t.startsWith("udp://")
+                || t.startsWith("ws://") || t.startsWith("wss://");
     }
 
     private static boolean looksSql(String s) {

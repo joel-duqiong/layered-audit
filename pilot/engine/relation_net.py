@@ -54,8 +54,8 @@ from surface import load_surfaces
 
 SEED = 20261107
 
-NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD", "STORE")
-EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES", "MUTATES")
+NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD", "STORE", "PEER")
+EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES", "MUTATES", "CALLS_OUT")
 
 # 非 SQL 存储家族：没有「表」的概念，但同样会被代码改
 NON_SQL_STORES = ("redis", "mongo", "elasticsearch", "cassandra", "file", "mq")
@@ -853,6 +853,48 @@ def _enrich_data_targets(net: dict[str, Any], base: Path) -> None:
     net["data_targets"] = added
 
 
+def _enrich_external_peers(net: dict[str, Any], base: Path) -> None:
+    """跨系统调用 → peer 节点 + CALLS_OUT 边。
+
+    数据不在本机时，代码一定在跟某个对端说话：HTTP / RPC / MQ / SSH / 对象存储 / 裸套接字。
+    协议底座统一记在边上（tcp/udp），目的地只在字面量里能读到时才写。
+    """
+    nodes, edges = net["nodes"], net["edges"]
+    path = base / "external_calls.json"
+    if not path.exists():
+        return
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    added = 0
+    for unit, events in (doc.get("units") or {}).items():
+        if unit not in nodes:
+            cls, _, method = unit.partition("#")
+            nodes[unit] = {"id": unit, "type": "COMPONENT", "cls": cls, "method": method,
+                           "simple": _simple(cls), "declared": False,
+                           "note": "由跨系统调用事件补入（不匹配分层后缀）"}
+        for ev in events:
+            fam = ev.get("family")
+            dest = ev.get("destination")
+            dest_key = dest if isinstance(dest, str) and dest else "*"
+            pid = f"peer:{fam}:{dest_key}"
+            if pid not in nodes:
+                nodes[pid] = {"id": pid, "type": "PEER", "family": fam,
+                              "destination": dest if dest_key != "*" else "",
+                              "protocol": ev.get("protocol")}
+            if any(e["from"] == unit and e["to"] == pid and e["type"] == "CALLS_OUT" for e in edges):
+                continue
+            edges.append({"from": unit, "to": pid, "type": "CALLS_OUT",
+                          "family": fam, "protocol": ev.get("protocol"),
+                          "evidence": ev.get("evidence")})
+            added += 1
+
+    c = net["counts"]
+    c["nodes"] = len(nodes)
+    c["edges"] = len(edges)
+    c["by_type"] = {t: sum(1 for n in nodes.values() if n["type"] == t) for t in NODE_TYPES}
+    c["edges_by_type"] = {t: sum(1 for e in edges if e["type"] == t) for t in EDGE_TYPES}
+    net["external_peers"] = {"edges": added}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="可执行依赖图构建器（通用引擎）")
     ap.add_argument("--out", default="", help="输出路径（默认 <产物目录>/relation_net.json）")
@@ -899,6 +941,7 @@ def main() -> int:
     # 实测教训：net 是方法层的，units 含类层/文件层细胞，混在一个分母里会产出误导性覆盖率。
     net["modeling_domain"] = modeling_domain_declaration(getter_reads_active=fa_classes is not None)
     _enrich_data_targets(net, base)
+    _enrich_external_peers(net, base)
     out = Path(args.out) if args.out else base / "relation_net.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     # 实测过陈旧产物：relation_net.json 比 fn_declaration.json 旧 → 少 47 条自调用边，
