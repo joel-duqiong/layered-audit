@@ -1065,7 +1065,11 @@ def _field_asserts(desc: str) -> list[dict[str, Any]]:
     m = _RE_FIELD_ENUM.search(desc) or _RE_FIELD_ENUM_UP.search(desc)
     if m:
         vals = [v.strip() for v in m.group(1).split("/") if v.strip()]
-        if len(vals) >= 2:
+        # 文档常写「A / B / C，当前阶段只启用 A」——有效域是 A，不是全量枚举。
+        q = re.search(r"(?:只启用|仅启用|只开启|仅开启)\s*`?([a-z][a-z0-9_]*)`?", desc)
+        if q:
+            vals = [q.group(1)]
+        if len(vals) >= 1:
             out.append({"type": "in", "value": vals})
     mm = _RE_FIELD_MAX.search(desc)
     if mm:

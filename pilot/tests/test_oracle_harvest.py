@@ -1317,3 +1317,15 @@ def test_l0_declared_table_is_not_spread_by_column_name():
     out2, _ = bind_l0_scope([o2], colmap2)
     assert out2[0]["target"]["table"] == "ghost_table"
     assert out2[0]["target"]["scope_bindable"] is False
+
+
+# ---- 文档限定语：「A / B / C，当前阶段只启用 A」的有效域是 A ----
+def test_field_enum_qualifier_only_enabled(tmp_path):
+    doc = tmp_path / "db.md"
+    doc.write_text(
+        "### `order_main`\n\n| 字段 | 说明 |\n| --- | --- |\n"
+        "| `payment_method` | mock / wechat / alipay / card，当前阶段只启用 mock |\n",
+        encoding="utf-8")
+    oracles, _, _ = harvest_document([doc])
+    rules = [o for o in oracles if o["assert"]["type"] == "in"]
+    assert rules and rules[0]["assert"]["value"] == ["mock"]
