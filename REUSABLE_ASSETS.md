@@ -1,7 +1,7 @@
 # 可复用资产清单与流程整合
 
 > 结论先说：**工程骨架 100% 复用；业务部分是“配置”，不是重写；具体缺陷不可搬，但根因模式可搬。**
-> 复用证据：技术栈检测 47/47；文档+代码 5 个项目；运行时 2 个项目；并发 1 个项目（唯一未跨项目验证的层）。
+> 复用证据：技术栈检测 47/47；文档+代码 5 个项目；运行时 3 个项目（aituan/litemall/ZFile）；并发 1 个项目。
 
 ## 一、三级复用
 
@@ -51,8 +51,9 @@ check-then-act 核销、退款资格只查支付状态、发起方不同导致�
 |---|---|
 | 采集/功能地图 | `STACK_RUNS.md`：**47/47** 真实项目（Spring/Quarkus/Nutz/Solon/Micronaut/JFinal/Dubbo/gRPC/…） |
 | 文档判据 | aituan、question-bank、activity-platform、newbee、litemall（5 个） |
-| 运行时 | aituan（主流程/券/退款/并发四轮）、litemall（分页/排序正例 1 轮） |
+| 运行时 | aituan（主流程/券/退款/并发四轮）、litemall（分页/排序正例 1 轮）、ZFile（安装/登录/存储/上传/分享/下载全通） |
 | 并发 | **仅 aituan**；脚本未抽象，复用性未验证（诚实缺口） |
+| 跨域复用 | ZFile（网盘域）：spoon/audit_entry/feature_map 零改动；运行时 spec 适配约 15 分钟 |
 
 ## 三、换一个新项目怎么跑（runbook，约 1–2 天）
 
