@@ -49,6 +49,11 @@ INTERFACE_FAMILIES = {
     "com.dangdang.ddframe.job.api.simple.SimpleJob": "elastic_job",
     "com.dangdang.ddframe.job.api.dataflow.DataflowJob": "elastic_job",
     "com.dangdang.ddframe.job.api.script.ScriptJob": "elastic_job",
+    # ElasticJob 3.x 迁到 org.apache.shardingsphere（实测 elasticjob-example-springboot）
+    "org.apache.shardingsphere.elasticjob.simple.job.SimpleJob": "elastic_job",
+    "org.apache.shardingsphere.elasticjob.dataflow.job.DataflowJob": "elastic_job",
+    "org.apache.shardingsphere.elasticjob.script.job.ScriptJob": "elastic_job",
+    "org.apache.shardingsphere.elasticjob.api.ElasticJob": "elastic_job",
     "org.springframework.batch.core.step.tasklet.Tasklet": "spring_batch",
     "tech.powerjob.worker.core.processor.BasicProcessor": "powerjob",
     "com.github.kfcfans.powerjob.worker.core.processor.BasicProcessor": "powerjob",
@@ -62,6 +67,24 @@ SUPERCLASS_FAMILIES = {
 
 RE_SCHEDULER = re.compile(r"ScheduledExecutorService$")
 RE_SCHEDULE_METHOD = re.compile(r"^(schedule|scheduleAtFixedRate|scheduleWithFixedDelay)$")
+RE_TIMER = re.compile(r"^Timer$")
+RE_TIMER_METHOD = re.compile(r"^(schedule|scheduleAtFixedRate|purge)$")
+# Spring Batch 的 Job/Step 由 Builder 构造，方法体里没有 Tasklet 可抓（实测 2.7 指南）。
+# 必须限定包名：Quartz 也有 org.quartz.JobBuilder（实测 RuoYi 曾误判为 batch）。
+RE_BATCH_BUILDER = re.compile(r"^(JobBuilder|StepBuilder)$")
+BATCH_PACKAGE = "org.springframework.batch."
+# 编程式监听器接线：Rabbit/JMS 的容器是 new 出来再 setMessageListener，
+# 方法上没有 @RabbitListener（实测 gs-messaging-rabbitmq 的 Receiver）
+RE_LISTENER_CONTAINER = re.compile(r"(ListenerContainer|MessageListenerAdapter|KafkaListenerEndpointRegistry)$")
+RE_CONTAINER_METHOD = re.compile(
+    r"^(setMessageListener|setupMessageListener|setQueueNames?|setTopics?|setConnectionFactory|start|stop)$")
+
+
+def _call_parts(call: str) -> tuple[str, str]:
+    cls, sep, meth = call.partition("#")
+    if not sep:
+        cls, _, meth = call.rpartition(".")
+    return cls, meth
 
 
 def _simple(name: str) -> str:
@@ -97,10 +120,21 @@ def scan(model: dict) -> dict:
                     units.append({"unit": f"{fq}#{m.get('name')}", "family": fam,
                                   "evidence": "annotation", "detail": _simple(a.get("type"))})
             for call in m.get("calls") or []:
-                cls, _, meth = call.partition("#")
-                if RE_SCHEDULER.search(_simple(cls)) and RE_SCHEDULE_METHOD.search(meth or ""):
+                cls, meth = _call_parts(call)
+                cname = _simple(cls)
+                if RE_SCHEDULER.search(cname) and RE_SCHEDULE_METHOD.search(meth or ""):
                     units.append({"unit": f"{fq}#{m.get('name')}", "family": "executor",
-                                  "evidence": "call", "detail": f"{_simple(cls)}#{meth}"})
+                                  "evidence": "call", "detail": f"{cname}#{meth}"})
+                elif (cname == "TimerTask" and meth == "<new>") or (
+                        RE_TIMER.search(cname) and RE_TIMER_METHOD.search(meth or "")):
+                    units.append({"unit": f"{fq}#{m.get('name')}", "family": "timer",
+                                  "evidence": "call", "detail": f"{cname}#{meth}"})
+                elif RE_BATCH_BUILDER.search(cname) and str(cls).startswith(BATCH_PACKAGE):
+                    units.append({"unit": f"{fq}#{m.get('name')}", "family": "spring_batch",
+                                  "evidence": "framework_contract", "detail": cname})
+                elif RE_LISTENER_CONTAINER.search(cname) and RE_CONTAINER_METHOD.search(meth or ""):
+                    units.append({"unit": f"{fq}#{m.get('name')}", "family": "listener",
+                                  "evidence": "framework_contract", "detail": f"{cname}#{meth}"})
     # 去重（一个方法可能同时被注解与继承命中）
     seen, out = set(), []
     for u in units:

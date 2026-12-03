@@ -226,6 +226,23 @@ def _is_http_client(f: dict[str, Any]) -> bool:
     return any(any(h in c for h in _OUTBOUND_HTTP_HINTS) for c in calls)
 
 
+_JAXRS_VERB_NAMES = {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}
+
+
+def _is_entry_fn(f: dict[str, Any], controller_classes: set[str],
+                 path_classes: set[str]) -> bool:
+    """无 Controller/Resource 后缀的入口：按**声明注解**判，不按名字判。
+
+    覆盖 Spring @RestController、JAX-RS 类级 @Path + 动词、Nutz @At。
+    实测 nutzboot-demo：入口类叫 MainLauncher，名字里没有任何入口线索。
+    """
+    cls = f.get("class") or ""
+    names = {a.get("type", "").rsplit(".", 1)[-1] for a in f.get("annotations") or []}
+    if cls in controller_classes or "At" in names:
+        return True
+    return cls in path_classes and bool(names & _JAXRS_VERB_NAMES)
+
+
 def repo_access(method: str, decl: dict[str, Any] | None) -> tuple[str, str]:
     """仓储方法 → (write|read|unknown, 证据)。证据分级，拿不到就 unknown，绝不猜。
 
@@ -349,9 +366,21 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
         edges.append({"from": src, "to": dst, "type": etype, **kw})
 
     # ---- 节点 ----
+    controller_classes: set[str] = set()
+    path_classes: set[str] = set()
+    for f in funcs:
+        cls = f.get("class") or ""
+        names = {a.get("type", "").rsplit(".", 1)[-1]
+                 for a in (f.get("annotations") or []) + (f.get("class_annotations") or [])}
+        if names & {"RestController", "Controller"}:
+            controller_classes.add(cls)
+        if "Path" in names:
+            path_classes.add(cls)
     for (cls, method), f in by_cm.items():
         simple = _simple(cls)
         ntype = _classify(simple, f.get("class_kind"))
+        if not ntype and _is_entry_fn(f, controller_classes, path_classes):
+            ntype = "HTTP_ENTRY"
         if not ntype and _is_http_client(f):
             ntype = "HTTP_CLIENT"
         if not ntype:

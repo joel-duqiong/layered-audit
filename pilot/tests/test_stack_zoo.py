@@ -67,8 +67,10 @@ def test_orm_families_are_all_recognized():
 
 
 def test_derived_query_and_delete_names():
-    assert _da("x.OrderMapper#deleteById")["access"] == "write"
-    assert _da("x.OrderMapper#selectById")["access"] == "read"
+    assert _da("com.baomidou.mybatisplus.core.mapper.BaseMapper#deleteById")["access"] == "write"
+    assert _da("com.baomidou.mybatisplus.core.mapper.BaseMapper#selectById")["access"] == "read"
+    # 普通 *Mapper 的框架归属未知（可能是经典 MyBatis），不冒充 MyBatis-Plus
+    assert _da("x.OrderMapper#deleteById") == {}
 
 
 # ---------------------------------------------------------------- 跨系统
@@ -115,10 +117,35 @@ def test_scheduler_families_are_recognized():
     assert _trig(_cls(interfaces=["org.quartz.Job"])) == {"quartz": 1}
     assert _trig(_cls(superclass="org.springframework.scheduling.quartz.QuartzJobBean")) == {"quartz": 1}
     assert _trig(_cls(interfaces=["com.dangdang.ddframe.job.api.simple.SimpleJob"])) == {"elastic_job": 1}
+    assert _trig(_cls(interfaces=[
+        "org.apache.shardingsphere.elasticjob.simple.job.SimpleJob"])) == {"elastic_job": 1}
     assert _trig(_cls(interfaces=["tech.powerjob.worker.core.processor.BasicProcessor"])) == {"powerjob": 1}
+    # 匿名 new TimerTask(){}（实测 RuoYi AsyncFactory）没有具名子类，只能靠实例化证据
+    assert _trig(_cls(methods=[{"name": "make", "calls": ["java.util.TimerTask#<new>"]}])) == {"timer": 1}
+    assert _trig(_cls(methods=[{"name": "go", "calls": ["java.util.Timer#schedule"]}])) == {"timer": 1}
     assert _trig(_cls(interfaces=["org.springframework.batch.core.step.tasklet.Tasklet"])) == {"spring_batch": 1}
+    # 2.7 指南只写 JobBuilder/StepBuilder，没有 Tasklet 实现（实测 gs-batch-processing）
+    assert _trig(_cls(methods=[{"name": "job", "calls": [
+        "org.springframework.batch.core.job.builder.JobBuilder#build"]}])) == {"spring_batch": 1}
+    # Quartz 也有 JobBuilder（实测 RuoYi 曾误判）；批处理只认 springframework.batch 包
+    assert _trig(_cls(methods=[{"name": "quartz", "calls": [
+        "org.quartz.JobBuilder#newJob"]}])) == {}
     assert _trig(_cls(methods=[{"name": "on", "annotations": [
         {"type": "org.springframework.kafka.annotation.KafkaListener"}]}])) == {"listener": 1}
+    # 编程式接线：new SimpleMessageListenerContainer + setMessageListener（实测 gs rabbitmq）
+    assert _trig(_cls(methods=[{"name": "wire", "calls": [
+        "org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer#setMessageListener"]}])) \
+        == {"listener": 1}
+
+
+def test_websocket_declared_config_is_evidence():
+    """STOMP 端点只在配置类里接线，方法体没有 sendMessage（实测 gs STOMP 指南）。"""
+    model = _cls(
+        interfaces=["org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer"],
+        annotations=[{"type": "org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker"}])
+    rep = ec.scan(model)
+    fams = {e["family"] for e in rep["x.Y"]}
+    assert fams == {"websocket"}
 
 
 # ---------------------------------------------------------------- 分层命名

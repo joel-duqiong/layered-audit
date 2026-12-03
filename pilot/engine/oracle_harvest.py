@@ -62,6 +62,13 @@ _RE_TABLE_FIELDS = re.compile(r"^(.+?)（([A-Za-z0-9_一-鿿]+(?:/[A-Za-z0-9_一
 _RE_TABLE_COVERS = re.compile(r"覆盖\s*([A-Z_]+(?:/[A-Z_]+)+)")
 _RE_TABLE_NOTNULL = re.compile(r"`?([\w.]+)`?\s*必须有值")
 _RE_TABLE_UNIQUE = re.compile(r"同([一-鿿A-Za-z]+?)同([一-鿿A-Za-z]+?)唯一")
+
+# 字段表（数据库设计文档常见形态）：| 字段 | 说明 |，说明列里写枚举/上限
+_RE_FIELD_ENUM = re.compile(r"(?:[：:]\s*)?([a-z][a-z0-9_]*(?:\s*/\s*[a-z][a-z0-9_]*)+)")
+_RE_FIELD_ENUM_UP = re.compile(r"(?:[：:]\s*)?([A-Z][A-Z0-9_]*(?:\s*/\s*[A-Z][A-Z0-9_]*)+)")
+_RE_FIELD_MAX = re.compile(r"最大\s*(\d+(?:\.\d+)?)\s*(个?字|字符|MB|GB|条|岁|天)?")
+_RE_FIELD_CMP = re.compile(r"(>=|<=|>|<)\s*(\d+(?:\.\d+)?)")
+_RE_TABLE_NAME = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*)`")
 _RE_IF_CMP = re.compile(r"([A-Za-z一-鿿][\w一-鿿]*)\s*(>=|<=|>|<)\s*(\d+)")
 _RE_IF_RANGE = re.compile(r"([A-Za-z]\w*)\s*限制在\s*(\d+)\s*-\s*(\d+)")
 _RE_IF_ENUM = re.compile(r"([A-Za-z]\w*)\s*必须是\s*([A-Z_]+(?:/[A-Z_]+)+)")
@@ -473,11 +480,14 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
         in_table = False
         table_cols: list[str] = []
         table_kind = "other"
+        current_table = ""
         problem_class: str | None = None
         for idx, raw in enumerate(lines, start=1):
             hm = _RE_DOC_HEADING.match(raw)
             if hm:
                 heading = hm.group(2).strip()
+                tn = _RE_TABLE_NAME.search(heading)
+                current_table = tn.group(1) if tn else ""
                 in_undefined = "未定义" in heading
                 in_acceptance = "验收" in heading
                 in_table = False
@@ -590,6 +600,38 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
                             "source": {"kind": "document", "reference": ref, "text": cell},
                             "note": f"接口表「{heading}」校验要点为空，可见登记；路径={path_cell}",
                         })
+                elif table_kind == "field_table":
+                    fname = row.get(table_cols[0], "").strip().strip("`").strip()
+                    desc = next((row.get(c, "") for c in table_cols
+                                 if c in ("说明", "描述", "含义")), "")
+                    if not fname or not current_table:
+                        untranscribed.append({
+                            "id": f"doc:untranscribed:{path.stem}:{idx}",
+                            "level": LEVEL_BUSINESS, "confirmation": NEEDS_CONFIRMATION,
+                            "gate_eligible": False,
+                            "source": {"kind": "document", "reference": ref,
+                                       "text": " | ".join(cells)},
+                            "note": "字段表行缺字段名或所在标题未给出 `table`，不猜归属",
+                        })
+                        continue
+                    assertions = _field_asserts(desc)
+                    if not assertions:
+                        untranscribed.append({
+                            "id": f"doc:untranscribed:{path.stem}:{idx}",
+                            "level": LEVEL_BUSINESS, "confirmation": NEEDS_CONFIRMATION,
+                            "gate_eligible": False,
+                            "source": {"kind": "document", "reference": ref,
+                                       "text": f"{fname} | {desc}"},
+                            "note": f"字段表「{heading}」说明列无可确定性转录的规则",
+                        })
+                        continue
+                    for n, assertion in enumerate(assertions, start=1):
+                        suffix = ".field" if n == 1 else f".field.{n}"
+                        out.append(_oracle(
+                            f"doc:{path.stem}:{idx}{suffix}", LEVEL_BUSINESS, "document", ref,
+                            f"{fname} | {desc}", {"table": current_table, "field": fname},
+                            {**assertion, "field": fname},
+                            f"字段表「{heading}」表={current_table}；规则取自说明列原文"))
                 else:
                     untranscribed.append({
                         "id": f"doc:untranscribed:{path.stem}:{idx}",
@@ -929,7 +971,30 @@ def _table_kind(cols: list[str]) -> str:
         return "confirmed"
     if "校验要点" in cols:
         return "interface"
+    if cols and cols[0] in ("字段", "字段名", "列名") and any(
+            c in ("说明", "描述", "含义") for c in cols):
+        return "field_table"
     return "other"
+
+
+def _field_asserts(desc: str) -> list[dict[str, Any]]:
+    """字段说明列 → 封闭原语。只转录原文里写死的枚举/上限/比较，不猜语义。"""
+    out: list[dict[str, Any]] = []
+    m = _RE_FIELD_ENUM.search(desc) or _RE_FIELD_ENUM_UP.search(desc)
+    if m:
+        vals = [v.strip() for v in m.group(1).split("/") if v.strip()]
+        if len(vals) >= 2:
+            out.append({"type": "in", "value": vals})
+    mm = _RE_FIELD_MAX.search(desc)
+    if mm:
+        a: dict[str, Any] = {"type": "range", "maximum": _literal(mm.group(1))}
+        if mm.group(2):
+            a["unit"] = mm.group(2)
+        out.append(a)
+    cm = _RE_FIELD_CMP.search(desc)
+    if cm:
+        out.append({"type": "field_cmp", "op": cm.group(1), "value": _literal(cm.group(2))})
+    return out
 
 
 def _interface_asserts(cell: str) -> tuple[list[dict[str, Any]], list[str]]:

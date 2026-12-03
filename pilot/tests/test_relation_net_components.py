@@ -40,3 +40,20 @@ def test_data_carriers_are_not_classified():
     # 实体与 DTO 不是执行单元，不能被当成组件收进来
     for name in ("BanquetOrder", "CreateOrderRequest", "ApiResponse", "PageResponse"):
         assert rn._classify(name) is None, name
+
+
+def test_entry_is_judged_by_annotation_not_only_by_name():
+    """Nutz @At / JAX-RS 类级 @Path / @RestController：没有后缀的入口也得认。
+
+    实测 nutzboot-demo：入口类叫 MainLauncher，且同名类里的 main 不是路由。
+    """
+    nutz = {"class": "io.nutz.demo.simple.MainLauncher",
+            "annotations": [{"type": "org.nutz.mvc.annotation.At", "raw": '@At(value="/time/now")'}]}
+    assert rn._is_entry_fn(nutz, set(), set()) is True
+    assert rn._is_entry_fn({"class": "io.nutz.demo.simple.MainLauncher", "annotations": []},
+                           set(), set()) is False
+    jax = {"class": "com.x.Hello",
+           "annotations": [{"type": "jakarta.ws.rs.GET", "raw": "@GET"}]}
+    assert rn._is_entry_fn(jax, set(), {"com.x.Hello"}) is True
+    assert rn._is_entry_fn(jax, set(), set()) is False
+    assert rn._is_entry_fn({"class": "com.x.Api", "annotations": []}, {"com.x.Api"}, set()) is True

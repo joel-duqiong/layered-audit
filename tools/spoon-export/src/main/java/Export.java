@@ -6,6 +6,7 @@ import spoon.MavenLauncher;
 import spoon.reflect.CtModel;
 import spoon.reflect.code.CtInvocation;
 import spoon.reflect.code.CtLiteral;
+import spoon.reflect.code.CtNewClass;
 import spoon.reflect.declaration.*;
 import spoon.reflect.reference.CtExecutableReference;
 import spoon.reflect.reference.CtTypeReference;
@@ -79,13 +80,18 @@ public final class Export {
         // 否则 userRepository.save() 会被解析成 JpaRepository.save（库接口），
         // 整条写库链（Service → Repository.save → table）会凭空消失。
         Set<String> projectClasses = new HashSet<>();
+        List<CtType<?>> allTypes = new ArrayList<>();
         for (CtType<?> t : model.getAllTypes()) {
+            allTypes.add(t);
+            _collectNested(t, allTypes);
+        }
+        for (CtType<?> t : allTypes) {
             String f = positionFile(t);
             if (f != null && (f.startsWith(root) || f.startsWith(realRoot))) {
                 projectClasses.add(t.getQualifiedName());
             }
         }
-        for (CtType<?> t : model.getAllTypes()) {
+        for (CtType<?> t : allTypes) {
             String file = positionFile(t);
             boolean inProject = file != null && (file.startsWith(root) || file.startsWith(realRoot));
             if (!inProject) {
@@ -165,6 +171,15 @@ public final class Export {
                         calls.add(declared);
                     }
                 }
+                // 匿名/具名实例化也要留证据：new TimerTask(){...} 的父类型不在类型表里，
+                // 只抓 CtInvocation 会漏掉整类自运行任务（实测 RuoYi 的 AsyncFactory）。
+                for (CtNewClass<?> nc : m.getElements(new TypeFilter<>(CtNewClass.class))) {
+                    try {
+                        String tn = nc.getType() == null ? "" : nc.getType().getQualifiedName();
+                        if (!tn.isEmpty() && seen.add(tn + "#<new>")) calls.add(tn + "#<new>");
+                    } catch (Throwable ignored) {
+                    }
+                }
                 mn.set("calls", calls);
 
                 // SQL 字面量：映射到具体表的关键证据。
@@ -204,6 +219,13 @@ public final class Export {
 
         om.writerWithDefaultPrettyPrinter().writeValue(out.toFile(), rootNode);
         System.out.println("mode=" + mode + " classes=" + types + " skippedLib=" + skippedLib + " -> " + out);
+    }
+
+    private static void _collectNested(CtType<?> t, List<CtType<?>> out) {
+        for (CtType<?> n : t.getNestedTypes()) {
+            out.add(n);
+            _collectNested(n, out);
+        }
     }
 
     private static boolean looksUrl(String s) {

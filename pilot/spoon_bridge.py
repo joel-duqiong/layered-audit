@@ -29,9 +29,12 @@ def _raw_annotation(ann: dict) -> dict:
     typ = ann.get("type", "")
     simple = SIMPLE(typ)
     vals = ann.get("values") or {}
-    for key in ("value", "path", "name"):
+    args = []
+    for key in ("value", "path", "name", "method"):  # method= 是 RequestMapping / Solon Mapping 的动词来源
         if key in vals:
-            return {"type": typ, "raw": f"@{simple}({key}={vals[key]})"}
+            args.append(f"{key}={vals[key]}")
+    if args:
+        return {"type": typ, "raw": f"@{simple}({', '.join(args)})"}
     return {"type": typ, "raw": f"@{simple}"}
 
 
@@ -71,7 +74,7 @@ def build_fn(model: dict) -> dict:
             # 入口契约推导按前者写，所以这里把类级注解并到第一个方法，避免基路径全空。
             anns = [_raw_annotation(a) for a in m.get("annotations") or []]
             if idx == 0 and class_anns:
-                have = {(a["type"], a["raw"]) for a in anns}
+                have = {(a["type"], a["raw"]) for a in class_anns}
                 anns = class_anns + [a for a in anns if (a["type"], a["raw"]) not in have]
             functions.append({
                 "class": c["fqcn"],
@@ -82,6 +85,7 @@ def build_fn(model: dict) -> dict:
                 "arity": len(m.get("params") or []),
                 "caught_exceptions": [],
                 "annotations": anns,
+                "class_annotations": class_anns,
                 "method_reference_calls": [],
                 "internal_calls": sorted(set(internal)),
                 "external_calls": sorted(set(external)),

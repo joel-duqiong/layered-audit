@@ -1245,3 +1245,26 @@ def test_root_coverage_N4_equivalent_survives(tmp_path):
         (sb / "oracle_harvest.py").write_text(src.replace(anchor, defect), encoding="utf-8")
         p = _run_coverage(sb / "oracle_harvest.py", sb, mode)
         assert p.returncode == 0, f"N4 等价变异在 {mode} 被误红: {p.stdout[-400:]}"
+
+
+# ---- 字段表（数据库设计文档）：枚举/上限必须转录并绑定到 表.字段 ----
+def test_field_table_enum_and_max_are_transcribed(tmp_path):
+    doc = tmp_path / "db-design.md"
+    doc.write_text(
+        "### 5.1.1 `iam_account`\n\n"
+        "| 字段 | 说明 |\n"
+        "| --- | --- |\n"
+        "| `account_type` | 账号类型：user / merchant / admin |\n"
+        "| `nickname` | 昵称，最大 32 字符 |\n"
+        "| `login_name` | 登录名，可为空 |\n",
+        encoding="utf-8")
+    oracles, _, untranscribed = harvest_document([doc])
+    enums = [o for o in oracles if o["assert"]["type"] == "in"]
+    ranges = [o for o in oracles if o["assert"]["type"] == "range"]
+    assert enums and enums[0]["target"] == {"table": "iam_account", "field": "account_type"}
+    assert enums[0]["assert"]["value"] == ["user", "merchant", "admin"]
+    assert ranges and ranges[0]["target"]["field"] == "nickname"
+    assert ranges[0]["assert"]["maximum"] == 32
+    # 可为空不是可执行约束（DDL 负责 NOT NULL），但必须可见登记，不静默丢
+    assert any("nickname" in (u["source"].get("text") or "") or "login_name" in (u["source"].get("text") or "")
+               for u in untranscribed)

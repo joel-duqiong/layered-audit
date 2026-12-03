@@ -27,6 +27,8 @@ def test_sql_families_all_covered():
     assert _one("javax.persistence.EntityManager#persist")["family"] == "jpa"
     assert _one("org.apache.ibatis.session.SqlSession#insert")["family"] == "mybatis"
     assert _one("com.baomidou.mybatisplus.core.mapper.BaseMapper#updateById")["family"] == "mybatis_plus"
+    # 普通 MyBatis 的 *Mapper 不是 MyBatis-Plus（实测 newbee 的 NewBeeMallOrderItemMapper）
+    assert _one("com.x.NewBeeMallOrderItemMapper#insertBatch") is None
     assert _one("org.jooq.DSLContext#insertInto")["family"] == "jooq"
 
 
@@ -51,3 +53,32 @@ def test_derived_delete_is_write_but_plain_query_names_are_not():
     assert read["access"] == "read", "findBy 里的 Deleted 是属性路径，不是删除"
     assert _one("com.x.Whatever#doSomething") is None
     assert _one("com.x.Util#map") is None
+
+
+def test_es_new_client_and_jedis_are_covered():
+    """实测：spring-data-examples 用 ElasticsearchOperations，nutzboot 用 Jedis。"""
+    assert _one("org.springframework.data.elasticsearch.core.ElasticsearchOperations#save")["family"] == "elasticsearch"
+    assert _one("org.springframework.data.elasticsearch.core.ElasticsearchOperations#search")["access"] == "read"
+    assert _one("co.elastic.clients.elasticsearch.ElasticsearchClient#index")["family"] == "elasticsearch"
+    assert _one("redis.clients.jedis.Jedis#set")["family"] == "redis"
+    assert _one("redis.clients.jedis.Jedis#get")["access"] == "read"
+
+
+def test_declared_storage_is_evidence_but_direction_unknown():
+    """实体/仓储上的注解与接口继承只能证明「用了哪个存储」，不能冒充读写方向。"""
+    model = {"classes": [
+        {"fqcn": "com.x.Vet", "annotations": [
+            {"type": "org.springframework.data.cassandra.core.mapping.Table", "values": {}}]},
+        {"fqcn": "com.x.SysUserMapper", "interfaces": [
+            "com.baomidou.mybatisplus.core.mapper.BaseMapper"]},
+        {"fqcn": "com.x.Application", "annotations": [
+            {"type": "org.apache.ibatis.annotations.MapperScan", "values": {}}]},
+    ]}
+    sc = da.scan_declared(model)
+    assert sc["com.x.Vet"][0]["family"] == "cassandra"
+    assert sc["com.x.Vet"][0]["evidence"] == "annotation"
+    assert sc["com.x.Vet"][0]["access"] == "unknown"
+    assert sc["com.x.SysUserMapper"][0]["family"] == "mybatis_plus"
+    assert sc["com.x.SysUserMapper"][0]["evidence"] == "interface"
+    # 实测 newbee/ruoyi：Mapper 接口无注解，MyBatis 只体现在 @MapperScan
+    assert sc["com.x.Application"][0]["family"] == "mybatis"

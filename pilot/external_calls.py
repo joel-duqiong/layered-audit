@@ -25,8 +25,8 @@ from urllib.parse import urlparse
 # (family, protocol, class_re, method_re, evidence)
 RULES: list[tuple[str, str, str, str, str]] = [
     # ---- HTTP 客户端 ----
-    ("http", "tcp", r"(RestTemplate|WebClient|OkHttpClient|HttpClient|HttpURLConnection|FeignClient|Retrofit|CloseableHttpClient)$",
-     r"^(execute|exchange|getForObject|getForEntity|postForObject|postForEntity|put|patch|delete|send|sendAsync|newCall|openConnection|url)$",
+    ("http", "tcp", r"(RestTemplate|RestClient|WebClient|OkHttpClient|HttpClient|HttpURLConnection|FeignClient|Retrofit|CloseableHttpClient)$",
+     r"^(execute|exchange|retrieve|uri|get|post|getForObject|getForEntity|postForObject|postForEntity|put|patch|delete|send|sendAsync|newCall|openConnection|url)$",
      "framework_contract"),
     # ---- RPC ----
     ("rpc", "tcp", r"(ReferenceConfig|ManagedChannel|ThriftClient|HessianProxyFactory|DubboBootstrap)$",
@@ -37,6 +37,10 @@ RULES: list[tuple[str, str, str, str, str]] = [
     # ---- MQ：家族不同，底座同是 TCP ----
     ("mq", "tcp", r"(KafkaTemplate|RabbitTemplate|JmsTemplate|RocketMQTemplate|PulsarTemplate|AmqpTemplate|StreamBridge)$",
      r"^(send|convertAndSend|syncSend|sendAsync|sendOneWay|sendAndReceive|convertSendAndReceive)$",
+     "framework_contract"),
+    # AMQP 原生 Channel：实测 nutzboot rabbitmq 用 channel().basicPublish 直发。
+    # 类名 Channel 很泛，但方法名是 AMQP 专有，按方法收紧不误收 netty。
+    ("mq", "tcp", r"^Channel$", r"^(basicPublish|basicConsume|basicAck|basicNack|basicReject|basicQos)$",
      "framework_contract"),
     # ---- WebSocket ----
     ("websocket", "tcp", r"(WebSocketClient|WebSocketSession|StandardWebSocketClient)$",
@@ -49,7 +53,7 @@ RULES: list[tuple[str, str, str, str, str]] = [
      r"^(execute|exec|scp|put|get|connect|open)$", "framework_contract"),
     # ---- 对象存储（S3 / MinIO / OSS / COS）----
     ("object_storage", "tcp", r"(S3Client|AmazonS3|MinioClient|OssClient|CosClient|BlobServiceClient)$",
-     r"^(putObject|getObject|deleteObject|upload|download|copyObject)$", "framework_contract"),
+     r"^(putObject|getObject|deleteObject|removeObject|upload|download|copyObject)$", "framework_contract"),
     # ---- 邮件 ----
     ("mail", "tcp", r"(JavaMailSender|JavaMailSenderImpl|MailSender|MimeMessage)$",
      r"^(send|sendMessage)$", "framework_contract"),
@@ -61,6 +65,14 @@ RULES: list[tuple[str, str, str, str, str]] = [
 ]
 
 _COMPILED = [(f, p, re.compile(c), re.compile(m), e) for f, p, c, m, e in RULES]
+
+# WebSocket 的「声明证据」：STOMP/原生端点用配置接口接线，没有可抓的客户端调用
+WEBSOCKET_IFACES = {
+    "org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer",
+    "org.springframework.web.socket.config.annotation.WebSocketConfigurer",
+    "org.springframework.web.socket.WebSocketHandler",
+}
+WEBSOCKET_ANNOTATIONS = {"EnableWebSocket", "EnableWebSocketMessageBroker"}
 
 
 def _split(call: str) -> tuple[str, str]:
@@ -99,6 +111,20 @@ def scan(model: dict) -> dict:
     units: dict[str, list[dict]] = {}
     for c in model.get("classes") or []:
         fq = c.get("fqcn", "")
+        # 声明式 WebSocket：STOMP 端点靠实现 WebSocketMessageBrokerConfigurer /
+        # @EnableWebSocketMessageBroker 接线，方法体里没有 sendMessage 可抓。
+        ifaces = {str(i) for i in c.get("interfaces") or []}
+        ws_ifaces = {i for i in ifaces if i in WEBSOCKET_IFACES}
+        for i in sorted(ws_ifaces):
+            units.setdefault(fq, []).append({
+                "family": "websocket", "protocol": "tcp", "class": i.rsplit(".", 1)[-1],
+                "method": "<declared>", "evidence": "interface"})
+        for a in c.get("annotations") or []:
+            simple = str(a.get("type", "")).rsplit(".", 1)[-1]
+            if simple in WEBSOCKET_ANNOTATIONS:
+                units.setdefault(fq, []).append({
+                    "family": "websocket", "protocol": "tcp", "class": simple,
+                    "method": "<declared>", "evidence": "annotation"})
         # 声明式客户端：Feign 的方法是任意命名的，只能靠类上的 @FeignClient 认
         for a in c.get("annotations") or []:
             simple = str(a.get("type", "")).rsplit(".", 1)[-1]

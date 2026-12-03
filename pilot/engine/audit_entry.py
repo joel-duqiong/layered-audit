@@ -498,6 +498,10 @@ def normalize_openapi(raw: str) -> tuple[dict[str, Any], str, str | None]:
 
 MAPPING_VERBS = {"GetMapping": "get", "PostMapping": "post", "PutMapping": "put",
                  "DeleteMapping": "delete", "PatchMapping": "patch"}
+JAXRS_VERBS = {"GET": "get", "POST": "post", "PUT": "put", "DELETE": "delete",
+               "PATCH": "patch", "HEAD": "head", "OPTIONS": "options"}
+SOLON_VERBS = {"Get": "get", "Post": "post", "Put": "put", "Delete": "delete",
+               "Patch": "patch", "Head": "head", "Options": "options"}
 
 
 def entry_verb_of(simple: str, raw: str) -> str | None:
@@ -508,11 +512,15 @@ def entry_verb_of(simple: str, raw: str) -> str | None:
     """
     if simple in MAPPING_VERBS:
         return MAPPING_VERBS[simple]
+    if simple in JAXRS_VERBS:          # JAX-RS / Quarkus / MicroProfile：@GET @POST ...
+        return JAXRS_VERBS[simple]
+    if simple in SOLON_VERBS:          # Solon：@Get @Post（独立于 @Mapping）
+        return SOLON_VERBS[simple]
     for verb in ("get", "post", "put", "delete", "patch"):
         if simple.endswith(verb.capitalize() + "Mapping"):
             return verb
     if simple.endswith("RequestMapping"):
-        m = re.search(r"method\s*=\s*\[?\s*(?:RequestMethod\.)?([A-Z]+)", raw or "")
+        m = re.search(r"method\s*=\s*(?:\[?\s*)?(?:[\w.]*\.)?([A-Z]+)", raw or "")
         return m.group(1).lower() if m else None
     return None
 _ANN_VALUE = re.compile(r'(?:value|path)\s*=\s*(\[[^\]]*\]|"[^"]*")')
@@ -529,6 +537,8 @@ def annotation_paths(raw: str) -> list[str]:
 def join_entry_path(base: str, sub: str) -> str:
     """类级 + 方法级 path 拼接：空 path 不产生双斜杠，尾斜杠保留。"""
     segs = [p.strip("/") for p in (base, sub) if p and p.strip("/")]
+    if not segs:
+        return "/"
     tail = sub if sub else base
     return "/" + "/".join(segs) + ("/" if tail.endswith("/") else "")
 
@@ -551,20 +561,65 @@ def synthesize_entry_contract(fn_decl: dict[str, Any]) -> tuple[dict[str, Any], 
     seq = 0
     for cls, fs in sorted(by_class.items()):
         simple = cls.rsplit(".", 1)[-1]
-        if not simple.endswith("Controller"):
+        class_anns = next((f["class_annotations"] for f in fs if f.get("class_annotations")), [])
+        is_jaxrs = any(a.get("type", "").rsplit(".", 1)[-1] == "Path" for a in class_anns)
+        is_nutz = any(a.get("type", "").rsplit(".", 1)[-1] == "At"
+                      for f in fs for a in (f.get("annotations") or []) + (f.get("class_annotations") or []))
+        is_solon = any(a.get("type", "").rsplit(".", 1)[-1] == "Mapping"
+                       for f in fs for a in (f.get("annotations") or []) + (f.get("class_annotations") or []))
+        is_micronaut = any(a.get("type", "").rsplit(".", 1)[-1] == "Controller"
+                           for a in class_anns)
+        if not (simple.endswith("Controller") or is_jaxrs or is_nutz or is_solon or is_micronaut):
             continue
         info["controllers"] += 1
         mappings = []
         bases_raw_set = set()
+        class_pairs = {(a.get("type"), a.get("raw")) for a in class_anns}
         for f in fs:
-            for a in f.get("annotations") or []:
+            anns = f.get("annotations") or []
+            if class_pairs:
+                anns = [a for a in anns if (a.get("type"), a.get("raw")) not in class_pairs]
+            for a in anns:
                 simple_a = a.get("type", "").rsplit(".", 1)[-1]
                 raw_a = a.get("raw") or ""
+                if simple_a in SOLON_VERBS:
+                    # Solon：@Get/@Post 只是修饰（路径在 @Mapping 上）。
+                    # Micronaut：@Get("@/x") 自带路径，@Post 无路径也映射到类基路径。
+                    has_mapping = any(x.get("type", "").rsplit(".", 1)[-1] == "Mapping" for x in anns)
+                    if not has_mapping or annotation_paths(raw_a):
+                        mappings.append((f, a, SOLON_VERBS[simple_a]))
+                    continue
+                if is_nutz and simple_a in JAXRS_VERBS:
+                    continue  # Nutz 的 @GET/@POST 同理，路径在 @At 上
+                if simple_a == "At":  # Nutz：@At 自带路径；未显式声明动词时 GET/POST 都可路由
+                    explicit = [entry_verb_of(x.get("type", "").rsplit(".", 1)[-1], x.get("raw") or "")
+                                for x in anns if x.get("type", "").rsplit(".", 1)[-1] in JAXRS_VERBS]
+                    for v in (explicit or ["get", "post"]):
+                        if v:
+                            mappings.append((f, a, v))
+                    continue
+                if simple_a == "Mapping":  # Solon：@Mapping 带路径，动词来自兄弟注解或 method= 属性
+                    explicit = [v for v in (entry_verb_of(x.get("type", "").rsplit(".", 1)[-1],
+                                                          x.get("raw") or "")
+                                            for x in anns if x.get("type", "").rsplit(".", 1)[-1] in SOLON_VERBS) if v]
+                    if not explicit:
+                        m = re.search(r"MethodType\.([A-Z]+)", raw_a)
+                        explicit = [m.group(1).lower()] if m else []
+                    for v in (explicit or ["get", "post"]):
+                        mappings.append((f, a, v))
+                    continue
                 verb = entry_verb_of(simple_a, raw_a)
                 if verb:
                     mappings.append((f, a, verb))
                 elif simple_a.endswith("RequestMapping"):
                     bases_raw_set.add(raw_a)
+        for a in class_anns:
+            simple_a = a.get("type", "").rsplit(".", 1)[-1]
+            raw_a = a.get("raw") or ""
+            if simple_a in ("Path", "At") or (simple_a == "Mapping" and "MethodType." not in raw_a) \
+                    or (simple_a == "Controller" and annotation_paths(raw_a)) \
+                    or (simple_a.endswith("RequestMapping") and entry_verb_of(simple_a, raw_a) is None):
+                bases_raw_set.add(raw_a)
         if not mappings:
             info["controllers_without_mapping"].append(cls)
             continue
@@ -581,7 +636,16 @@ def synthesize_entry_contract(fn_decl: dict[str, Any]) -> tuple[dict[str, Any], 
                     if m:
                         tag = m.group(1)
         for f, a, verb in mappings:
-            for sub in annotation_paths(a.get("raw")) or [""]:
+            if is_jaxrs:
+                # JAX-RS 的路径不在动词注解上，而是在同一方法的独立 @Path 上
+                subs: list[str] = []
+                for x in f.get("annotations") or []:
+                    if (x.get("type", "").rsplit(".", 1)[-1] == "Path"
+                            and (x.get("type"), x.get("raw")) not in class_pairs):
+                        subs.extend(annotation_paths(x.get("raw")) or [""])
+            else:
+                subs = annotation_paths(a.get("raw")) or [""]
+            for sub in subs or [""]:
                 for base in bases:
                     path = join_entry_path(base, sub)
                     seq += 1
@@ -777,23 +841,27 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
                 fn_data = data
 
         ent_dir = overrides.get("entity_dir") or find_entity_dir(d["java_roots"])
-        if mig_dir and ent_dir:
+        if mig_dir or ent_dir:
+            # DDL-only（jOOQ / 纯 JDBC）项目没有实体目录，但只要迁移在就必须建表节点；
+            # 反过来的 JPA-only 项目同理。缺哪边就显式传空，绝不让 class_static
+            # 落到它自带的项目默认目录上（那会读错库的表）。
             rc, err, class_data = run_producer(PILOT_DIR / "class_static.py",
-                                               ["--migration-dir", str(mig_dir), "--entity-dir", str(ent_dir),
+                                               ["--migration-dir", str(mig_dir or ""),
+                                                "--entity-dir", str(ent_dir or ""),
                                                 "--out", str(up / "class_declaration.json")],
                                                up / "class_declaration.json", env)
             if rc != 0:
                 gaps.append(f"class_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
                 class_data = None
         else:
-            missing = [n for n, v in (("迁移目录(--migrations)", mig_dir),
-                                      ("实体目录(--entity-dir)", ent_dir)) if not v]
-            gaps.append("类层声明未抽取，缺 " + "、".join(missing) + "（关系网将没有表节点与不变量锚）")
+            gaps.append("类层声明未抽取，缺 迁移目录(--migrations) 与 实体目录(--entity-dir)"
+                        "（关系网将没有表节点与不变量锚）")
 
     # ---- 数据访问家族：不按框架逐个写，按家族 + 公共底座归类 ----
-    rc, err, da = run_producer(PILOT_DIR / "data_access.py",
-                               ["--fn", str(up / "fn_declaration.json"),
-                                "--out", str(up / "data_access.json")],
+    da_args = ["--fn", str(up / "fn_declaration.json"), "--out", str(up / "data_access.json")]
+    if spoon:
+        da_args += ["--spoon", str(spoon)]  # 实体/仓储的声明证据（注解、接口继承）
+    rc, err, da = run_producer(PILOT_DIR / "data_access.py", da_args,
                                up / "data_access.json", env)
     if rc == 0 and isinstance(da, dict):
         info["data_access"] = {"by_family": da.get("by_family"),
@@ -1098,10 +1166,19 @@ def main() -> int:
     def rl(ps):
         return [p.resolve() for p in ps] if ps else ps
 
+    def migrations_arg(ps):
+        """目录 → 展开成 *.sql；文件原样。调用方给目录是常态（实测 aituan）。"""
+        if not ps:
+            return ps
+        out_paths: list[Path] = []
+        for p in ps:
+            out_paths.extend(sorted(p.rglob("*.sql")) if p.is_dir() else [p])
+        return out_paths
+
     def r1(p):
         return p.resolve() if p else p
 
-    overrides = {"docs": rl(args.docs), "migrations": rl(args.migrations), "java_roots": rl(args.java_root),
+    overrides = {"docs": rl(args.docs), "migrations": rl(migrations_arg(args.migrations)), "java_roots": rl(args.java_root),
                  "test_roots": rl(args.test_root), "openapi": r1(args.openapi), "units": r1(args.units),
                  "edges": r1(args.edges), "relation_net": r1(args.relation_net), "rules": r1(args.rules),
                  "layers": r1(args.layers), "members": r1(args.members), "role_facts": r1(args.role_facts),

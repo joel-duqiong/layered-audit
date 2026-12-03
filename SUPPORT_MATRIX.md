@@ -16,11 +16,11 @@
 | 家族 | 规则数 |
 |---|---|
 | beetlsql | 1 |
-| cassandra | 1 |
-| elasticsearch | 3 |
+| cassandra | 3 |
+| elasticsearch | 7 |
 | file | 2 |
 | jdbc | 3 |
-| jfinal | 1 |
+| jfinal | 3 |
 | jooq | 2 |
 | jpa | 3 |
 | mongo | 3 |
@@ -28,7 +28,7 @@
 | mybatis | 2 |
 | mybatis_plus | 2 |
 | nutz | 1 |
-| redis | 3 |
+| redis | 5 |
 | spring_data | 3 |
 | spring_jdbc | 2 |
 
@@ -39,7 +39,7 @@
 | ftp | 1 |
 | http | 2 |
 | mail | 1 |
-| mq | 1 |
+| mq | 2 |
 | object_storage | 1 |
 | rpc | 1 |
 | socket | 2 |
@@ -51,7 +51,7 @@
 | 家族 | 入口数 |
 |---|---|
 | async | 1 |
-| elastic_job | 3 |
+| elastic_job | 7 |
 | listener | 6 |
 | powerjob | 3 |
 | quartz | 3 |

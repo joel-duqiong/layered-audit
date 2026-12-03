@@ -22,10 +22,13 @@ def _hit(call: str) -> dict:
 
 def test_http_rpc_mq_families():
     assert _hit("org.springframework.web.client.RestTemplate#getForObject")["family"] == "http"
+    assert _hit("org.springframework.web.client.RestClient#retrieve")["family"] == "http"
     assert _hit("okhttp3.OkHttpClient#newCall")["family"] == "http"
     assert _hit("org.apache.dubbo.config.ReferenceConfig#get")["family"] == "rpc"
     assert _hit("org.springframework.kafka.core.KafkaTemplate#send")["family"] == "mq"
-    assert _hit("com.rabbitmq.client.Channel#basicPublish") == {}, "未覆盖的驱动不猜"
+    # AMQP 原生 Channel（实测 nutzboot rabbitmq：channel().basicPublish）
+    assert _hit("com.rabbitmq.client.Channel#basicPublish")["family"] == "mq"
+    assert _hit("io.netty.channel.Channel#write") == {}, "netty 的 Channel#write 不是 AMQP，不许误收"
 
 
 def test_raw_sockets_hit_the_substrate():

@@ -46,6 +46,8 @@ ALTER_ADD = re.compile(r"ALTER TABLE\s+(\w+)\s+ADD COLUMN\s+(\w+)\s+([A-Z]+(?:\(
 
 def parse_ddl():
     tables, indexes = {}, []
+    if not MIG:
+        return tables, indexes
     for f in sorted(glob.glob(os.path.join(MIG, "*.sql"))):
         sql = open(f).read()
         for name, body in iter_create_tables(sql):
@@ -116,6 +118,8 @@ def mapped_superclasses() -> set:
 
 def parse_entities():
     out = {}
+    if not ENT:
+        return out
     superclasses = mapped_superclasses()
     for f in sorted(glob.glob(os.path.join(ENT, "*.java"))):
         src = open(f).read()
@@ -168,9 +172,10 @@ def main():
     ap.add_argument("--entity-dir", help="JPA 实体目录（覆盖项目绑定）")
     args = ap.parse_args()
     # parse_ddl / parse_entities 在调用时读模块级 MIG/ENT，改绑定点即可，不动解析逻辑。
-    if args.migration_dir:
+    # 传空串 = 显式关闭该类输入；不能退回模块自带的项目默认目录（会读错库）。
+    if args.migration_dir is not None:
         MIG = args.migration_dir
-    if args.entity_dir:
+    if args.entity_dir is not None:
         ENT = args.entity_dir
     if args.out:
         OUT = args.out
