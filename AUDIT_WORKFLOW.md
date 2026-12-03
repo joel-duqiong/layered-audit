@@ -43,9 +43,15 @@ python3 tools/feature_map.py --audit <out> --repo <repo> --out FEATURE_MAP.md
 
 ```bash
 # 自动：DDL 约束 / Bean Validation / OpenAPI（audit_entry 内部已跑）
-# 散文：先生成结构化候选
+# 散文：规则模板结构izer
 python3 tools/prd_structurer.py --prd <doc.md> --out /tmp/prd_rules.md
-# 模型候选（JSON）→ 确定性校验（引用行/关键词/DDL 落点）
+# A1：模型抽取（先看提示词；有 key 才会真调）
+python3 tools/llm_extract.py --repo <repo> --audit <out> --docs <doc.md> \
+  --dry-run --out /tmp/prompt.txt
+OPENAI_BASE_URL=... OPENAI_API_KEY=... OPENAI_MODEL=... \
+  python3 tools/llm_extract.py --repo <repo> --audit <out> --docs <doc.md> \
+  --out /tmp/candidates.json
+# 候选 → 确定性校验（引用行/关键词/DDL 落点）
 python3 tools/prose_candidates.py --repo <repo> --audit <out> \
   --candidates candidates.json --out PROSE_CANDIDATES.md
 ```
@@ -59,10 +65,16 @@ python3 tools/enforcement_report.py --repo <repo> --audit <out> --out PRD_ENFORC
 ### P4 运行时验证
 
 ```bash
-# 项目探针（以 aituan 为模板复制后改端点/账号）
+# A3：模型/人给出流程 spec（JSON），通用执行器跑
+python3 tools/flow_runner.py --spec aituan_flow_spec.json \
+  --out /tmp/flow-evidence.json
+# 专用探针（带金额/库存不变量）仍可作为补充
 python3 tools/aituan_main_flow.py --base http://127.0.0.1:PORT \
   --user <u> --merchant <m> --password <p> --store <id> --out /tmp/flow.json
 ```
+
+spec 格式见 `tools/flow_runner.py` 头部：auth（登录+取 token）、steps（method/path/body/
+expect/extract）、`{{var}}` 替换、每步独立 `{{uuid}}`。
 
 ## AI 介入点（只在这里用模型）
 

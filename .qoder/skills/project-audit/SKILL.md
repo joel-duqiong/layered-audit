@@ -45,6 +45,9 @@ AI 可选：只做“控制器→人话功能名”，名称必须对应真实�
 
 ```bash
 python3 tools/prd_structurer.py --prd <doc.md> --out /tmp/prd_rules.md
+# A1：模型抽取（dry-run 看提示词；有 API key 才真调）
+python3 tools/llm_extract.py --repo <repo> --audit <out> --docs <doc.md> \
+  --dry-run --out /tmp/prompt.txt
 python3 tools/prose_candidates.py --repo <repo> --audit <out> \
   --candidates candidates.json --out PROSE_CANDIDATES.md
 ```
@@ -64,11 +67,13 @@ python3 tools/enforcement_report.py --repo <repo> --audit <out> --out PRD_ENFORC
 
 ### 5. 运行时验证
 
-以 `tools/aituan_main_flow.py` 为模板，改端点/账号后执行：
+A3：模型/人给出流程 spec，通用执行器执行：
 
 ```bash
-python3 <probe>.py --base http://127.0.0.1:PORT --user <u> --merchant <m> --password <p> --store <id> --out /tmp/flow.json
+python3 tools/flow_runner.py --spec <flow.json> --out /tmp/flow-evidence.json
 ```
+
+需要金额/库存不变量时，再用专用探针（以 `tools/aituan_main_flow.py` 为模板）。
 
 覆盖：主流程状态推进、金额勾稽、库存增减、退款；失败即记录证据。
 AI 只负责提出“主流程步骤/不变量候选”，执行与判定由脚本做。
