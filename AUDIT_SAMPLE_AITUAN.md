@@ -26,6 +26,7 @@
 | 5 | 中 | 文档与库表不一致 | 文档写 `iam_sms_code` 表、`item_type` 字段、`order_main.order_status` 字段 | 库里没有这张表/这些字段（实际是 `iam_verification_code`、`business_type`，订单状态字段不存在） |
 | 6 | 低 | 代码比文档多放行值 | `payment_status` 未写 `refunded`；账号状态只写 `normal/disabled/locked`（:111、:327） | 支付状态代码接受 `refunded`；账号状态代码接受 `blocked` |
 | 7 | 低 | 找不到落实证据 | `user_profile.register_source` 的取值域（:168） | 字段是普通字符串，没有枚举/校验/判断证据（**不等于没实现**，需人工确认） |
+| 8 | 中 | `/api/common` 整段公开 | 文档要求「按接口具体权限判定」（`API 分组设计.md:124`） | 三处 `SecurityConfig` 都是 `permitAll`（backend:50 等） |
 
 ### 影响（说人话）
 

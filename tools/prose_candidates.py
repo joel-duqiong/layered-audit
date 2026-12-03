@@ -86,6 +86,49 @@ def main() -> int:
                         mismatch.append(f"{t}.{col}={spec.get('type')}")
             status = "diff" if mismatch else "pass"
             detail = f"{len(mismatch)} 处类型不是 {c['expect_type']}"
+        elif kind == "table_name_pattern":
+            pat = re.compile(c["pattern"])
+            bad = [t for t in tables if not pat.fullmatch(t)]
+            status = "diff" if bad else "pass"
+            detail = f"{len(bad)}/{len(tables)} 张表名不符合 {c['pattern']}"
+            mismatch = bad
+        elif kind == "column_name_type":
+            pat = re.compile(c["pattern"])
+            expect = norm_type(c["expect_type"])
+            for t, rec in tables.items():
+                for col, spec in (rec.get("columns") or {}).items():
+                    if pat.search(col) and norm_type(spec.get("type")) != expect:
+                        mismatch.append(f"{t}.{col}={spec.get('type')}")
+            status = "diff" if mismatch else "pass"
+            detail = f"{len(mismatch)} 个匹配列类型不是 {c['expect_type']}"
+        elif kind == "table_column_present":
+            spec = ((tables.get(c["table"]) or {}).get("columns") or {}).get(c["column"])
+            status = "pass" if spec else "diff"
+            detail = "存在" if spec else f"{c['table']}.{c['column']} 不存在"
+        elif kind == "grep_present":
+            hits = []
+            for f in args.repo.glob(c["glob"]):
+                try:
+                    for i, line in enumerate(f.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                        if re.search(c["pattern"], line):
+                            hits.append(f"{f}:{i}")
+                except OSError:
+                    continue
+            status = "pass" if len(hits) >= c.get("min_count", 1) else "diff"
+            detail = f"命中 {len(hits)} 处（需 ≥{c.get('min_count', 1)}）"
+            mismatch = hits[:10]
+        elif kind == "grep_absent":
+            hits = []
+            for f in args.repo.glob(c["glob"]):
+                try:
+                    for i, line in enumerate(f.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                        if re.search(c["pattern"], line):
+                            hits.append(f"{f}:{i}")
+                except OSError:
+                    continue
+            status = "diff" if hits else "pass"
+            detail = f"发现 {len(hits)} 处文档不允许的写法" if hits else "未发现"
+            mismatch = hits[:10]
         elif kind == "column_type_pattern":
             pat = re.compile(c["pattern"])
             expect = norm_type(c["expect_type"])
@@ -97,6 +140,8 @@ def main() -> int:
             detail = f"{len(mismatch)} 处金额列不是 {c['expect_type']}"
         else:
             status, detail = "invalid", f"未知 kind {kind}"
+        if status == "pass" and c.get("ambiguity"):
+            status = "needs_review"
         rows.append({**c, "status": status, "detail": detail,
                      "citation_text": info, "missing": missing[:15], "mismatch": mismatch[:15]})
 
@@ -114,12 +159,20 @@ def main() -> int:
         if r.get("missing"):
             lines.append("- 缺列：" + "、".join(r["missing"]))
         if r.get("mismatch"):
-            lines.append("- 类型不符：" + "、".join(r["mismatch"]))
+            label = {"grep_absent": "命中（文档不允许的写法）",
+                     "grep_present": "命中位置",
+                     "table_name_pattern": "不合规表名",
+                     "column_name_type": "匹配列"}.get(r["kind"], "类型不符")
+            lines.append(f"- {label}：" + "、".join(r["mismatch"]))
         lines.append(f"- 原文：{r.get('citation_text','')}")
         lines.append("")
-    lines += ["## 需要人裁的歧义", "",
-              "- `core-logical-delete`：「核心表」的范围是唯一需要产品确认的点；"
-              "日志/关系表是否豁免不猜。", ""]
+    lines += ["## 需要人裁的歧义", ""]
+    for r in rows:
+        if r.get("ambiguity"):
+            lines.append(f"- `{r['id']}`：{r['ambiguity']}")
+    if not any(r.get("ambiguity") for r in rows):
+        lines.append("- 无")
+    lines.append("")
     args.out.write_text("\n".join(lines), encoding="utf-8")
     print(f"候选 {len(rows)} | " + ", ".join(f"{r['id']}={r['status']}" for r in rows))
     return 0
