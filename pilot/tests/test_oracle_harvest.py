@@ -1268,3 +1268,26 @@ def test_field_table_enum_and_max_are_transcribed(tmp_path):
     # 可为空不是可执行约束（DDL 负责 NOT NULL），但必须可见登记，不静默丢
     assert any("nickname" in (u["source"].get("text") or "") or "login_name" in (u["source"].get("text") or "")
                for u in untranscribed)
+
+
+# ---- API 参数表 / 散文参数规则：必填/最小/最大 ----
+def test_api_param_table_and_bullet_rules(tmp_path):
+    doc = tmp_path / "api.md"
+    doc.write_text(
+        "## 请求参数\n\n"
+        "| 参数名 | 类型 | 必填 | 说明 |\n"
+        "| --- | --- | --- | --- |\n"
+        "| `goodsId` | Long | 是 | 商品 ID |\n"
+        "| `nickname` | String | 否 | 昵称，最大 32 字符 |\n\n"
+        "- `fileId`（必填）\n"
+        "- `expiresSeconds`（可选，默认 3600，最小 60）\n",
+        encoding="utf-8")
+    oracles, _, _ = harvest_document([doc])
+    by_field = {}
+    for o in oracles:
+        by_field.setdefault(o["target"].get("field"), []).append(o["assert"]["type"])
+    assert "not_null" in by_field["goodsId"]
+    assert by_field["nickname"] == ["range"]
+    assert "not_null" in by_field["fileId"]
+    assert "field_cmp" in by_field["expiresSeconds"]
+    assert "default" in by_field["expiresSeconds"]

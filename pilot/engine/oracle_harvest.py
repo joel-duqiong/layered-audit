@@ -600,6 +600,33 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
                             "source": {"kind": "document", "reference": ref, "text": cell},
                             "note": f"接口表「{heading}」校验要点为空，可见登记；路径={path_cell}",
                         })
+                elif table_kind == "api_params":
+                    pname = row.get(table_cols[0], "").strip().strip("`").strip()
+                    req_cell = next((row.get(c, "") for c in table_cols
+                                     if c in ("必填", "是否必填", "是否可选")), "")
+                    desc = next((row.get(c, "") for c in table_cols
+                                 if c in ("说明", "描述", "备注")), "")
+                    assertions = []
+                    if req_cell.strip() in ("是", "必填", "Y", "true", "TRUE", "1"):
+                        assertions.append({"type": "not_null"})
+                    assertions.extend(_field_asserts(desc))
+                    if not pname or not assertions:
+                        untranscribed.append({
+                            "id": f"doc:untranscribed:{path.stem}:{idx}",
+                            "level": LEVEL_CONTRACT, "confirmation": NEEDS_CONFIRMATION,
+                            "gate_eligible": False,
+                            "source": {"kind": "document", "reference": ref,
+                                       "text": " | ".join(cells)},
+                            "note": f"参数表「{heading}」该行无可确定性转录的规则",
+                        })
+                        continue
+                    for n, assertion in enumerate(assertions, start=1):
+                        suffix = ".param" if n == 1 else f".param.{n}"
+                        out.append(_oracle(
+                            f"doc:{path.stem}:{idx}{suffix}", LEVEL_CONTRACT, "document", ref,
+                            f"{pname} | {req_cell} | {desc}", {"field": pname},
+                            {**assertion, "field": pname},
+                            f"参数表「{heading}」；规则取自原文（必填/说明列）"))
                 elif table_kind == "field_table":
                     fname = row.get(table_cols[0], "").strip().strip("`").strip()
                     desc = next((row.get(c, "") for c in table_cols
@@ -676,6 +703,16 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
                     "source": {"kind": "document", "reference": ref, "text": body},
                     "note": "需产品确认条目的佐证——不得当 confirmed 规则",
                 })
+                continue
+
+            pf, pa = _param_bullet_asserts(body)
+            if pf and pa and any(k in body for k in ("必填", "可选", "默认", "最小", "最大")):
+                for n, assertion in enumerate(pa, start=1):
+                    suffix = ".param" if n == 1 else f".param.{n}"
+                    out.append(_oracle(f"doc:{path.stem}:{idx}{suffix}", LEVEL_CONTRACT,
+                                       "document", ref, body, {"field": pf},
+                                       {**assertion, "field": pf},
+                                       f"参数规则（章节「{heading}」），字段名取自原文"))
                 continue
 
             cm = _RE_DOC_CMP.match(body)
@@ -971,10 +1008,40 @@ def _table_kind(cols: list[str]) -> str:
         return "confirmed"
     if "校验要点" in cols:
         return "interface"
+    if cols and cols[0] in ("参数", "参数名", "字段", "名称") and any(
+            c in ("必填", "是否必填", "是否可选") for c in cols):
+        return "api_params"
     if cols and cols[0] in ("字段", "字段名", "列名") and any(
             c in ("说明", "描述", "含义") for c in cols):
         return "field_table"
     return "other"
+
+
+_RE_PARAM_BULLET = re.compile(r"`([A-Za-z_]\w*)`\s*(?:（([^）]*)）)?")
+_RE_CLAUSE_MIN = re.compile(r"最小\s*(\d+(?:\.\d+)?)")
+_RE_CLAUSE_MAX = re.compile(r"最大\s*(\d+(?:\.\d+)?)")
+
+
+def _param_bullet_asserts(body: str) -> tuple[str, list[dict[str, Any]]]:
+    """散文参数规则：`field`（必填/可选，默认 X，最小 N）。只认紧贴字段名的括号。"""
+    m = _RE_PARAM_BULLET.search(body)
+    if not m:
+        return "", []
+    field = m.group(1)
+    clause = m.group(2) or ""
+    out: list[dict[str, Any]] = []
+    if "必填" in clause or re.search(rf"`{re.escape(field)}`\s*必填", body):
+        out.append({"type": "not_null"})
+    mn = _RE_CLAUSE_MIN.search(clause)
+    if mn:
+        out.append({"type": "field_cmp", "op": ">=", "value": _literal(mn.group(1))})
+    mx = _RE_CLAUSE_MAX.search(clause)
+    if mx:
+        out.append({"type": "field_cmp", "op": "<=", "value": _literal(mx.group(1))})
+    dm = re.search(r"默认\s*(?:为|是|=)?\s*`?([\w.-]+)`?", clause)
+    if dm:
+        out.append({"type": "default", "value": _literal(dm.group(1))})
+    return field, out
 
 
 def _field_asserts(desc: str) -> list[dict[str, Any]]:

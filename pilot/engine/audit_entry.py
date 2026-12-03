@@ -684,7 +684,8 @@ def derive_invariant_anchors(bridge_report: Path, harvested: Path,
     ent_map = {k.rsplit(".", 1)[-1]: v["table"] for k, v in (class_decl.get("jpa") or {}).items()
                if isinstance(v, dict) and v.get("table")}
     # 只认 DDL 里真存在的表：jpa 可能声明了没有迁移的表（如基类），写进去就是伪造绑定。
-    ddl_tables = set((class_decl.get("ddl") or {}).get("tables") or {})
+    ddl = (class_decl.get("ddl") or {}).get("tables") or {}
+    ddl_tables = set(ddl)
     ent_map = {e: t for e, t in ent_map.items() if t in ddl_tables}
     by_table: dict[str, list[str]] = defaultdict(list)
     for e, t in ent_map.items():
@@ -707,6 +708,14 @@ def derive_invariant_anchors(bridge_report: Path, harvested: Path,
         if not ent:
             cands = by_table.get(str(t.get("table") or ""), [])
             ent = cands[0] if len(cands) == 1 else ""
+        if not ent:
+            # DDL-only 项目（jOOQ / 纯 JDBC）没有 JPA 实体，但喂了迁移就有表。
+            # 表名即实体名；只在「表真实存在且断言字段是它的列」时绑定，防止伪造。
+            table = str(t.get("table") or "")
+            field = str(t.get("field") or "")
+            cols = (ddl.get(table) or {}).get("columns") or {}
+            if table in ddl_tables and field and field in cols:
+                ent = table
         if ent:
             bound.append(inv["id"])
             out.append({**inv, "entity": ent})

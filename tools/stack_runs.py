@@ -98,15 +98,33 @@ TARGETS: list[tuple[str, str, list[str], list[str], list[str]]] = [
     ("spring-batch-guide", "/tmp/stacks/gs-batch-processing/complete", [], [], ["spring_batch"]),
     # PRD 端到端样例：仓库自带字段级设计文档 + Flyway 迁移 + 多模块 Java 代码
     ("aituan-prd", "/tmp/stacks/aituan/services", ["spring_jdbc"], [], []),
+    # 文档+代码同仓：题库后端（PRD + API + 库表设计 + schema.sql）
+    ("question-bank-prd", "/tmp/stacks/question-bank-backend", ["mybatis_plus"], [], []),
+    # 文档+代码同仓：活动平台（库表设计文档 + 单文件 DDL）
+    ("activity-platform-doc", "/tmp/stacks/activity-platform", [], [], []),
+    # API 文档（参数表）→ L2 规则：newbee-mall 的 docs/API.md
+    ("newbee-api-prd", "/tmp/newbee", ["mybatis"], [], []),
 ]
 
 # 额外输入（文档/迁移）——只有能证明「文档 → 判据」的条目才给
 EXTRA_ARGS = {
     "aituan-prd": ["--docs", "/tmp/stacks/aituan/docs/stage1/数据库表设计.md",
                    "--migrations", "/tmp/stacks/aituan/database/migrations"],
+    "question-bank-prd": [
+        "--docs",
+        "/tmp/stacks/question-bank-backend/docs/产品需求文档（PRD）.md",
+        "/tmp/stacks/question-bank-backend/docs/数据库表设计.md",
+        "/tmp/stacks/question-bank-backend/docs/API.md",
+        "--migrations", "/tmp/stacks/question-bank-backend/docs/sql"],
+    "activity-platform-doc": [
+        "--docs",
+        "/tmp/stacks/activity-platform/activity-platform-document/src/main/document/04库表设计.md",
+        "--migrations",
+        "/tmp/stacks/activity-platform/activity-platform-provider/src/main/resources/activity-platform.sql"],
+    "newbee-api-prd": ["--docs", "/tmp/newbee/docs/API.md"],
 }
 # 文档业务判据下界（实测 158，取 100）
-MIN_DOC_ORACLES = {"aituan-prd": 100}
+MIN_DOC_ORACLES = {"aituan-prd": 100, "question-bank-prd": 2, "newbee-api-prd": 30}
 
 # 入口绑定下界：只对「有 HTTP 入口」的样本声明；数字取实测绑定数（宁低勿高）。
 MIN_OPS = {
