@@ -124,7 +124,7 @@ EXTRA_ARGS = {
     "newbee-api-prd": ["--docs", "/tmp/newbee/docs/API.md"],
 }
 # 文档业务判据下界（实测 158，取 100）
-MIN_DOC_ORACLES = {"aituan-prd": 100, "question-bank-prd": 2, "newbee-api-prd": 30}
+MIN_DOC_ORACLES = {"aituan-prd": 15, "question-bank-prd": 2, "newbee-api-prd": 30}
 
 # 入口绑定下界：只对「有 HTTP 入口」的样本声明；数字取实测绑定数（宁低勿高）。
 MIN_OPS = {

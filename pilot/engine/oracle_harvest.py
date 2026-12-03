@@ -939,6 +939,21 @@ def bind_l0_scope(oracles: list[dict[str, Any]],
             continue
         field = o["assert"].get("field") or o["target"].get("field")
         entries = colmap.get(field) if isinstance(field, str) else None
+        declared_table = str(o["target"].get("table") or "")
+        if declared_table:
+            # 文档已写明表 → 只认这张表，绝不按同名列扩散到别的表。
+            # 曾实测：一条 iam_account.status 被扩散成 29 张表的 status 规则。
+            hit = next((e for e in entries or [] if e["table"] == declared_table), None)
+            if hit:
+                o["target"]["scope_evidence"] = hit["reference"]
+                o["target"]["scope_bindable"] = True
+                o["note"] += f"；scope 保持文档声明的表 {declared_table}（DDL 证据 {hit['reference']}）"
+            else:
+                o["target"]["scope_bindable"] = False
+                o["note"] += (f"；文档声明表 {declared_table} 在 DDL 中找不到同名字段 {field}，"
+                              f"scope 保留文档归属并显式标不可绑定")
+            out.append(o)
+            continue
         if not entries:
             o["target"]["scope_bindable"] = False
             o["note"] += "；字段非 DDL 列名（DTO 字段/散文），无 DB scope 绑定，显式不可绑定"

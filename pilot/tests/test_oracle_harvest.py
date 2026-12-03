@@ -1291,3 +1291,29 @@ def test_api_param_table_and_bullet_rules(tmp_path):
     assert "not_null" in by_field["fileId"]
     assert "field_cmp" in by_field["expiresSeconds"]
     assert "default" in by_field["expiresSeconds"]
+
+
+# ---- L0 已声明表的规则不得按同名列扩散 ----
+def test_l0_declared_table_is_not_spread_by_column_name():
+    o = {"id": "doc:x:1.field", "level": LEVEL_BUSINESS, "confirmation": CONFIRMED,
+         "gate_eligible": False,
+         "source": {"kind": "document", "reference": "doc.md:1",
+                    "text": "status | normal / disabled / locked"},
+         "target": {"table": "iam_account", "field": "status"},
+         "assert": {"type": "in", "field": "status",
+                    "value": ["normal", "disabled", "locked"]}, "note": ""}
+    colmap = {"status": [{"table": "iam_account", "reference": "V1.sql:1"},
+                         {"table": "catalog_item", "reference": "V2.sql:2"}]}
+    out, stats = bind_l0_scope([o], colmap)
+    assert len(out) == 1, "一条文档规则被扩散成了多表规则"
+    assert out[0]["target"]["table"] == "iam_account"
+    assert out[0]["target"]["scope_bindable"] is True
+    assert stats["l0_scope_ambiguous_split"] == 0
+
+    # 文档声明了表但 DDL 没有该列 → 保留文档归属并显式不可绑定，不猜别的表
+    o2 = dict(o)
+    o2["target"] = {"table": "ghost_table", "field": "status"}
+    colmap2 = {"status": [{"table": "iam_account", "reference": "V1.sql:1"}]}
+    out2, _ = bind_l0_scope([o2], colmap2)
+    assert out2[0]["target"]["table"] == "ghost_table"
+    assert out2[0]["target"]["scope_bindable"] is False
