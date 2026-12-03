@@ -16,6 +16,7 @@
 | `tools/aituan_runtime_probe.py` | 工程 | 一条命令复现运行时证据 | 退出码 0 = 差异复现 |
 | `tools/enforcement_report.py` | 工程 | 重新生成逐条落实报告 | 规则→DDL/枚举/switch 证据 |
 | `RUNTIME_VERIFICATION_LITEMALL.md` | 内部 | 换一个真实项目，证明不会乱报 | 正例 + 1 处文档不一致 |
+| `AGENT_VERIFICATION_AITUAN.md` | 开发 / QA | 干净上下文 agent 独立复核团购券核销 | 8/8 清单 PASS；发现“已核销可退款”高价值缺陷 |
 | `STACK_RUNS.md` | 内部 | 方法在 47 个真实开源项目上跑通 | 47/47 |
 | `tools/prd_structurer.py` | 内部 | 散文 PRD → 可评审的结构化规则表 | 默认“待确认”，人工确认后才采信 |
 
