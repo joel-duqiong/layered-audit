@@ -62,6 +62,13 @@ _RE_TABLE_FIELDS = re.compile(r"^(.+?)（([A-Za-z0-9_一-鿿]+(?:/[A-Za-z0-9_一
 _RE_TABLE_COVERS = re.compile(r"覆盖\s*([A-Z_]+(?:/[A-Z_]+)+)")
 _RE_TABLE_NOTNULL = re.compile(r"`?([\w.]+)`?\s*必须有值")
 _RE_TABLE_UNIQUE = re.compile(r"同([一-鿿A-Za-z]+?)同([一-鿿A-Za-z]+?)唯一")
+
+# 字段表（数据库设计文档常见形态）：| 字段 | 说明 |，说明列里写枚举/上限
+_RE_FIELD_ENUM = re.compile(r"(?:[：:]\s*)?([a-z][a-z0-9_]*(?:\s*/\s*[a-z][a-z0-9_]*)+)")
+_RE_FIELD_ENUM_UP = re.compile(r"(?:[：:]\s*)?([A-Z][A-Z0-9_]*(?:\s*/\s*[A-Z][A-Z0-9_]*)+)")
+_RE_FIELD_MAX = re.compile(r"最大\s*(\d+(?:\.\d+)?)\s*(个?字|字符|MB|GB|条|岁|天)?")
+_RE_FIELD_CMP = re.compile(r"(>=|<=|>|<)\s*(\d+(?:\.\d+)?)")
+_RE_TABLE_NAME = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*)`")
 _RE_IF_CMP = re.compile(r"([A-Za-z一-鿿][\w一-鿿]*)\s*(>=|<=|>|<)\s*(\d+)")
 _RE_IF_RANGE = re.compile(r"([A-Za-z]\w*)\s*限制在\s*(\d+)\s*-\s*(\d+)")
 _RE_IF_ENUM = re.compile(r"([A-Za-z]\w*)\s*必须是\s*([A-Z_]+(?:/[A-Z_]+)+)")
@@ -73,8 +80,32 @@ _RE_IF_MAXMB = re.compile(r"最大\s*(\d+)\s*MB")
 _RE_IF_DEFAULT = re.compile(r"([A-Za-z]\w*)\s*默认\s*(true|false|[A-Za-z]\w*)")
 
 # DDL 里能转录成可执行原语的约束形态
-_RE_CREATE = re.compile(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][\w.]*)\s*\((.*?)\)\s*;",
-                        re.IGNORECASE | re.DOTALL)
+_RE_CREATE = re.compile(
+    r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`\"\[]?([A-Za-z_][\w.]*)[`\"\]]?\s*\(", re.IGNORECASE)
+
+
+def _iter_create_tables(text: str):
+    """按括号配对切出 (表名, 表体, 表体起点)。
+
+    正则切不动真实导出：MySQL 反引号表名、`varchar(255)` 嵌套括号、
+    Quartz 的 `...))` + engine 结尾 —— 旧写法在 newbee-mall 上一条都匹配不到，
+    导致整份 schema 的 NOT NULL / UNIQUE 判据归零。
+    """
+    for m in _RE_CREATE.finditer(text):
+        i = m.end() - 1
+        depth = 0
+        start = i
+        while i < len(text):
+            ch = text[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if depth == 0:
+            yield m.group(1), text[start + 1:i], start + 1
 _RE_CONSTRAINT_CHECK = re.compile(r"CONSTRAINT\s+(\w+)\s+CHECK\s*\((.+?)\)\s*(?:,|$)", re.IGNORECASE)
 _RE_CONSTRAINT_UNIQUE = re.compile(r"CONSTRAINT\s+(\w+)\s+UNIQUE\s*\(([^)]+)\)", re.IGNORECASE)
 _RE_CONSTRAINT_FK = re.compile(
@@ -86,8 +117,9 @@ _RE_NOT_NULL = re.compile(r"\bNOT\s+NULL\b", re.IGNORECASE)
 _RE_STRING_TYPE = re.compile(r"\b(?:VARCHAR|CHARACTER|CHAR|TEXT|CLOB|STRING)\b", re.IGNORECASE)
 _RE_UNIQUE_INLINE = re.compile(r"\bUNIQUE\b", re.IGNORECASE)
 _RE_DEFAULT = re.compile(r"\bDEFAULT\s+('(?:[^']|'')*'|-?\d+(?:\.\d+)?|TRUE|FALSE|NULL)\b", re.IGNORECASE)
-_RE_COL = re.compile(r"^\s*(\w+)\s+([A-Za-z]+(?:\s*\([^)]*\))?(?:\s+[A-Za-z]+)*)")
-_RE_COL_SKIP = re.compile(r"^\s*(CONSTRAINT|PRIMARY|FOREIGN|UNIQUE|CHECK)\b", re.IGNORECASE)
+_RE_COL = re.compile(r"^\s*[`\"\[]?(\w+)[`\"\]]?\s+([A-Za-z]+(?:\s*\([^)]*\))?(?:\s+[A-Za-z]+)*)")
+_RE_COL_SKIP = re.compile(r"^\s*[`\"\[]?(CONSTRAINT|PRIMARY|FOREIGN|UNIQUE|CHECK|KEY|INDEX|FULLTEXT)\b",
+                          re.IGNORECASE)
 
 # Bean Validation：注解 → 可执行原语。只收声明式校验，不收 @Transactional 之类
 _ANNOTATIONS: dict[str, str] = {
@@ -206,9 +238,7 @@ def harvest_ddl(paths: list[Path]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
-        for m in _RE_CREATE.finditer(text):
-            table, body = m.group(1), m.group(2)
-            body_start = m.start(2)
+        for table, body, body_start in _iter_create_tables(text):
             for cm in _RE_CONSTRAINT_CHECK.finditer(body):
                 assertion = _expr_to_assert(cm.group(2))
                 if assertion is None:
@@ -328,8 +358,34 @@ def _ptr_token(token: str) -> str:
     return token.replace("~", "~0").replace("/", "~1")
 
 
+def _load_spec(path: Path) -> dict[str, Any]:
+    """读接口契约：先按 JSON，再按 YAML（PyYAML 为可选依赖）。
+
+    实测故障：OpenAPI 大量以 .yaml 提供，旧实现直接 json.loads 会抛异常，
+    整个 oracle 支柱崩掉 —— 「没解析」被表现成「引擎失败」，很容易被读成仓库有问题。
+    """
+    text = path.read_text(encoding="utf-8")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    if path.suffix.lower() in (".yaml", ".yml") or text.lstrip().startswith(("openapi:", "swagger:")):
+        try:
+            import yaml  # 可选依赖；缺失时显式报缺口，不静默跳过
+        except ImportError as exc:
+            raise ValueError(f"{path.name} 是 YAML，当前环境无 PyYAML，未解析") from exc
+        try:
+            doc = yaml.safe_load(text)
+        except Exception as exc:  # noqa: BLE001 - 解析器异常类型不稳定
+            raise ValueError(f"{path.name} YAML 解析失败：{exc}") from exc
+        if not isinstance(doc, dict):
+            raise ValueError(f"{path.name} 解析后不是对象")
+        return doc
+    raise ValueError(f"{path.name} 既不是 JSON，也不是可识别的 YAML")
+
+
 def harvest_openapi(path: Path) -> list[dict[str, Any]]:
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc = _load_spec(path)
     out: list[dict[str, Any]] = []
     schemas = (doc.get("components") or {}).get("schemas") or {}
     for name, schema in schemas.items():
@@ -424,11 +480,14 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
         in_table = False
         table_cols: list[str] = []
         table_kind = "other"
+        current_table = ""
         problem_class: str | None = None
         for idx, raw in enumerate(lines, start=1):
             hm = _RE_DOC_HEADING.match(raw)
             if hm:
                 heading = hm.group(2).strip()
+                tn = _RE_TABLE_NAME.search(heading)
+                current_table = tn.group(1) if tn else ""
                 in_undefined = "未定义" in heading
                 in_acceptance = "验收" in heading
                 in_table = False
@@ -541,6 +600,65 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
                             "source": {"kind": "document", "reference": ref, "text": cell},
                             "note": f"接口表「{heading}」校验要点为空，可见登记；路径={path_cell}",
                         })
+                elif table_kind == "api_params":
+                    pname = row.get(table_cols[0], "").strip().strip("`").strip()
+                    req_cell = next((row.get(c, "") for c in table_cols
+                                     if c in ("必填", "是否必填", "是否可选")), "")
+                    desc = next((row.get(c, "") for c in table_cols
+                                 if c in ("说明", "描述", "备注")), "")
+                    assertions = []
+                    if req_cell.strip() in ("是", "必填", "Y", "true", "TRUE", "1"):
+                        assertions.append({"type": "not_null"})
+                    assertions.extend(_field_asserts(desc))
+                    if not pname or not assertions:
+                        untranscribed.append({
+                            "id": f"doc:untranscribed:{path.stem}:{idx}",
+                            "level": LEVEL_CONTRACT, "confirmation": NEEDS_CONFIRMATION,
+                            "gate_eligible": False,
+                            "source": {"kind": "document", "reference": ref,
+                                       "text": " | ".join(cells)},
+                            "note": f"参数表「{heading}」该行无可确定性转录的规则",
+                        })
+                        continue
+                    for n, assertion in enumerate(assertions, start=1):
+                        suffix = ".param" if n == 1 else f".param.{n}"
+                        out.append(_oracle(
+                            f"doc:{path.stem}:{idx}{suffix}", LEVEL_CONTRACT, "document", ref,
+                            f"{pname} | {req_cell} | {desc}", {"field": pname},
+                            {**assertion, "field": pname},
+                            f"参数表「{heading}」；规则取自原文（必填/说明列）"))
+                elif table_kind == "field_table":
+                    fname = row.get(table_cols[0], "").strip().strip("`").strip()
+                    desc = next((row.get(c, "") for c in table_cols
+                                 if c in ("说明", "描述", "含义")), "")
+                    if not fname or not current_table:
+                        untranscribed.append({
+                            "id": f"doc:untranscribed:{path.stem}:{idx}",
+                            "level": LEVEL_BUSINESS, "confirmation": NEEDS_CONFIRMATION,
+                            "gate_eligible": False,
+                            "source": {"kind": "document", "reference": ref,
+                                       "text": " | ".join(cells)},
+                            "note": "字段表行缺字段名或所在标题未给出 `table`，不猜归属",
+                        })
+                        continue
+                    assertions = _field_asserts(desc)
+                    if not assertions:
+                        untranscribed.append({
+                            "id": f"doc:untranscribed:{path.stem}:{idx}",
+                            "level": LEVEL_BUSINESS, "confirmation": NEEDS_CONFIRMATION,
+                            "gate_eligible": False,
+                            "source": {"kind": "document", "reference": ref,
+                                       "text": f"{fname} | {desc}"},
+                            "note": f"字段表「{heading}」说明列无可确定性转录的规则",
+                        })
+                        continue
+                    for n, assertion in enumerate(assertions, start=1):
+                        suffix = ".field" if n == 1 else f".field.{n}"
+                        out.append(_oracle(
+                            f"doc:{path.stem}:{idx}{suffix}", LEVEL_BUSINESS, "document", ref,
+                            f"{fname} | {desc}", {"table": current_table, "field": fname},
+                            {**assertion, "field": fname},
+                            f"字段表「{heading}」表={current_table}；规则取自说明列原文"))
                 else:
                     untranscribed.append({
                         "id": f"doc:untranscribed:{path.stem}:{idx}",
@@ -585,6 +703,16 @@ def harvest_document(paths: list[Path]) -> tuple[list[dict[str, Any]], list[dict
                     "source": {"kind": "document", "reference": ref, "text": body},
                     "note": "需产品确认条目的佐证——不得当 confirmed 规则",
                 })
+                continue
+
+            pf, pa = _param_bullet_asserts(body)
+            if pf and pa and any(k in body for k in ("必填", "可选", "默认", "最小", "最大")):
+                for n, assertion in enumerate(pa, start=1):
+                    suffix = ".param" if n == 1 else f".param.{n}"
+                    out.append(_oracle(f"doc:{path.stem}:{idx}{suffix}", LEVEL_CONTRACT,
+                                       "document", ref, body, {"field": pf},
+                                       {**assertion, "field": pf},
+                                       f"参数规则（章节「{heading}」），字段名取自原文"))
                 continue
 
             cm = _RE_DOC_CMP.match(body)
@@ -690,7 +818,11 @@ def openapi_parameter_names(path: Path) -> set[str]:
     """OpenAPI 路径参数名（page/pageSize 等真实字段，不在 components/schemas 里）。"""
     if not path or not path.is_file():
         return set()
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        doc = _load_spec(path)
+    except ValueError:
+        # 解析失败已在 main 里登记为缺口；这里返回空集，不再二次崩溃
+        return set()
     names: set[str] = set()
     for item in (doc.get("paths") or {}).values():
         if not isinstance(item, dict):
@@ -776,9 +908,7 @@ def ddl_column_tables(paths: list[Path]) -> dict[str, list[dict[str, str]]]:
     colmap: dict[str, list[dict[str, str]]] = {}
     for path in paths:
         text = path.read_text(encoding="utf-8", errors="replace")
-        for m in _RE_CREATE.finditer(text):
-            table, body = m.group(1), m.group(2)
-            body_start = m.start(2)
+        for table, body, body_start in _iter_create_tables(text):
             offset = 0
             for raw in body.split("\n"):
                 line_pos = body_start + offset
@@ -809,6 +939,21 @@ def bind_l0_scope(oracles: list[dict[str, Any]],
             continue
         field = o["assert"].get("field") or o["target"].get("field")
         entries = colmap.get(field) if isinstance(field, str) else None
+        declared_table = str(o["target"].get("table") or "")
+        if declared_table:
+            # 文档已写明表 → 只认这张表，绝不按同名列扩散到别的表。
+            # 曾实测：一条 iam_account.status 被扩散成 29 张表的 status 规则。
+            hit = next((e for e in entries or [] if e["table"] == declared_table), None)
+            if hit:
+                o["target"]["scope_evidence"] = hit["reference"]
+                o["target"]["scope_bindable"] = True
+                o["note"] += f"；scope 保持文档声明的表 {declared_table}（DDL 证据 {hit['reference']}）"
+            else:
+                o["target"]["scope_bindable"] = False
+                o["note"] += (f"；文档声明表 {declared_table} 在 DDL 中找不到同名字段 {field}，"
+                              f"scope 保留文档归属并显式标不可绑定")
+            out.append(o)
+            continue
         if not entries:
             o["target"]["scope_bindable"] = False
             o["note"] += "；字段非 DDL 列名（DTO 字段/散文），无 DB scope 绑定，显式不可绑定"
@@ -878,7 +1023,64 @@ def _table_kind(cols: list[str]) -> str:
         return "confirmed"
     if "校验要点" in cols:
         return "interface"
+    if cols and cols[0] in ("参数", "参数名", "字段", "名称") and any(
+            c in ("必填", "是否必填", "是否可选") for c in cols):
+        return "api_params"
+    if cols and cols[0] in ("字段", "字段名", "列名") and any(
+            c in ("说明", "描述", "含义") for c in cols):
+        return "field_table"
     return "other"
+
+
+_RE_PARAM_BULLET = re.compile(r"`([A-Za-z_]\w*)`\s*(?:（([^）]*)）)?")
+_RE_CLAUSE_MIN = re.compile(r"最小\s*(\d+(?:\.\d+)?)")
+_RE_CLAUSE_MAX = re.compile(r"最大\s*(\d+(?:\.\d+)?)")
+
+
+def _param_bullet_asserts(body: str) -> tuple[str, list[dict[str, Any]]]:
+    """散文参数规则：`field`（必填/可选，默认 X，最小 N）。只认紧贴字段名的括号。"""
+    m = _RE_PARAM_BULLET.search(body)
+    if not m:
+        return "", []
+    field = m.group(1)
+    clause = m.group(2) or ""
+    out: list[dict[str, Any]] = []
+    if "必填" in clause or re.search(rf"`{re.escape(field)}`\s*必填", body):
+        out.append({"type": "not_null"})
+    mn = _RE_CLAUSE_MIN.search(clause)
+    if mn:
+        out.append({"type": "field_cmp", "op": ">=", "value": _literal(mn.group(1))})
+    mx = _RE_CLAUSE_MAX.search(clause)
+    if mx:
+        out.append({"type": "field_cmp", "op": "<=", "value": _literal(mx.group(1))})
+    dm = re.search(r"默认\s*(?:为|是|=)?\s*`?([\w.-]+)`?", clause)
+    if dm:
+        out.append({"type": "default", "value": _literal(dm.group(1))})
+    return field, out
+
+
+def _field_asserts(desc: str) -> list[dict[str, Any]]:
+    """字段说明列 → 封闭原语。只转录原文里写死的枚举/上限/比较，不猜语义。"""
+    out: list[dict[str, Any]] = []
+    m = _RE_FIELD_ENUM.search(desc) or _RE_FIELD_ENUM_UP.search(desc)
+    if m:
+        vals = [v.strip() for v in m.group(1).split("/") if v.strip()]
+        # 文档常写「A / B / C，当前阶段只启用 A」——有效域是 A，不是全量枚举。
+        q = re.search(r"(?:只启用|仅启用|只开启|仅开启)\s*`?([a-z][a-z0-9_]*)`?", desc)
+        if q:
+            vals = [q.group(1)]
+        if len(vals) >= 1:
+            out.append({"type": "in", "value": vals})
+    mm = _RE_FIELD_MAX.search(desc)
+    if mm:
+        a: dict[str, Any] = {"type": "range", "maximum": _literal(mm.group(1))}
+        if mm.group(2):
+            a["unit"] = mm.group(2)
+        out.append(a)
+    cm = _RE_FIELD_CMP.search(desc)
+    if cm:
+        out.append({"type": "field_cmp", "op": cm.group(1), "value": _literal(cm.group(2))})
+    return out
 
 
 def _interface_asserts(cell: str) -> tuple[list[dict[str, Any]], list[str]]:
@@ -1019,7 +1221,18 @@ def main() -> int:
     oracles += harvest_ddl(ddl_files)
     oracles += harvest_annotations(java_files)
     if openapi and openapi.is_file():
-        oracles += harvest_openapi(openapi)
+        try:
+            oracles += harvest_openapi(openapi)
+        except ValueError as exc:
+            # 解析失败必须变成可见缺口，不能崩、也不能当「没有问题」
+            untranscribed.append({
+                "id": f"openapi:unparsed:{openapi.name}",
+                "level": LEVEL_CONTRACT,
+                "confirmation": NEEDS_CONFIRMATION,
+                "gate_eligible": False,
+                "source": {"kind": "openapi", "reference": openapi.name, "text": ""},
+                "note": f"接口契约未解析：{exc} —— 该来源的判据缺失，不是没有问题",
+            })
     oracles = dedupe(oracles)
     oracles = demote_unverified_fields(oracles, field_inventory(oracles))
     oracles, scope_stats = bind_l0_scope(oracles, ddl_column_tables(ddl_files))

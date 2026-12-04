@@ -49,13 +49,17 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import conventions
 import findings_schema
 from surface import load_surfaces
 
 SEED = 20261107
 
-NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "TABLE", "ENTITY_FIELD")
-EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES")
+NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD", "STORE", "PEER")
+EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES", "MUTATES", "CALLS_OUT")
+
+# 非 SQL 存储家族：没有「表」的概念，但同样会被代码改
+NON_SQL_STORES = ("redis", "mongo", "elasticsearch", "cassandra", "file", "mq")
 
 # 语句首词分类词表（用于解析输入里携带的 @Query 原文，不是内置的项目 SQL）
 READ_HINTS = ("find", "exists", "read", "get", "query", "list", "select", "load", "count")
@@ -190,13 +194,24 @@ def anchor_tables(invariant: dict[str, Any], ent_map: dict[str, str]) -> list[st
 
 # ---------------------------------------------------------------- 图构建
 
-def _classify(simple: str) -> str | None:
-    if simple.endswith("Controller"):
-        return "HTTP_ENTRY"
-    if simple.endswith("Service"):
-        return "SVC_OP"
-    if simple.endswith("Repository"):
-        return "REPO_OP"
+# 非控制器/服务/仓库的可执行组件：过滤器、拦截器、异常处理、启动任务、Mapper、配置。
+# 之前只认三个后缀，导致 config 包整体消失 —— 启动任务与过滤器成了完全看不见的盲区。
+COMPONENT_SUFFIXES = (
+    "Initializer", "Filter", "Interceptor", "Advice", "Handler",
+    "Config", "Configuration", "Listener", "Aspect", "Job", "Task",
+    "Scheduler", "Runner", "Validator", "Provider", "Factory", "Resolver",
+    "Mapper", "Application",
+)
+
+
+def _classify(simple: str, kind: str | None = None) -> str | None:
+    # 分层命名来自可扩充的约定表（pilot/conventions/java_ecosystem.json）：
+    # 换项目翻出的 *ServiceImpl / *Mapper / *Dao 之类，应当先铺进去，而不是坏了再补。
+    ntype = conventions.layer_of(simple, kind)
+    if ntype:
+        return ntype
+    if simple.endswith(COMPONENT_SUFFIXES):
+        return "COMPONENT"
     return None
 
 
@@ -209,6 +224,23 @@ _OUTBOUND_HTTP_HINTS = ("java.net.http.", "okhttp3.", "org.apache.http.", "feign
 def _is_http_client(f: dict[str, Any]) -> bool:
     calls = list(f.get("external_calls") or []) + list(f.get("internal_calls") or [])
     return any(any(h in c for h in _OUTBOUND_HTTP_HINTS) for c in calls)
+
+
+_JAXRS_VERB_NAMES = {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}
+
+
+def _is_entry_fn(f: dict[str, Any], controller_classes: set[str],
+                 path_classes: set[str]) -> bool:
+    """无 Controller/Resource 后缀的入口：按**声明注解**判，不按名字判。
+
+    覆盖 Spring @RestController、JAX-RS 类级 @Path + 动词、Nutz @At。
+    实测 nutzboot-demo：入口类叫 MainLauncher，名字里没有任何入口线索。
+    """
+    cls = f.get("class") or ""
+    names = {a.get("type", "").rsplit(".", 1)[-1] for a in f.get("annotations") or []}
+    if cls in controller_classes or "At" in names:
+        return True
+    return cls in path_classes and bool(names & _JAXRS_VERB_NAMES)
 
 
 def repo_access(method: str, decl: dict[str, Any] | None) -> tuple[str, str]:
@@ -334,9 +366,21 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
         edges.append({"from": src, "to": dst, "type": etype, **kw})
 
     # ---- 节点 ----
+    controller_classes: set[str] = set()
+    path_classes: set[str] = set()
+    for f in funcs:
+        cls = f.get("class") or ""
+        names = {a.get("type", "").rsplit(".", 1)[-1]
+                 for a in (f.get("annotations") or []) + (f.get("class_annotations") or [])}
+        if names & {"RestController", "Controller"}:
+            controller_classes.add(cls)
+        if "Path" in names:
+            path_classes.add(cls)
     for (cls, method), f in by_cm.items():
         simple = _simple(cls)
-        ntype = _classify(simple)
+        ntype = _classify(simple, f.get("class_kind"))
+        if not ntype and _is_entry_fn(f, controller_classes, path_classes):
+            ntype = "HTTP_ENTRY"
         if not ntype and _is_http_client(f):
             ntype = "HTTP_CLIENT"
         if not ntype:
@@ -353,6 +397,17 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
                 add_node(f"field:{_simple(entity)}.{field}", "ENTITY_FIELD",
                          entity=_simple(entity), field=field,
                          column=col.get("column"), table=rec.get("table"))
+
+    # 纯 SQL 访问的表（如 Quartz）没有 JPA 实体，字段作用域会整块缺失。
+    # 用列名建字段节点，entity 记表名 —— 只是「作用域定位」，不代表有实体类。
+    jpa_tables = {rec.get("table") for rec in jpa.values() if rec.get("table")}
+    for table, rec in ddl.items():
+        if table in jpa_tables:
+            continue
+        for column in (rec.get("columns") or {}):
+            add_node(f"field:{table}.{column}", "ENTITY_FIELD",
+                     entity=table, field=column, column=column, table=table,
+                     note="无 JPA 实体，字段节点由 DDL 列派生")
 
     # ---- 只被调用、没被声明的仓储方法 ----
     # Spring Data 的仓储接口通常不声明方法（继承自 JpaRepository），
@@ -379,7 +434,7 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
     # ---- 污点 ----
     getter_reads_emitted = 0
     for nid, node in nodes.items():
-        if node["type"] not in ("HTTP_ENTRY", "SVC_OP", "REPO_OP"):
+        if node["type"] not in ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT"):
             continue
         f = by_cm.get((node["cls"], node["method"]), {})
         calls = list(f.get("internal_calls") or [])
@@ -586,8 +641,8 @@ def bind_entries(openapi: dict[str, Any], nodes: dict[str, Any]) -> tuple[dict[s
             cands: list[str] = []
             for cls in sorted(by_class):
                 simple = _simple(cls)
-                stem = simple[:-len("Controller")] if simple.endswith("Controller") else simple
-                if not wanted or any(w.lower() == stem.lower() for w in wanted):
+                stem = _norm_name(simple[:-len("Controller")] if simple.endswith("Controller") else simple)
+                if not wanted or any(_norm_name(w) == stem for w in wanted):
                     cands.append(cls)
             hit = ""
             for cls in cands:
@@ -607,6 +662,20 @@ def bind_entries(openapi: dict[str, Any], nodes: dict[str, Any]) -> tuple[dict[s
     return bindings, unbound
 
 
+def _norm_name(s: str) -> str:
+    """把 URL 资源名与类名归一到同一形状：去连字符/下划线、复数转单数。
+
+    实测需要：`categories`→`category`（不能只砍尾部 s，会得到 categorie）、
+    `package-types`→`packagetype`（类名里没有连字符）。
+    """
+    s = str(s).lower().replace("-", "").replace("_", "").replace(" ", "")
+    if s.endswith("ies") and len(s) > 4:
+        s = s[:-3] + "y"
+    elif s.endswith("s") and not s.endswith(("ss", "us", "is")) and len(s) > 3:
+        s = s[:-1]
+    return s
+
+
 def _controller_keys(op: dict[str, Any], path: str) -> list[str]:
     """从 tag / 路径推出控制器名关键词（`order-controller` → order）。"""
     keys: list[str] = []
@@ -619,8 +688,7 @@ def _controller_keys(op: dict[str, Any], path: str) -> list[str]:
     if len(segs) >= 2 and segs[0] in ("api", "v1", "v2"):
         segs = segs[1:]
     if segs:
-        resource = segs[0].lower()
-        keys.append(resource[:-1] if resource.endswith("s") else resource)
+        keys.append(segs[0])
     return keys
 
 
@@ -749,6 +817,145 @@ def validate_field_access(data: Any) -> dict[str, Any]:
     return classes
 
 
+def _enrich_data_targets(net: dict[str, Any], base: Path) -> None:
+    """把数据访问落到目标上：SQL 文本 → 表（WRITES/READS），非 SQL 家族 → 存储（MUTATES）。
+
+    没有这一步，「JDBC 那条 UPDATE 动了哪张表」「谁在改 Redis」都答不了。
+    只在单元已被收进图时加边；跳过的单元计数，不静默。
+    """
+    nodes, edges = net["nodes"], net["edges"]
+    added = {"sql_edges": 0, "store_edges": 0, "skipped_units": 0, "added_nodes": 0}
+
+    def ensure_node(unit: str) -> None:
+        """有数据访问的单元必须进图 —— 否则 RedisUtils 这类工具类的写会被静默丢掉。
+        它们不匹配任何分层后缀，但确实在改外部状态。"""
+        if unit in nodes:
+            return
+        cls, _, method = unit.partition("#")
+        nodes[unit] = {"id": unit, "type": "COMPONENT", "cls": cls, "method": method,
+                       "simple": _simple(cls), "declared": False,
+                       "note": "由数据访问事件补入（不匹配分层后缀）"}
+        added["added_nodes"] += 1
+
+    su = base / "sql_usage.json"
+    if su.exists():
+        doc = json.loads(su.read_text(encoding="utf-8"))
+        for unit, events in (doc.get("units") or {}).items():
+            if unit not in nodes:
+                ensure_node(unit)
+            for ev in events:
+                acc = ev.get("access")
+                if acc not in ("read", "write"):
+                    continue
+                for tbl in ev.get("tables") or []:
+                    tid = f"table:{tbl}"
+                    if tid not in nodes:
+                        continue
+                    etype = "WRITES" if acc == "write" else "READS"
+                    if any(e["from"] == unit and e["to"] == tid and e["type"] == etype for e in edges):
+                        continue
+                    edges.append({"from": unit, "to": tid, "type": etype,
+                                  "evidence": "sql-text", "access": acc,
+                                  "statement": str(ev.get("text", ""))[:120]})
+                    added["sql_edges"] += 1
+
+    xe = base / "xml_edges.json"
+    if xe.exists():
+        doc = json.loads(xe.read_text(encoding="utf-8"))
+        # MyBatis 的实体↔表映射：XML 的 parameterType/resultType 是作者写下的，不是猜。
+        # 没有它，DDL 判据只能定位到「表名」，而细胞写的是「实体名」，两边对不上。
+        for table, ents in (doc.get("entity_tables") or {}).items():
+            if len(ents) != 1:
+                continue
+            for node in nodes.values():
+                if (node.get("type") == "ENTITY_FIELD" and node.get("table") == table
+                        and node.get("entity") == table):
+                    node["entity"] = ents[0]
+        for e in doc.get("edges") or []:
+            src, dst, etype = e.get("from"), e.get("to"), e.get("type")
+            if etype not in ("WRITES", "READS") or src not in nodes or dst not in nodes:
+                continue
+            if any(x["from"] == src and x["to"] == dst and x["type"] == etype for x in edges):
+                continue
+            edges.append({"from": src, "to": dst, "type": etype,
+                          "evidence": e.get("evidence", "xml"), "access":
+                          "write" if etype == "WRITES" else "read"})
+            added["sql_edges"] += 1
+
+    da = base / "data_access.json"
+    if da.exists():
+        doc = json.loads(da.read_text(encoding="utf-8"))
+        for unit, events in (doc.get("units") or {}).items():
+            has_store = any(ev.get("family") in NON_SQL_STORES for ev in events)
+            if unit not in nodes:
+                if not has_store:
+                    added["skipped_units"] += 1
+                    continue
+                ensure_node(unit)
+            for ev in events:
+                fam = ev.get("family")
+                if fam not in NON_SQL_STORES:
+                    continue
+                sid = f"store:{fam}"
+                if sid not in nodes:
+                    nodes[sid] = {"id": sid, "type": "STORE", "store": fam}
+                if any(e["from"] == unit and e["to"] == sid and e["type"] == "MUTATES" for e in edges):
+                    continue
+                edges.append({"from": unit, "to": sid, "type": "MUTATES",
+                              "access": ev.get("access"),
+                              "via": f"{ev.get('class')}#{ev.get('method')}"})
+                added["store_edges"] += 1
+
+    c = net["counts"]
+    c["nodes"] = len(nodes)
+    c["edges"] = len(edges)
+    c["by_type"] = {t: sum(1 for n in nodes.values() if n["type"] == t) for t in NODE_TYPES}
+    c["edges_by_type"] = {t: sum(1 for e in edges if e["type"] == t) for t in EDGE_TYPES}
+    net["data_targets"] = added
+
+
+def _enrich_external_peers(net: dict[str, Any], base: Path) -> None:
+    """跨系统调用 → peer 节点 + CALLS_OUT 边。
+
+    数据不在本机时，代码一定在跟某个对端说话：HTTP / RPC / MQ / SSH / 对象存储 / 裸套接字。
+    协议底座统一记在边上（tcp/udp），目的地只在字面量里能读到时才写。
+    """
+    nodes, edges = net["nodes"], net["edges"]
+    path = base / "external_calls.json"
+    if not path.exists():
+        return
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    added = 0
+    for unit, events in (doc.get("units") or {}).items():
+        if unit not in nodes:
+            cls, _, method = unit.partition("#")
+            nodes[unit] = {"id": unit, "type": "COMPONENT", "cls": cls, "method": method,
+                           "simple": _simple(cls), "declared": False,
+                           "note": "由跨系统调用事件补入（不匹配分层后缀）"}
+        for ev in events:
+            fam = ev.get("family")
+            dest = ev.get("destination")
+            dest_key = dest if isinstance(dest, str) and dest else "*"
+            pid = f"peer:{fam}:{dest_key}"
+            if pid not in nodes:
+                nodes[pid] = {"id": pid, "type": "PEER", "family": fam,
+                              "destination": dest if dest_key != "*" else "",
+                              "protocol": ev.get("protocol")}
+            if any(e["from"] == unit and e["to"] == pid and e["type"] == "CALLS_OUT" for e in edges):
+                continue
+            edges.append({"from": unit, "to": pid, "type": "CALLS_OUT",
+                          "family": fam, "protocol": ev.get("protocol"),
+                          "evidence": ev.get("evidence")})
+            added += 1
+
+    c = net["counts"]
+    c["nodes"] = len(nodes)
+    c["edges"] = len(edges)
+    c["by_type"] = {t: sum(1 for n in nodes.values() if n["type"] == t) for t in NODE_TYPES}
+    c["edges_by_type"] = {t: sum(1 for e in edges if e["type"] == t) for t in EDGE_TYPES}
+    net["external_peers"] = {"edges": added}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="可执行依赖图构建器（通用引擎）")
     ap.add_argument("--out", default="", help="输出路径（默认 <产物目录>/relation_net.json）")
@@ -794,6 +1001,8 @@ def main() -> int:
     # 显式声明本图的建模域：消费者据此把域外细胞标 not_applicable，而不是静默算成「未知足迹」。
     # 实测教训：net 是方法层的，units 含类层/文件层细胞，混在一个分母里会产出误导性覆盖率。
     net["modeling_domain"] = modeling_domain_declaration(getter_reads_active=fa_classes is not None)
+    _enrich_data_targets(net, base)
+    _enrich_external_peers(net, base)
     out = Path(args.out) if args.out else base / "relation_net.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     # 实测过陈旧产物：relation_net.json 比 fn_declaration.json 旧 → 少 47 条自调用边，

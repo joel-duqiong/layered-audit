@@ -2,29 +2,30 @@
   "schema_version": 1,
   "seed": 20261107,
   "counts": {
-    "nodes": 162,
-    "edges": 198,
+    "nodes": 217,
+    "edges": 246,
     "by_type": {
       "HTTP_ENTRY": 25,
       "SVC_OP": 77,
       "REPO_OP": 28,
+      "COMPONENT": 30,
       "TABLE": 6,
-      "ENTITY_FIELD": 26
+      "ENTITY_FIELD": 51
     },
     "edges_by_type": {
       "EXPOSES": 24,
-      "CALLS": 110,
+      "CALLS": 139,
       "READS": 24,
       "WRITES": 15,
-      "DERIVES": 25
+      "DERIVES": 44
     },
     "edges_by_access": {
       "write": 15,
       "read": 24,
       "unknown": 0
     },
-    "bindings": 19,
-    "unbound": 6,
+    "bindings": 25,
+    "unbound": 0,
     "invariants": 6
   },
   "bindings": {
@@ -41,21 +42,20 @@
     "POST /api/products": "com.jiuyan.banquet.controller.ProductController#create",
     "GET /api/packages": "com.jiuyan.banquet.controller.PackageController#list",
     "POST /api/packages": "com.jiuyan.banquet.controller.PackageController#create",
+    "GET /api/package-types": "com.jiuyan.banquet.controller.PackageTypeController#list",
+    "POST /api/package-types": "com.jiuyan.banquet.controller.PackageTypeController#create",
     "GET /api/orders": "com.jiuyan.banquet.controller.OrderController#list",
     "POST /api/orders": "com.jiuyan.banquet.controller.OrderController#create",
+    "GET /api/categories": "com.jiuyan.banquet.controller.CategoryController#list",
+    "POST /api/categories": "com.jiuyan.banquet.controller.CategoryController#create",
     "PATCH /api/products/{id}/status": "com.jiuyan.banquet.controller.ProductController#updateStatus",
     "PATCH /api/packages/{id}/status": "com.jiuyan.banquet.controller.PackageController#updateStatus",
     "PATCH /api/orders/{id}/status": "com.jiuyan.banquet.controller.OrderController#updateStatus",
-    "GET /api/health": "com.jiuyan.banquet.controller.HealthController#health"
+    "GET /api/health": "com.jiuyan.banquet.controller.HealthController#health",
+    "DELETE /api/package-types/{id}": "com.jiuyan.banquet.controller.PackageTypeController#delete",
+    "DELETE /api/categories/{id}": "com.jiuyan.banquet.controller.CategoryController#delete"
   },
-  "unbound": [
-    "GET /api/package-types",
-    "POST /api/package-types",
-    "GET /api/categories",
-    "POST /api/categories",
-    "DELETE /api/package-types/{id}",
-    "DELETE /api/categories/{id}"
-  ],
+  "unbound": [],
   "invariant_anchors": {
     "BI-DEPOSIT-LTE-FINAL-AMOUNT": {
       "entity": "order",
@@ -151,6 +151,300 @@
     }
   },
   "nodes": {
+    "com.jiuyan.banquet.BanquetApplication#main": {
+      "id": "com.jiuyan.banquet.BanquetApplication#main",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.BanquetApplication",
+      "method": "main",
+      "simple": "BanquetApplication",
+      "file": "",
+      "modifiers": "public static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.ApiResponseAdvice#supports": {
+      "id": "com.jiuyan.banquet.config.ApiResponseAdvice#supports",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.ApiResponseAdvice",
+      "method": "supports",
+      "simple": "ApiResponseAdvice",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 2,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite": {
+      "id": "com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.ApiResponseAdvice",
+      "method": "beforeBodyWrite",
+      "simple": "ApiResponseAdvice",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [
+          "com.jiuyan.banquet.dto.ApiResponse.ok"
+        ],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 5,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI": {
+      "id": "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.OpenApiConfig",
+      "method": "banquetOpenAPI",
+      "simple": "OpenApiConfig",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#run": {
+      "id": "com.jiuyan.banquet.config.SeedAssetInitializer#run",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.SeedAssetInitializer",
+      "method": "run",
+      "simple": "SeedAssetInitializer",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [
+          "java.nio.file.Files.createDirectories"
+        ],
+        "is_pure": false,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages": {
+      "id": "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.SeedAssetInitializer",
+      "method": "copySeedImages",
+      "simple": "SeedAssetInitializer",
+      "file": "",
+      "modifiers": "private",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 2,
+        "side_effects": [
+          "java.nio.file.Files.createDirectories"
+        ],
+        "is_pure": false,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource": {
+      "id": "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.SeedAssetInitializer",
+      "method": "copyResource",
+      "simple": "SeedAssetInitializer",
+      "file": "",
+      "modifiers": "private",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 4,
+        "side_effects": [
+          "java.io.InputStream.close",
+          "java.nio.file.Files.copy",
+          "org.springframework.core.io.ClassPathResource.getInputStream"
+        ],
+        "is_pure": false,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory": {
+      "id": "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.SeedAssetInitializer",
+      "method": "cleanDirectory",
+      "simple": "SeedAssetInitializer",
+      "file": "",
+      "modifiers": "private",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 7,
+        "side_effects": [
+          "java.nio.file.Files.deleteIfExists",
+          "java.nio.file.Files.isRegularFile",
+          "java.nio.file.Files.list"
+        ],
+        "is_pure": false,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal": {
+      "id": "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.TraceIdFilter",
+      "method": "doFilterInternal",
+      "simple": "TraceIdFilter",
+      "file": "",
+      "modifiers": "protected",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 3,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.TraceIdFilter#clientIp": {
+      "id": "com.jiuyan.banquet.config.TraceIdFilter#clientIp",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.TraceIdFilter",
+      "method": "clientIp",
+      "simple": "TraceIdFilter",
+      "file": "",
+      "modifiers": "private",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 2,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.WebConfig#addCorsMappings": {
+      "id": "com.jiuyan.banquet.config.WebConfig#addCorsMappings",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.WebConfig",
+      "method": "addCorsMappings",
+      "simple": "WebConfig",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.WebConfig#addResourceHandlers": {
+      "id": "com.jiuyan.banquet.config.WebConfig#addResourceHandlers",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.WebConfig",
+      "method": "addResourceHandlers",
+      "simple": "WebConfig",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.WebConfig#lambda$new$1": {
+      "id": "com.jiuyan.banquet.config.WebConfig#lambda$new$1",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.WebConfig",
+      "method": "lambda$new$1",
+      "simple": "WebConfig",
+      "file": "",
+      "modifiers": "private static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.config.WebConfig#lambda$new$0": {
+      "id": "com.jiuyan.banquet.config.WebConfig#lambda$new$0",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.config.WebConfig",
+      "method": "lambda$new$0",
+      "simple": "WebConfig",
+      "file": "",
+      "modifiers": "private static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 2,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
     "com.jiuyan.banquet.controller.CategoryController#list": {
       "id": "com.jiuyan.banquet.controller.CategoryController#list",
       "type": "HTTP_ENTRY",
@@ -170,7 +464,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "GET /api/categories"
     },
     "com.jiuyan.banquet.controller.CategoryController#create": {
       "id": "com.jiuyan.banquet.controller.CategoryController#create",
@@ -191,7 +485,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "POST /api/categories"
     },
     "com.jiuyan.banquet.controller.CategoryController#delete": {
       "id": "com.jiuyan.banquet.controller.CategoryController#delete",
@@ -212,7 +506,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "DELETE /api/categories/{id}"
     },
     "com.jiuyan.banquet.controller.HealthController#health": {
       "id": "com.jiuyan.banquet.controller.HealthController#health",
@@ -489,7 +783,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "GET /api/package-types"
     },
     "com.jiuyan.banquet.controller.PackageTypeController#create": {
       "id": "com.jiuyan.banquet.controller.PackageTypeController#create",
@@ -510,7 +804,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "POST /api/package-types"
     },
     "com.jiuyan.banquet.controller.PackageTypeController#delete": {
       "id": "com.jiuyan.banquet.controller.PackageTypeController#delete",
@@ -531,7 +825,7 @@
         "is_pure": true,
         "dispatch": {}
       },
-      "endpoint": ""
+      "endpoint": "DELETE /api/package-types/{id}"
     },
     "com.jiuyan.banquet.controller.ProductController#list": {
       "id": "com.jiuyan.banquet.controller.ProductController#list",
@@ -681,6 +975,328 @@
         "dispatch": {}
       },
       "endpoint": "POST /api/uploads/package-image"
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleBusiness",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleValidation",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleConstraintViolation",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleBadRequest",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 5,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleMaxUploadSize",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleClientAbort",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleDataIntegrity",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "handleUnknown",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "public",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#error": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "error",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "private",
+      "declared": true,
+      "taint": {
+        "source_fields": [
+          "com.jiuyan.banquet.dto.ApiResponse.error"
+        ],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0": {
+      "id": "com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.exception.GlobalExceptionHandler",
+      "method": "lambda$handleValidation$0",
+      "simple": "GlobalExceptionHandler",
+      "file": "",
+      "modifiers": "private static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.mapper.CategoryMapper#toResponse": {
+      "id": "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.mapper.CategoryMapper",
+      "method": "toResponse",
+      "simple": "CategoryMapper",
+      "file": "",
+      "modifiers": "public static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.mapper.OrderMapper#toResponse": {
+      "id": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.mapper.OrderMapper",
+      "method": "toResponse",
+      "simple": "OrderMapper",
+      "file": "",
+      "modifiers": "public static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 2,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.mapper.PackageMapper#toResponse": {
+      "id": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.mapper.PackageMapper",
+      "method": "toResponse",
+      "simple": "PackageMapper",
+      "file": "",
+      "modifiers": "public static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.mapper.PackageMapper#toItemResponse": {
+      "id": "com.jiuyan.banquet.mapper.PackageMapper#toItemResponse",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.mapper.PackageMapper",
+      "method": "toItemResponse",
+      "simple": "PackageMapper",
+      "file": "",
+      "modifiers": "private static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse": {
+      "id": "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.mapper.PackageTypeMapper",
+      "method": "toResponse",
+      "simple": "PackageTypeMapper",
+      "file": "",
+      "modifiers": "public static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
+    },
+    "com.jiuyan.banquet.mapper.ProductMapper#toResponse": {
+      "id": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+      "type": "COMPONENT",
+      "cls": "com.jiuyan.banquet.mapper.ProductMapper",
+      "method": "toResponse",
+      "simple": "ProductMapper",
+      "file": "",
+      "modifiers": "public static",
+      "declared": true,
+      "taint": {
+        "source_fields": [],
+        "sinks": [],
+        "guard": false,
+        "persist": false,
+        "branches": 0,
+        "side_effects": [],
+        "is_pure": true,
+        "dispatch": {}
+      }
     },
     "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse": {
       "id": "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse",
@@ -2944,6 +3560,22 @@
         "updated_at"
       ]
     },
+    "field:BanquetOrder.createdAt": {
+      "id": "field:BanquetOrder.createdAt",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetOrder",
+      "field": "createdAt",
+      "column": "created_at",
+      "table": "orders"
+    },
+    "field:BanquetOrder.updatedAt": {
+      "id": "field:BanquetOrder.updatedAt",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetOrder",
+      "field": "updatedAt",
+      "column": "updated_at",
+      "table": "orders"
+    },
     "field:BanquetOrder.orderNo": {
       "id": "field:BanquetOrder.orderNo",
       "type": "ENTITY_FIELD",
@@ -3032,12 +3664,28 @@
       "column": "plan_total_cent",
       "table": "orders"
     },
+    "field:BanquetOrder.useFinalPrice": {
+      "id": "field:BanquetOrder.useFinalPrice",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetOrder",
+      "field": "useFinalPrice",
+      "column": "use_final_price",
+      "table": "orders"
+    },
     "field:BanquetOrder.finalPriceCent": {
       "id": "field:BanquetOrder.finalPriceCent",
       "type": "ENTITY_FIELD",
       "entity": "BanquetOrder",
       "field": "finalPriceCent",
       "column": "final_price_cent",
+      "table": "orders"
+    },
+    "field:BanquetOrder.depositCent": {
+      "id": "field:BanquetOrder.depositCent",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetOrder",
+      "field": "depositCent",
+      "column": "deposit_cent",
       "table": "orders"
     },
     "field:BanquetOrder.status": {
@@ -3047,6 +3695,30 @@
       "field": "status",
       "column": "status",
       "table": "orders"
+    },
+    "field:BanquetOrder.remark": {
+      "id": "field:BanquetOrder.remark",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetOrder",
+      "field": "remark",
+      "column": "remark",
+      "table": "orders"
+    },
+    "field:BanquetPackage.createdAt": {
+      "id": "field:BanquetPackage.createdAt",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetPackage",
+      "field": "createdAt",
+      "column": "created_at",
+      "table": "packages"
+    },
+    "field:BanquetPackage.updatedAt": {
+      "id": "field:BanquetPackage.updatedAt",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetPackage",
+      "field": "updatedAt",
+      "column": "updated_at",
+      "table": "packages"
     },
     "field:BanquetPackage.name": {
       "id": "field:BanquetPackage.name",
@@ -3080,6 +3752,30 @@
       "column": "image_url",
       "table": "packages"
     },
+    "field:BanquetPackage.description": {
+      "id": "field:BanquetPackage.description",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetPackage",
+      "field": "description",
+      "column": "description",
+      "table": "packages"
+    },
+    "field:BanquetPackage.isActive": {
+      "id": "field:BanquetPackage.isActive",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetPackage",
+      "field": "isActive",
+      "column": "is_active",
+      "table": "packages"
+    },
+    "field:BanquetPackage.isDeleted": {
+      "id": "field:BanquetPackage.isDeleted",
+      "type": "ENTITY_FIELD",
+      "entity": "BanquetPackage",
+      "field": "isDeleted",
+      "column": "is_deleted",
+      "table": "packages"
+    },
     "field:BaseEntity.createdAt": {
       "id": "field:BaseEntity.createdAt",
       "type": "ENTITY_FIELD",
@@ -3096,6 +3792,22 @@
       "column": "updated_at",
       "table": "base_entity"
     },
+    "field:Category.createdAt": {
+      "id": "field:Category.createdAt",
+      "type": "ENTITY_FIELD",
+      "entity": "Category",
+      "field": "createdAt",
+      "column": "created_at",
+      "table": "categories"
+    },
+    "field:Category.updatedAt": {
+      "id": "field:Category.updatedAt",
+      "type": "ENTITY_FIELD",
+      "entity": "Category",
+      "field": "updatedAt",
+      "column": "updated_at",
+      "table": "categories"
+    },
     "field:Category.name": {
       "id": "field:Category.name",
       "type": "ENTITY_FIELD",
@@ -3103,6 +3815,38 @@
       "field": "name",
       "column": "name",
       "table": "categories"
+    },
+    "field:Category.sortOrder": {
+      "id": "field:Category.sortOrder",
+      "type": "ENTITY_FIELD",
+      "entity": "Category",
+      "field": "sortOrder",
+      "column": "sort_order",
+      "table": "categories"
+    },
+    "field:Category.isDeleted": {
+      "id": "field:Category.isDeleted",
+      "type": "ENTITY_FIELD",
+      "entity": "Category",
+      "field": "isDeleted",
+      "column": "is_deleted",
+      "table": "categories"
+    },
+    "field:PackageItem.createdAt": {
+      "id": "field:PackageItem.createdAt",
+      "type": "ENTITY_FIELD",
+      "entity": "PackageItem",
+      "field": "createdAt",
+      "column": "created_at",
+      "table": "package_items"
+    },
+    "field:PackageItem.updatedAt": {
+      "id": "field:PackageItem.updatedAt",
+      "type": "ENTITY_FIELD",
+      "entity": "PackageItem",
+      "field": "updatedAt",
+      "column": "updated_at",
+      "table": "package_items"
     },
     "field:PackageItem.quantity": {
       "id": "field:PackageItem.quantity",
@@ -3112,6 +3856,22 @@
       "column": "quantity",
       "table": "package_items"
     },
+    "field:PackageType.createdAt": {
+      "id": "field:PackageType.createdAt",
+      "type": "ENTITY_FIELD",
+      "entity": "PackageType",
+      "field": "createdAt",
+      "column": "created_at",
+      "table": "package_types"
+    },
+    "field:PackageType.updatedAt": {
+      "id": "field:PackageType.updatedAt",
+      "type": "ENTITY_FIELD",
+      "entity": "PackageType",
+      "field": "updatedAt",
+      "column": "updated_at",
+      "table": "package_types"
+    },
     "field:PackageType.name": {
       "id": "field:PackageType.name",
       "type": "ENTITY_FIELD",
@@ -3119,6 +3879,38 @@
       "field": "name",
       "column": "name",
       "table": "package_types"
+    },
+    "field:PackageType.sortOrder": {
+      "id": "field:PackageType.sortOrder",
+      "type": "ENTITY_FIELD",
+      "entity": "PackageType",
+      "field": "sortOrder",
+      "column": "sort_order",
+      "table": "package_types"
+    },
+    "field:PackageType.isDeleted": {
+      "id": "field:PackageType.isDeleted",
+      "type": "ENTITY_FIELD",
+      "entity": "PackageType",
+      "field": "isDeleted",
+      "column": "is_deleted",
+      "table": "package_types"
+    },
+    "field:Product.createdAt": {
+      "id": "field:Product.createdAt",
+      "type": "ENTITY_FIELD",
+      "entity": "Product",
+      "field": "createdAt",
+      "column": "created_at",
+      "table": "products"
+    },
+    "field:Product.updatedAt": {
+      "id": "field:Product.updatedAt",
+      "type": "ENTITY_FIELD",
+      "entity": "Product",
+      "field": "updatedAt",
+      "column": "updated_at",
+      "table": "products"
     },
     "field:Product.name": {
       "id": "field:Product.name",
@@ -3150,6 +3942,30 @@
       "entity": "Product",
       "field": "imageUrl",
       "column": "image_url",
+      "table": "products"
+    },
+    "field:Product.description": {
+      "id": "field:Product.description",
+      "type": "ENTITY_FIELD",
+      "entity": "Product",
+      "field": "description",
+      "column": "description",
+      "table": "products"
+    },
+    "field:Product.isActive": {
+      "id": "field:Product.isActive",
+      "type": "ENTITY_FIELD",
+      "entity": "Product",
+      "field": "isActive",
+      "column": "is_active",
+      "table": "products"
+    },
+    "field:Product.isDeleted": {
+      "id": "field:Product.isDeleted",
+      "type": "ENTITY_FIELD",
+      "entity": "Product",
+      "field": "isDeleted",
+      "column": "is_deleted",
       "table": "products"
     },
     "com.jiuyan.banquet.repository.CategoryRepository#save": {
@@ -3386,6 +4202,31 @@
   },
   "edges": [
     {
+      "from": "com.jiuyan.banquet.config.SeedAssetInitializer#run",
+      "to": "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.config.SeedAssetInitializer#run",
+      "to": "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+      "to": "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+      "to": "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal",
+      "to": "com.jiuyan.banquet.config.TraceIdFilter#clientIp",
+      "type": "CALLS"
+    },
+    {
       "from": "com.jiuyan.banquet.controller.CategoryController#list",
       "to": "com.jiuyan.banquet.service.CategoryService#list",
       "type": "CALLS"
@@ -3624,6 +4465,41 @@
       "from": "com.jiuyan.banquet.controller.UploadController#uploadPackageImage",
       "to": "com.jiuyan.banquet.service.UploadService#uploadPackageImage",
       "type": "EXPOSES"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown",
+      "to": "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.CategoryService#list",
@@ -3637,6 +4513,17 @@
       "effect": "com.jiuyan.banquet.repository.CategoryRepository.findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
       "access": "read",
       "evidence": "derived-query"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.CategoryService#create",
+      "to": "field:Category.isDeleted",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Category.setIsDeleted"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.CategoryService#create",
+      "to": "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.CategoryService#create",
@@ -3663,6 +4550,17 @@
       "effect": "com.jiuyan.banquet.repository.CategoryRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.CategoryService#delete",
+      "to": "field:Category.isDeleted",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Category.setIsDeleted"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.CategoryService#delete",
+      "to": "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.CategoryService#delete",
@@ -3708,6 +4606,12 @@
       "to": "field:Category.name",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.Category.setName"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
+      "to": "field:Category.sortOrder",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Category.setSortOrder"
     },
     {
       "from": "com.jiuyan.banquet.service.CategoryService#lambda$create$0",
@@ -3762,6 +4666,11 @@
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#get",
+      "to": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#get",
       "to": "com.jiuyan.banquet.service.OrderService#findOrder",
       "type": "CALLS"
     },
@@ -3770,6 +4679,11 @@
       "to": "field:BanquetOrder.orderNo",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.BanquetOrder.setOrderNo"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#create",
+      "to": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#create",
@@ -3793,6 +4707,11 @@
       "effect": "com.jiuyan.banquet.repository.OrderRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#update",
+      "to": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#update",
@@ -3822,6 +4741,11 @@
       "to": "field:BanquetOrder.status",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.BanquetOrder.setStatus"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#updateStatus",
+      "to": "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#updateStatus",
@@ -3879,6 +4803,12 @@
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#apply",
+      "to": "field:BanquetOrder.depositCent",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetOrder.setDepositCent"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#apply",
       "to": "field:BanquetOrder.finalPriceCent",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.BanquetOrder.setFinalPriceCent"
@@ -3897,6 +4827,12 @@
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#apply",
+      "to": "field:BanquetOrder.remark",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetOrder.setRemark"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#apply",
       "to": "field:BanquetOrder.reservationTime",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.BanquetOrder.setReservationTime"
@@ -3912,6 +4848,12 @@
       "to": "field:BanquetOrder.tableCount",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.BanquetOrder.setTableCount"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.OrderService#apply",
+      "to": "field:BanquetOrder.useFinalPrice",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetOrder.setUseFinalPrice"
     },
     {
       "from": "com.jiuyan.banquet.service.OrderService#apply",
@@ -4045,7 +4987,17 @@
     },
     {
       "from": "com.jiuyan.banquet.service.PackageService#get",
+      "to": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#get",
       "to": "com.jiuyan.banquet.service.PackageService#findPackage",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#create",
+      "to": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
       "type": "CALLS"
     },
     {
@@ -4070,6 +5022,11 @@
       "effect": "com.jiuyan.banquet.repository.BanquetPackageRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#update",
+      "to": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.PackageService#update",
@@ -4101,6 +5058,17 @@
     },
     {
       "from": "com.jiuyan.banquet.service.PackageService#updateStatus",
+      "to": "field:BanquetPackage.isActive",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetPackage.setIsActive"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#updateStatus",
+      "to": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#updateStatus",
       "to": "com.jiuyan.banquet.repository.BanquetPackageRepository#save",
       "type": "CALLS"
     },
@@ -4116,6 +5084,23 @@
       "effect": "com.jiuyan.banquet.repository.BanquetPackageRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#delete",
+      "to": "field:BanquetPackage.isActive",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetPackage.setIsActive"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#delete",
+      "to": "field:BanquetPackage.isDeleted",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetPackage.setIsDeleted"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#delete",
+      "to": "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.PackageService#delete",
@@ -4156,9 +5141,21 @@
     },
     {
       "from": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "to": "field:BanquetPackage.description",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetPackage.setDescription"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#applyBase",
       "to": "field:BanquetPackage.imageUrl",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.BanquetPackage.setImageUrl"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageService#applyBase",
+      "to": "field:BanquetPackage.isActive",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.BanquetPackage.setIsActive"
     },
     {
       "from": "com.jiuyan.banquet.service.PackageService#applyBase",
@@ -4229,6 +5226,17 @@
     },
     {
       "from": "com.jiuyan.banquet.service.PackageTypeService#create",
+      "to": "field:PackageType.isDeleted",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.PackageType.setIsDeleted"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageTypeService#create",
+      "to": "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageTypeService#create",
       "to": "com.jiuyan.banquet.repository.PackageTypeRepository#findByName",
       "type": "CALLS"
     },
@@ -4252,6 +5260,17 @@
       "effect": "com.jiuyan.banquet.repository.PackageTypeRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageTypeService#delete",
+      "to": "field:PackageType.isDeleted",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.PackageType.setIsDeleted"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageTypeService#delete",
+      "to": "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.PackageTypeService#delete",
@@ -4300,6 +5319,12 @@
     },
     {
       "from": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
+      "to": "field:PackageType.sortOrder",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.PackageType.setSortOrder"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0",
       "to": "com.jiuyan.banquet.repository.PackageTypeRepository#findMaxSortOrder",
       "type": "CALLS"
     },
@@ -4341,6 +5366,11 @@
     },
     {
       "from": "com.jiuyan.banquet.service.ProductService#create",
+      "to": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+      "type": "CALLS"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#create",
       "to": "com.jiuyan.banquet.repository.ProductRepository#save",
       "type": "CALLS"
     },
@@ -4361,6 +5391,11 @@
       "effect": "com.jiuyan.banquet.repository.ProductRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#update",
+      "to": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.ProductService#update",
@@ -4389,6 +5424,17 @@
       "effect": "com.jiuyan.banquet.repository.ProductRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#updateStatus",
+      "to": "field:Product.isActive",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Product.setIsActive"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#updateStatus",
+      "to": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.ProductService#updateStatus",
@@ -4420,6 +5466,23 @@
       "effect": "com.jiuyan.banquet.repository.ProductRepository.save",
       "access": "write",
       "evidence": "crud-contract"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#delete",
+      "to": "field:Product.isActive",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Product.setIsActive"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#delete",
+      "to": "field:Product.isDeleted",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Product.setIsDeleted"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#delete",
+      "to": "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+      "type": "CALLS"
     },
     {
       "from": "com.jiuyan.banquet.service.ProductService#delete",
@@ -4480,9 +5543,21 @@
     },
     {
       "from": "com.jiuyan.banquet.service.ProductService#apply",
+      "to": "field:Product.description",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Product.setDescription"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#apply",
       "to": "field:Product.imageUrl",
       "type": "DERIVES",
       "callee": "com.jiuyan.banquet.entity.Product.setImageUrl"
+    },
+    {
+      "from": "com.jiuyan.banquet.service.ProductService#apply",
+      "to": "field:Product.isActive",
+      "type": "DERIVES",
+      "callee": "com.jiuyan.banquet.entity.Product.setIsActive"
     },
     {
       "from": "com.jiuyan.banquet.service.ProductService#apply",
@@ -4520,63 +5595,80 @@
   ],
   "centrality": {
     "degree": {
+      "com.jiuyan.banquet.config.SeedAssetInitializer#run": 2,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource": 2,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages": 3,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory": 1,
+      "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal": 1,
+      "com.jiuyan.banquet.config.TraceIdFilter#clientIp": 1,
       "com.jiuyan.banquet.controller.CategoryController#list": 2,
       "com.jiuyan.banquet.service.CategoryService#list": 3,
       "com.jiuyan.banquet.controller.CategoryController#create": 2,
-      "com.jiuyan.banquet.service.CategoryService#create": 4,
+      "com.jiuyan.banquet.service.CategoryService#create": 6,
       "com.jiuyan.banquet.controller.CategoryController#delete": 2,
-      "com.jiuyan.banquet.service.CategoryService#delete": 5,
+      "com.jiuyan.banquet.service.CategoryService#delete": 7,
       "com.jiuyan.banquet.controller.OrderController#list": 2,
       "com.jiuyan.banquet.service.OrderService#list": 8,
       "com.jiuyan.banquet.controller.OrderController#get": 2,
-      "com.jiuyan.banquet.service.OrderService#get": 3,
+      "com.jiuyan.banquet.service.OrderService#get": 4,
       "com.jiuyan.banquet.controller.OrderController#create": 2,
-      "com.jiuyan.banquet.service.OrderService#create": 6,
+      "com.jiuyan.banquet.service.OrderService#create": 7,
       "com.jiuyan.banquet.controller.OrderController#update": 2,
-      "com.jiuyan.banquet.service.OrderService#update": 5,
+      "com.jiuyan.banquet.service.OrderService#update": 6,
       "com.jiuyan.banquet.controller.OrderController#updateStatus": 2,
-      "com.jiuyan.banquet.service.OrderService#updateStatus": 5,
+      "com.jiuyan.banquet.service.OrderService#updateStatus": 6,
       "com.jiuyan.banquet.controller.PackageController#list": 2,
       "com.jiuyan.banquet.service.PackageService#list": 6,
       "com.jiuyan.banquet.controller.PackageController#get": 2,
-      "com.jiuyan.banquet.service.PackageService#get": 3,
+      "com.jiuyan.banquet.service.PackageService#get": 4,
       "com.jiuyan.banquet.controller.PackageController#create": 2,
-      "com.jiuyan.banquet.service.PackageService#create": 5,
+      "com.jiuyan.banquet.service.PackageService#create": 6,
       "com.jiuyan.banquet.controller.PackageController#update": 2,
-      "com.jiuyan.banquet.service.PackageService#update": 6,
+      "com.jiuyan.banquet.service.PackageService#update": 7,
       "com.jiuyan.banquet.controller.PackageController#updateStatus": 2,
-      "com.jiuyan.banquet.service.PackageService#updateStatus": 4,
+      "com.jiuyan.banquet.service.PackageService#updateStatus": 6,
       "com.jiuyan.banquet.controller.PackageController#delete": 2,
-      "com.jiuyan.banquet.service.PackageService#delete": 4,
+      "com.jiuyan.banquet.service.PackageService#delete": 7,
       "com.jiuyan.banquet.controller.PackageTypeController#list": 2,
       "com.jiuyan.banquet.service.PackageTypeService#list": 3,
       "com.jiuyan.banquet.controller.PackageTypeController#create": 2,
-      "com.jiuyan.banquet.service.PackageTypeService#create": 4,
+      "com.jiuyan.banquet.service.PackageTypeService#create": 6,
       "com.jiuyan.banquet.controller.PackageTypeController#delete": 2,
-      "com.jiuyan.banquet.service.PackageTypeService#delete": 5,
+      "com.jiuyan.banquet.service.PackageTypeService#delete": 7,
       "com.jiuyan.banquet.controller.ProductController#list": 2,
       "com.jiuyan.banquet.service.ProductService#list": 6,
       "com.jiuyan.banquet.controller.ProductController#create": 2,
-      "com.jiuyan.banquet.service.ProductService#create": 5,
+      "com.jiuyan.banquet.service.ProductService#create": 6,
       "com.jiuyan.banquet.controller.ProductController#update": 2,
-      "com.jiuyan.banquet.service.ProductService#update": 6,
+      "com.jiuyan.banquet.service.ProductService#update": 7,
       "com.jiuyan.banquet.controller.ProductController#updateStatus": 2,
-      "com.jiuyan.banquet.service.ProductService#updateStatus": 5,
+      "com.jiuyan.banquet.service.ProductService#updateStatus": 7,
       "com.jiuyan.banquet.controller.ProductController#delete": 2,
-      "com.jiuyan.banquet.service.ProductService#delete": 5,
+      "com.jiuyan.banquet.service.ProductService#delete": 8,
       "com.jiuyan.banquet.controller.UploadController#uploadProductImage": 2,
       "com.jiuyan.banquet.service.UploadService#uploadProductImage": 3,
       "com.jiuyan.banquet.controller.UploadController#uploadPackageImage": 2,
       "com.jiuyan.banquet.service.UploadService#uploadPackageImage": 3,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness": 1,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#error": 7,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation": 1,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation": 1,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest": 1,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize": 1,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity": 1,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown": 1,
       "com.jiuyan.banquet.repository.CategoryRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc": 2,
       "table:categories": 7,
+      "field:Category.isDeleted": 2,
+      "com.jiuyan.banquet.mapper.CategoryMapper#toResponse": 2,
       "com.jiuyan.banquet.repository.CategoryRepository#findByName": 2,
       "com.jiuyan.banquet.repository.CategoryRepository#save": 4,
       "com.jiuyan.banquet.repository.CategoryRepository#findById": 4,
       "com.jiuyan.banquet.repository.ProductRepository#existsByCategoryIdAndIsDeletedFalse": 2,
       "table:products": 9,
-      "com.jiuyan.banquet.service.CategoryService#lambda$create$0": 2,
+      "com.jiuyan.banquet.service.CategoryService#lambda$create$0": 3,
       "field:Category.name": 1,
+      "field:Category.sortOrder": 1,
       "com.jiuyan.banquet.repository.CategoryRepository#findMaxSortOrder": 2,
       "com.jiuyan.banquet.repository.OrderRepository#findAll": 2,
       "com.jiuyan.banquet.service.OrderService#normalizePage": 1,
@@ -4585,10 +5677,11 @@
       "com.jiuyan.banquet.service.OrderService#parseDateScope": 1,
       "com.jiuyan.banquet.service.OrderService#parseStatus": 1,
       "table:orders": 6,
+      "com.jiuyan.banquet.mapper.OrderMapper#toResponse": 4,
       "com.jiuyan.banquet.service.OrderService#findOrder": 4,
       "field:BanquetOrder.orderNo": 1,
       "com.jiuyan.banquet.repository.OrderRepository#save": 6,
-      "com.jiuyan.banquet.service.OrderService#apply": 18,
+      "com.jiuyan.banquet.service.OrderService#apply": 21,
       "com.jiuyan.banquet.service.OrderService#generateOrderNo": 2,
       "field:BanquetOrder.status": 2,
       "field:BanquetOrder.addedItemsSnapshot": 1,
@@ -4597,11 +5690,14 @@
       "field:BanquetOrder.banquetType": 1,
       "field:BanquetOrder.customerName": 1,
       "field:BanquetOrder.customerPhone": 1,
+      "field:BanquetOrder.depositCent": 1,
       "field:BanquetOrder.finalPriceCent": 1,
       "field:BanquetOrder.packageSnapshot": 1,
       "field:BanquetOrder.planTotalCent": 1,
+      "field:BanquetOrder.remark": 1,
       "field:BanquetOrder.reservationTime": 1,
       "field:BanquetOrder.tableCount": 1,
+      "field:BanquetOrder.useFinalPrice": 1,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse": 4,
       "com.jiuyan.banquet.service.OrderService#buildAddedItemsSnapshot": 4,
       "com.jiuyan.banquet.service.OrderService#buildPackageSnapshot": 4,
@@ -4619,11 +5715,15 @@
       "com.jiuyan.banquet.service.PackageService#normalizePage": 1,
       "com.jiuyan.banquet.service.PackageService#normalizePageSize": 1,
       "com.jiuyan.banquet.service.PackageService#packageSpec": 1,
+      "com.jiuyan.banquet.mapper.PackageMapper#toResponse": 5,
       "com.jiuyan.banquet.service.PackageService#findPackage": 5,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#save": 8,
-      "com.jiuyan.banquet.service.PackageService#applyBase": 7,
+      "com.jiuyan.banquet.service.PackageService#applyBase": 9,
       "com.jiuyan.banquet.service.PackageService#applyItems": 5,
+      "field:BanquetPackage.isActive": 3,
+      "field:BanquetPackage.isDeleted": 1,
       "field:BanquetPackage.banquetType": 1,
+      "field:BanquetPackage.description": 1,
       "field:BanquetPackage.imageUrl": 1,
       "field:BanquetPackage.name": 1,
       "field:BanquetPackage.priceCent": 1,
@@ -4633,24 +5733,31 @@
       "com.jiuyan.banquet.service.PackageService#findProduct": 2,
       "com.jiuyan.banquet.service.PackageService#normalizeItems": 1,
       "com.jiuyan.banquet.repository.PackageTypeRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc": 2,
+      "field:PackageType.isDeleted": 2,
+      "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse": 2,
       "com.jiuyan.banquet.repository.PackageTypeRepository#findByName": 2,
       "com.jiuyan.banquet.repository.PackageTypeRepository#save": 4,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse": 2,
       "com.jiuyan.banquet.repository.PackageTypeRepository#findById": 2,
-      "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0": 2,
+      "com.jiuyan.banquet.service.PackageTypeService#lambda$create$0": 3,
       "field:PackageType.name": 1,
+      "field:PackageType.sortOrder": 1,
       "com.jiuyan.banquet.repository.PackageTypeRepository#findMaxSortOrder": 2,
       "com.jiuyan.banquet.repository.ProductRepository#findAll": 2,
       "com.jiuyan.banquet.service.ProductService#normalizePage": 1,
       "com.jiuyan.banquet.service.ProductService#normalizePageSize": 1,
       "com.jiuyan.banquet.service.ProductService#productSpec": 1,
+      "com.jiuyan.banquet.mapper.ProductMapper#toResponse": 4,
       "com.jiuyan.banquet.repository.ProductRepository#save": 8,
-      "com.jiuyan.banquet.service.ProductService#apply": 6,
+      "com.jiuyan.banquet.service.ProductService#apply": 8,
       "com.jiuyan.banquet.service.ProductService#findCategory": 3,
       "com.jiuyan.banquet.service.ProductService#findProduct": 4,
+      "field:Product.isActive": 3,
       "com.jiuyan.banquet.repository.PackageItemRepository#existsByProductId": 2,
       "table:package_items": 2,
+      "field:Product.isDeleted": 1,
       "com.jiuyan.banquet.repository.PackageItemRepository#existsNonDeletedPackageReferenceByProductId": 2,
+      "field:Product.description": 1,
       "field:Product.imageUrl": 1,
       "field:Product.name": 1,
       "field:Product.priceCent": 1,
@@ -4659,6 +5766,20 @@
       "com.jiuyan.banquet.service.UploadService#extension": 1
     },
     "reachable_tables": {
+      "com.jiuyan.banquet.BanquetApplication#main": 0,
+      "com.jiuyan.banquet.config.ApiResponseAdvice#supports": 0,
+      "com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite": 0,
+      "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#run": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory": 0,
+      "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal": 0,
+      "com.jiuyan.banquet.config.TraceIdFilter#clientIp": 0,
+      "com.jiuyan.banquet.config.WebConfig#addCorsMappings": 0,
+      "com.jiuyan.banquet.config.WebConfig#addResourceHandlers": 0,
+      "com.jiuyan.banquet.config.WebConfig#lambda$new$1": 0,
+      "com.jiuyan.banquet.config.WebConfig#lambda$new$0": 0,
       "com.jiuyan.banquet.controller.CategoryController#list": 1,
       "com.jiuyan.banquet.controller.CategoryController#create": 1,
       "com.jiuyan.banquet.controller.CategoryController#delete": 2,
@@ -4684,6 +5805,22 @@
       "com.jiuyan.banquet.controller.ProductController#delete": 2,
       "com.jiuyan.banquet.controller.UploadController#uploadProductImage": 0,
       "com.jiuyan.banquet.controller.UploadController#uploadPackageImage": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#error": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0": 0,
+      "com.jiuyan.banquet.mapper.CategoryMapper#toResponse": 0,
+      "com.jiuyan.banquet.mapper.OrderMapper#toResponse": 0,
+      "com.jiuyan.banquet.mapper.PackageMapper#toResponse": 0,
+      "com.jiuyan.banquet.mapper.PackageMapper#toItemResponse": 0,
+      "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse": 0,
+      "com.jiuyan.banquet.mapper.ProductMapper#toResponse": 0,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse": 1,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse": 1,
       "com.jiuyan.banquet.repository.CategoryRepository#findByName": 1,
@@ -4784,6 +5921,8 @@
       "table:package_items": 0,
       "table:orders": 0,
       "table:package_types": 0,
+      "field:BanquetOrder.createdAt": 0,
+      "field:BanquetOrder.updatedAt": 0,
       "field:BanquetOrder.orderNo": 0,
       "field:BanquetOrder.customerName": 0,
       "field:BanquetOrder.customerPhone": 0,
@@ -4795,21 +5934,44 @@
       "field:BanquetOrder.packageSnapshot": 0,
       "field:BanquetOrder.addedItemsSnapshot": 0,
       "field:BanquetOrder.planTotalCent": 0,
+      "field:BanquetOrder.useFinalPrice": 0,
       "field:BanquetOrder.finalPriceCent": 0,
+      "field:BanquetOrder.depositCent": 0,
       "field:BanquetOrder.status": 0,
+      "field:BanquetOrder.remark": 0,
+      "field:BanquetPackage.createdAt": 0,
+      "field:BanquetPackage.updatedAt": 0,
       "field:BanquetPackage.name": 0,
       "field:BanquetPackage.banquetType": 0,
       "field:BanquetPackage.priceCent": 0,
       "field:BanquetPackage.imageUrl": 0,
+      "field:BanquetPackage.description": 0,
+      "field:BanquetPackage.isActive": 0,
+      "field:BanquetPackage.isDeleted": 0,
       "field:BaseEntity.createdAt": 0,
       "field:BaseEntity.updatedAt": 0,
+      "field:Category.createdAt": 0,
+      "field:Category.updatedAt": 0,
       "field:Category.name": 0,
+      "field:Category.sortOrder": 0,
+      "field:Category.isDeleted": 0,
+      "field:PackageItem.createdAt": 0,
+      "field:PackageItem.updatedAt": 0,
       "field:PackageItem.quantity": 0,
+      "field:PackageType.createdAt": 0,
+      "field:PackageType.updatedAt": 0,
       "field:PackageType.name": 0,
+      "field:PackageType.sortOrder": 0,
+      "field:PackageType.isDeleted": 0,
+      "field:Product.createdAt": 0,
+      "field:Product.updatedAt": 0,
       "field:Product.name": 0,
       "field:Product.priceCent": 0,
       "field:Product.unit": 0,
       "field:Product.imageUrl": 0,
+      "field:Product.description": 0,
+      "field:Product.isActive": 0,
+      "field:Product.isDeleted": 0,
       "com.jiuyan.banquet.repository.CategoryRepository#save": 1,
       "com.jiuyan.banquet.repository.CategoryRepository#findById": 1,
       "com.jiuyan.banquet.repository.OrderRepository#findAll": 1,
@@ -4823,6 +5985,20 @@
       "com.jiuyan.banquet.repository.ProductRepository#save": 1
     },
     "entry_reachable": {
+      "com.jiuyan.banquet.BanquetApplication#main": 0,
+      "com.jiuyan.banquet.config.ApiResponseAdvice#supports": 0,
+      "com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite": 0,
+      "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#run": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource": 0,
+      "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory": 0,
+      "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal": 0,
+      "com.jiuyan.banquet.config.TraceIdFilter#clientIp": 0,
+      "com.jiuyan.banquet.config.WebConfig#addCorsMappings": 0,
+      "com.jiuyan.banquet.config.WebConfig#addResourceHandlers": 0,
+      "com.jiuyan.banquet.config.WebConfig#lambda$new$1": 0,
+      "com.jiuyan.banquet.config.WebConfig#lambda$new$0": 0,
       "com.jiuyan.banquet.controller.CategoryController#list": 0,
       "com.jiuyan.banquet.controller.CategoryController#create": 0,
       "com.jiuyan.banquet.controller.CategoryController#delete": 0,
@@ -4848,6 +6024,22 @@
       "com.jiuyan.banquet.controller.ProductController#delete": 0,
       "com.jiuyan.banquet.controller.UploadController#uploadProductImage": 0,
       "com.jiuyan.banquet.controller.UploadController#uploadPackageImage": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#error": 0,
+      "com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0": 0,
+      "com.jiuyan.banquet.mapper.CategoryMapper#toResponse": 2,
+      "com.jiuyan.banquet.mapper.OrderMapper#toResponse": 4,
+      "com.jiuyan.banquet.mapper.PackageMapper#toResponse": 5,
+      "com.jiuyan.banquet.mapper.PackageMapper#toItemResponse": 0,
+      "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse": 2,
+      "com.jiuyan.banquet.mapper.ProductMapper#toResponse": 4,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse": 6,
       "com.jiuyan.banquet.repository.BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse": 1,
       "com.jiuyan.banquet.repository.CategoryRepository#findByName": 1,
@@ -4948,6 +6140,8 @@
       "table:package_items": 2,
       "table:orders": 5,
       "table:package_types": 5,
+      "field:BanquetOrder.createdAt": 0,
+      "field:BanquetOrder.updatedAt": 0,
       "field:BanquetOrder.orderNo": 1,
       "field:BanquetOrder.customerName": 2,
       "field:BanquetOrder.customerPhone": 2,
@@ -4959,21 +6153,44 @@
       "field:BanquetOrder.packageSnapshot": 2,
       "field:BanquetOrder.addedItemsSnapshot": 2,
       "field:BanquetOrder.planTotalCent": 2,
+      "field:BanquetOrder.useFinalPrice": 2,
       "field:BanquetOrder.finalPriceCent": 2,
+      "field:BanquetOrder.depositCent": 2,
       "field:BanquetOrder.status": 3,
+      "field:BanquetOrder.remark": 2,
+      "field:BanquetPackage.createdAt": 0,
+      "field:BanquetPackage.updatedAt": 0,
       "field:BanquetPackage.name": 2,
       "field:BanquetPackage.banquetType": 2,
       "field:BanquetPackage.priceCent": 2,
       "field:BanquetPackage.imageUrl": 2,
+      "field:BanquetPackage.description": 2,
+      "field:BanquetPackage.isActive": 4,
+      "field:BanquetPackage.isDeleted": 1,
       "field:BaseEntity.createdAt": 0,
       "field:BaseEntity.updatedAt": 0,
+      "field:Category.createdAt": 0,
+      "field:Category.updatedAt": 0,
       "field:Category.name": 0,
+      "field:Category.sortOrder": 0,
+      "field:Category.isDeleted": 2,
+      "field:PackageItem.createdAt": 0,
+      "field:PackageItem.updatedAt": 0,
       "field:PackageItem.quantity": 2,
+      "field:PackageType.createdAt": 0,
+      "field:PackageType.updatedAt": 0,
       "field:PackageType.name": 0,
+      "field:PackageType.sortOrder": 0,
+      "field:PackageType.isDeleted": 2,
+      "field:Product.createdAt": 0,
+      "field:Product.updatedAt": 0,
       "field:Product.name": 2,
       "field:Product.priceCent": 2,
       "field:Product.unit": 2,
       "field:Product.imageUrl": 2,
+      "field:Product.description": 2,
+      "field:Product.isActive": 4,
+      "field:Product.isDeleted": 1,
       "com.jiuyan.banquet.repository.CategoryRepository#save": 2,
       "com.jiuyan.banquet.repository.CategoryRepository#findById": 3,
       "com.jiuyan.banquet.repository.OrderRepository#findAll": 1,
@@ -4989,7 +6206,7 @@
   },
   "generation": {
     "fn_declaration": "sha256:357cbe2c29746184",
-    "class_declaration": "sha256:612f242f190344ae"
+    "class_declaration": "sha256:a6184868e114bf87"
   },
   "modeling_domain": {
     "cell_key_form": "FQCN#method",
@@ -4997,6 +6214,7 @@
       "HTTP_ENTRY",
       "SVC_OP",
       "REPO_OP",
+      "COMPONENT",
       "TABLE",
       "ENTITY_FIELD"
     ],

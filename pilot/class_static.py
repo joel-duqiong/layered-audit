@@ -11,22 +11,50 @@ MIG = str(project.migration_dir())
 ENT = str(project.entity_dir())
 OUT = os.path.join(D, "class_declaration.json")
 
-CREATE = re.compile(r"CREATE TABLE\s+(\w+)\s*\((.*?)\n\);", re.S | re.I)
+CREATE = re.compile(r"CREATE TABLE\s+(?:IF NOT EXISTS\s+)?[`\"\[]?(\w+)[`\"\]]?\s*\(", re.S | re.I)
+
+
+def iter_create_tables(sql: str) -> list[tuple[str, str]]:
+    """按括号配对切出 (表名, 表体)。
+
+    正则切不动真实导出：Quartz 的建表以 `...job_group))` + 换行 + `engine=innodb;` 结尾，
+    结束括号和 PRIMARY KEY 在同一行，「换行后紧跟 )」的写法匹配不到，整份 quartz.sql 归零。
+    """
+    out: list[tuple[str, str]] = []
+    for m in CREATE.finditer(sql):
+        i = m.end() - 1  # 指向 '('
+        depth = 0
+        start = i
+        while i < len(sql):
+            ch = sql[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if depth == 0:
+            out.append((m.group(1), sql[start + 1:i]))
+    return out
 CONSTRAINT = re.compile(r"CONSTRAINT\s+(\w+)\s+(UNIQUE|CHECK|FOREIGN KEY|PRIMARY KEY)\s*(\([^)]*\)|[^,]*)", re.I)
-COLUMN = re.compile(r"^\s*(\w+)\s+([A-Z]+(?:\([^)]*\))?)((?:\s+NOT NULL|\s+UNIQUE|\s+PRIMARY KEY|\s+DEFAULT [^,\n]+)*)\s*,?\s*$", re.I | re.M)
+COLUMN = re.compile(r"^\s*[`\"\[]?(\w+)[`\"\]]?\s+([A-Za-z]+(?:\([^)]*\))?)(.*)$", re.I | re.M)
+# MySQL 导出的表内约束/索引行：不是列定义，跳过（PRIMARY KEY (`id`)、KEY `idx` (...) 等）
+_NOT_A_COLUMN = ("CONSTRAINT", "PRIMARY KEY", "UNIQUE KEY", "KEY ", "INDEX ", "FULLTEXT")
 CREATE_INDEX = re.compile(r"CREATE INDEX\s+(\w+)\s+ON\s+(\w+)\s*\(([^)]*)\)", re.I)
 ALTER_ADD = re.compile(r"ALTER TABLE\s+(\w+)\s+ADD COLUMN\s+(\w+)\s+([A-Z]+(?:\([^)]*\))?)((?:\s+NOT NULL|\s+DEFAULT [^,\n]+)*)", re.I)
 
 def parse_ddl():
     tables, indexes = {}, []
+    if not MIG:
+        return tables, indexes
     for f in sorted(glob.glob(os.path.join(MIG, "*.sql"))):
         sql = open(f).read()
-        for m in CREATE.finditer(sql):
-            name, body = m.group(1), m.group(2)
+        for name, body in iter_create_tables(sql):
             t = {"columns": {}, "constraints": {}}
             for line in body.splitlines():
                 line = line.strip().rstrip(",")
-                if not line or line.upper().startswith("CONSTRAINT"):
+                if not line or line.upper().startswith(_NOT_A_COLUMN):
                     continue
                 cm = COLUMN.match(line)
                 if cm:
@@ -90,6 +118,8 @@ def mapped_superclasses() -> set:
 
 def parse_entities():
     out = {}
+    if not ENT:
+        return out
     superclasses = mapped_superclasses()
     for f in sorted(glob.glob(os.path.join(ENT, "*.java"))):
         src = open(f).read()
@@ -99,8 +129,10 @@ def parse_entities():
         tbl = re.search(r'@Table\(name\s*=\s*"(\w+)"\)', src)
         cols = []
         for cm in re.finditer(
-                r'@Column\(([^)]*)\)\s*private\s+([\w<>]+)\s+(\w+)\s*;', src):
-            args, jtype, field = cm.group(1), cm.group(2), cm.group(3)
+                r'@Column\b(?:\s*\(([^)]*)\))?\s*'
+                r'(?:(?:public|protected|private|static|final|transient|volatile)\s+)*'
+                r'([\w<>\[\].]+)\s+(\w+)\s*(?:=[^;]*)?;', src):
+            args, jtype, field = cm.group(1) or "", cm.group(2), cm.group(3)
             nm = re.search(r'name\s*=\s*"(\w+)"', args)
             cols.append({"field": field,
                          "column": nm.group(1) if nm else default_column_name(field),
@@ -115,7 +147,21 @@ def parse_entities():
         out[cls.group(1)] = {"file": os.path.basename(f),
                              "table": tbl.group(1) if tbl else default_table_name(cls.group(1)),
                              "table_explicit": bool(tbl),
-                             "columns": cols, "extends_mapped_superclass": base}
+                             "columns": cols, "extends_mapped_superclass": base,
+                             "superclass": ext.group(1) if ext else None,
+                             "mapped_superclass": "@MappedSuperclass" in src}
+
+    # 合并父类（@MappedSuperclass）的列：不合并的话 orders/products 会缺 created_at/updated_at，
+    # 「这张表有哪些列」就不完整。判定用父类自身的注解，不依赖迁移文件。
+    for info in out.values():
+        parent = info.get("superclass")
+        if parent and parent in out and out[parent].get("mapped_superclass"):
+            have = {c["column"] for c in info["columns"]}
+            inherited = [c for c in out[parent]["columns"] if c["column"] not in have]
+            if inherited:
+                info["columns"] = inherited + info["columns"]
+                info["columns_from_parent"] = [c["column"] for c in inherited]
+                info["extends_mapped_superclass"] = True
     return out
 
 def main():
@@ -126,9 +172,10 @@ def main():
     ap.add_argument("--entity-dir", help="JPA 实体目录（覆盖项目绑定）")
     args = ap.parse_args()
     # parse_ddl / parse_entities 在调用时读模块级 MIG/ENT，改绑定点即可，不动解析逻辑。
-    if args.migration_dir:
+    # 传空串 = 显式关闭该类输入；不能退回模块自带的项目默认目录（会读错库）。
+    if args.migration_dir is not None:
         MIG = args.migration_dir
-    if args.entity_dir:
+    if args.entity_dir is not None:
         ENT = args.entity_dir
     if args.out:
         OUT = args.out

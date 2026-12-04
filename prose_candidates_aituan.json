@@ -1,0 +1,41 @@
+[
+  {
+    "id": "core-logical-delete",
+    "kind": "column_present",
+    "column": "is_deleted",
+    "citation": "docs/stage1/数据库表设计.md:54",
+    "keywords": ["核心表", "逻辑删除"],
+    "scope_note": "「核心表」范围需产品确认；日志/关系表可能豁免"
+  },
+  {
+    "id": "created-updated-datetime",
+    "kind": "column_type",
+    "columns": ["created_at", "updated_at"],
+    "expect_type": "datetime",
+    "citation": "docs/stage1/数据库表设计.md:23",
+    "keywords": ["时间字段", "datetime"]
+  },
+  {
+    "id": "money-decimal-10-2",
+    "kind": "column_type_pattern",
+    "pattern": "(amount|price|payable|discount|fee)$",
+    "expect_type": "decimal(10,2)",
+    "citation": "docs/stage1/数据库表设计.md:24",
+    "keywords": ["金额字段", "decimal(10,2)"]
+  },
+  {
+    "id": "pk-id",
+    "kind": "column_present",
+    "column": "id",
+    "citation": "docs/stage1/数据库表设计.md:29",
+    "keywords": ["主键", "id"]
+  },
+  {
+    "id": "is-deleted-tinyint1",
+    "kind": "column_type",
+    "columns": ["is_deleted"],
+    "expect_type": "tinyint(1)",
+    "citation": "docs/stage1/数据库表设计.md:50",
+    "keywords": ["is_deleted", "tinyint(1)"]
+  }
+]

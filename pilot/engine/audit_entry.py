@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,7 +59,10 @@ def discover(repo: Path) -> dict[str, Any]:
             java_roots.append(cur_p)
         if cur_p.name == "java" and cur_p.parent.name == "test" and cur_p.parent.parent.name == "src":
             test_roots.append(cur_p)
-        if cur_p.name in ("migration", "migrations"):
+        if cur_p.name in ("migration", "migrations", "sql", "db"):
+            migrations.extend(sorted(cur_p.rglob("*.sql")))
+        # 很多项目把整库脚本直接放 src/main 下（newbee-mall: src/main/resources/xxx_schema.sql）
+        if cur_p.name == "main" and cur_p.parent.name == "src":
             migrations.extend(sorted(cur_p.rglob("*.sql")))
         if cur_p.name == "docs":
             docs_dirs.append(cur_p)
@@ -71,7 +75,7 @@ def discover(repo: Path) -> dict[str, Any]:
         docs.extend(sorted(d.rglob("*.md")))
     packages = {name for name in ROLE_NAMES for jr in java_roots
                 if any(p.is_dir() for p in jr.rglob(name))}
-    return {"java_roots": java_roots, "test_roots": test_roots, "migrations": migrations,
+    return {"java_roots": java_roots, "test_roots": test_roots, "migrations": sorted(set(migrations)),
             "docs": sorted(set(docs)), "openapi": openapi, "packages": packages}
 
 
@@ -243,7 +247,7 @@ def pillar_capability(d: dict, out: Path, units: Path | None, net: Path | None,
     c = data["counts"]
     if c["unverified_edges"]:
         return pillar(RED, f"复核不过 {c['unverified_edges']} 条边（映射产出不可复核）",
-                      [str(report)], c["oracles_implemented"], c["oracles_total"], c)
+                      [str(report)], c["oracles_implemented"], c.get("oracles_total_executable", c["oracles_total"]), c)
     gaps = []
     if c["oracles_unlinked"]:
         gaps.append(f"{c['oracles_unlinked']} 条判据无实现/消费证据")
@@ -255,7 +259,7 @@ def pillar_capability(d: dict, out: Path, units: Path | None, net: Path | None,
         gaps.append("未发现测试根，confirmed_test 证据缺失")
     state = INCOMPLETE if gaps else GREEN
     return pillar(state, "；".join(gaps) if gaps else "判据全部连边且执行证据完整",
-                  [str(report)], c["oracles_implemented"], c["oracles_total"], c)
+                  [str(report)], c["oracles_implemented"], c.get("oracles_total_executable", c["oracles_total"]), c)
 
 
 def pillar_arch(d: dict, out: Path, units: Path | None, edges: Path | None,
@@ -432,12 +436,19 @@ def run_producer(script: Path, argv: list[str], out_path: Path | None,
 
 def find_bytecode(repo: Path) -> Path | None:
     """找已编译的 target/classes（只读复用）。找不到不编译 —— 禁 maven/javac。"""
+    dirs = find_bytecode_dirs(repo)
+    return dirs[0] if dirs else None
+
+
+def find_bytecode_dirs(repo: Path) -> list[Path]:
+    """所有 target/classes —— 多模块项目会有多个，只取第一个会丢模块。"""
+    out: list[Path] = []
     for cur, dirs, _files in os.walk(repo):
         dirs[:] = sorted(x for x in dirs if x not in ("node_modules", ".git", "__pycache__"))
         p = Path(cur)
         if p.name == "classes" and p.parent.name == "target" and any(p.rglob("*.class")):
-            return p
-    return None
+            out.append(p)
+    return out
 
 
 def find_entity_dir(java_roots: list[Path]) -> Path | None:
@@ -459,8 +470,59 @@ def derive_java_package(java_roots: list[Path]) -> str:
 # 这两项原先被声明为「不可约、无生产者」。实测形状可推导，但**推导 ≠ 人工确认**：
 # 产物与缺口都显式标降级，人工供给永远优先。
 
+
+def normalize_openapi(raw: str) -> tuple[dict[str, Any], str, str | None]:
+    """OpenAPI 原文 → (doc, 原始格式, 错误说明)。
+
+    下游（relation_net / capability_map）一律按 JSON 读。YAML 是常见格式
+    （Spring Boot 项目尤其），原样落盘成 openapi.json 会让整条图支柱崩。
+    环境无 PyYAML 时返回空对象并给出明确错误 —— 不伪造契约。
+    """
+    try:
+        doc = json.loads(raw)
+        return (doc if isinstance(doc, dict) else {}), "json", None
+    except json.JSONDecodeError:
+        pass
+    try:
+        import yaml  # 可选依赖
+    except ImportError:
+        return {}, "yaml", "OpenAPI 是 YAML 且当前环境无 PyYAML，未纳入入口契约"
+    try:
+        doc = yaml.safe_load(raw)
+    except Exception as exc:  # noqa: BLE001 - 解析器异常类型不稳定
+        return {}, "yaml", f"OpenAPI YAML 解析失败（{exc}）"
+    if not isinstance(doc, dict):
+        return {}, "yaml", "OpenAPI 解析结果不是对象，未纳入入口契约"
+    return doc, "yaml", None
+
+
 MAPPING_VERBS = {"GetMapping": "get", "PostMapping": "post", "PutMapping": "put",
                  "DeleteMapping": "delete", "PatchMapping": "patch"}
+JAXRS_VERBS = {"GET": "get", "POST": "post", "PUT": "put", "DELETE": "delete",
+               "PATCH": "patch", "HEAD": "head", "OPTIONS": "options"}
+SOLON_VERBS = {"Get": "get", "Post": "post", "Put": "put", "Delete": "delete",
+               "Patch": "patch", "Head": "head", "Options": "options"}
+
+
+def entry_verb_of(simple: str, raw: str) -> str | None:
+    """注解名 → HTTP 动词。
+
+    覆盖三类：标准动词；**自定义组合注解**（`AnonymousGetMapping` 这类，按后缀认）；
+    带 `method=` 的 RequestMapping。不带 `method=` 的 RequestMapping 是类级基路径，返回 None。
+    """
+    if simple in MAPPING_VERBS:
+        return MAPPING_VERBS[simple]
+    if simple in JAXRS_VERBS:          # JAX-RS / Quarkus / MicroProfile：@GET @POST ...
+        return JAXRS_VERBS[simple]
+    if simple in SOLON_VERBS:          # Solon：@Get @Post（独立于 @Mapping）
+        return SOLON_VERBS[simple]
+    for verb in ("get", "post", "put", "delete", "patch"):
+        if simple.endswith(verb.capitalize() + "Mapping"):
+            return verb
+    if simple.endswith("RequestMapping"):
+        m = re.search(r"method\s*=\s*(?:\[?\s*)?(?:[\w.]*\.)?([A-Z]+)", raw or "")
+        return m.group(1).lower() if m else None
+    return None
 _ANN_VALUE = re.compile(r'(?:value|path)\s*=\s*(\[[^\]]*\]|"[^"]*")')
 _ANN_STR = re.compile(r'"([^"]*)"')
 _TAG_NAME = re.compile(r'name\s*=\s*"([^"]*)"')
@@ -475,6 +537,8 @@ def annotation_paths(raw: str) -> list[str]:
 def join_entry_path(base: str, sub: str) -> str:
     """类级 + 方法级 path 拼接：空 path 不产生双斜杠，尾斜杠保留。"""
     segs = [p.strip("/") for p in (base, sub) if p and p.strip("/")]
+    if not segs:
+        return "/"
     tail = sub if sub else base
     return "/" + "/".join(segs) + ("/" if tail.endswith("/") else "")
 
@@ -497,17 +561,70 @@ def synthesize_entry_contract(fn_decl: dict[str, Any]) -> tuple[dict[str, Any], 
     seq = 0
     for cls, fs in sorted(by_class.items()):
         simple = cls.rsplit(".", 1)[-1]
-        if not simple.endswith("Controller"):
+        class_anns = next((f["class_annotations"] for f in fs if f.get("class_annotations")), [])
+        is_jaxrs = any(a.get("type", "").rsplit(".", 1)[-1] == "Path" for a in class_anns)
+        is_nutz = any(a.get("type", "").rsplit(".", 1)[-1] == "At"
+                      for f in fs for a in (f.get("annotations") or []) + (f.get("class_annotations") or []))
+        is_solon = any(a.get("type", "").rsplit(".", 1)[-1] == "Mapping"
+                       for f in fs for a in (f.get("annotations") or []) + (f.get("class_annotations") or []))
+        is_micronaut = any(a.get("type", "").rsplit(".", 1)[-1] == "Controller"
+                           for a in class_anns)
+        if not (simple.endswith("Controller") or is_jaxrs or is_nutz or is_solon or is_micronaut):
             continue
         info["controllers"] += 1
-        mappings = [(f, a) for f in fs for a in (f.get("annotations") or [])
-                    if a.get("type", "").rsplit(".", 1)[-1] in MAPPING_VERBS]
+        mappings = []
+        bases_raw_set = set()
+        class_pairs = {(a.get("type"), a.get("raw")) for a in class_anns}
+        for f in fs:
+            anns = f.get("annotations") or []
+            if class_pairs:
+                anns = [a for a in anns if (a.get("type"), a.get("raw")) not in class_pairs]
+            for a in anns:
+                simple_a = a.get("type", "").rsplit(".", 1)[-1]
+                raw_a = a.get("raw") or ""
+                if simple_a in SOLON_VERBS:
+                    # Solon：@Get/@Post 只是修饰（路径在 @Mapping 上）。
+                    # Micronaut：@Get("@/x") 自带路径，@Post 无路径也映射到类基路径。
+                    has_mapping = any(x.get("type", "").rsplit(".", 1)[-1] == "Mapping" for x in anns)
+                    if not has_mapping or annotation_paths(raw_a):
+                        mappings.append((f, a, SOLON_VERBS[simple_a]))
+                    continue
+                if is_nutz and simple_a in JAXRS_VERBS:
+                    continue  # Nutz 的 @GET/@POST 同理，路径在 @At 上
+                if simple_a == "At":  # Nutz：@At 自带路径；未显式声明动词时 GET/POST 都可路由
+                    explicit = [entry_verb_of(x.get("type", "").rsplit(".", 1)[-1], x.get("raw") or "")
+                                for x in anns if x.get("type", "").rsplit(".", 1)[-1] in JAXRS_VERBS]
+                    for v in (explicit or ["get", "post"]):
+                        if v:
+                            mappings.append((f, a, v))
+                    continue
+                if simple_a == "Mapping":  # Solon：@Mapping 带路径，动词来自兄弟注解或 method= 属性
+                    explicit = [v for v in (entry_verb_of(x.get("type", "").rsplit(".", 1)[-1],
+                                                          x.get("raw") or "")
+                                            for x in anns if x.get("type", "").rsplit(".", 1)[-1] in SOLON_VERBS) if v]
+                    if not explicit:
+                        m = re.search(r"MethodType\.([A-Z]+)", raw_a)
+                        explicit = [m.group(1).lower()] if m else []
+                    for v in (explicit or ["get", "post"]):
+                        mappings.append((f, a, v))
+                    continue
+                verb = entry_verb_of(simple_a, raw_a)
+                if verb:
+                    mappings.append((f, a, verb))
+                elif simple_a.endswith("RequestMapping"):
+                    bases_raw_set.add(raw_a)
+        for a in class_anns:
+            simple_a = a.get("type", "").rsplit(".", 1)[-1]
+            raw_a = a.get("raw") or ""
+            if simple_a in ("Path", "At") or (simple_a == "Mapping" and "MethodType." not in raw_a) \
+                    or (simple_a == "Controller" and annotation_paths(raw_a)) \
+                    or (simple_a.endswith("RequestMapping") and entry_verb_of(simple_a, raw_a) is None):
+                bases_raw_set.add(raw_a)
         if not mappings:
             info["controllers_without_mapping"].append(cls)
             continue
-        bases_raw = sorted({(a.get("raw") or "") for f in fs for a in (f.get("annotations") or [])
-                            if a.get("type", "").rsplit(".", 1)[-1] == "RequestMapping"})
-        if len(bases_raw) > 1 or any("method" in r for r in bases_raw):
+        bases_raw = sorted(bases_raw_set)
+        if len(bases_raw) > 1:
             info["ambiguous_classes"].append({"class": cls, "request_mapping_raw": bases_raw})
             continue
         bases = (annotation_paths(bases_raw[0]) if bases_raw else [""]) or [""]
@@ -518,9 +635,17 @@ def synthesize_entry_contract(fn_decl: dict[str, Any]) -> tuple[dict[str, Any], 
                     m = _TAG_NAME.search(a.get("raw") or "")
                     if m:
                         tag = m.group(1)
-        for f, a in mappings:
-            verb = MAPPING_VERBS[a["type"].rsplit(".", 1)[-1]]
-            for sub in annotation_paths(a.get("raw")) or [""]:
+        for f, a, verb in mappings:
+            if is_jaxrs:
+                # JAX-RS 的路径不在动词注解上，而是在同一方法的独立 @Path 上
+                subs: list[str] = []
+                for x in f.get("annotations") or []:
+                    if (x.get("type", "").rsplit(".", 1)[-1] == "Path"
+                            and (x.get("type"), x.get("raw")) not in class_pairs):
+                        subs.extend(annotation_paths(x.get("raw")) or [""])
+            else:
+                subs = annotation_paths(a.get("raw")) or [""]
+            for sub in subs or [""]:
                 for base in bases:
                     path = join_entry_path(base, sub)
                     seq += 1
@@ -559,7 +684,8 @@ def derive_invariant_anchors(bridge_report: Path, harvested: Path,
     ent_map = {k.rsplit(".", 1)[-1]: v["table"] for k, v in (class_decl.get("jpa") or {}).items()
                if isinstance(v, dict) and v.get("table")}
     # 只认 DDL 里真存在的表：jpa 可能声明了没有迁移的表（如基类），写进去就是伪造绑定。
-    ddl_tables = set((class_decl.get("ddl") or {}).get("tables") or {})
+    ddl = (class_decl.get("ddl") or {}).get("tables") or {}
+    ddl_tables = set(ddl)
     ent_map = {e: t for e, t in ent_map.items() if t in ddl_tables}
     by_table: dict[str, list[str]] = defaultdict(list)
     for e, t in ent_map.items():
@@ -582,6 +708,14 @@ def derive_invariant_anchors(bridge_report: Path, harvested: Path,
         if not ent:
             cands = by_table.get(str(t.get("table") or ""), [])
             ent = cands[0] if len(cands) == 1 else ""
+        if not ent:
+            # DDL-only 项目（jOOQ / 纯 JDBC）没有 JPA 实体，但喂了迁移就有表。
+            # 表名即实体名；只在「表真实存在且断言字段是它的列」时绑定，防止伪造。
+            table = str(t.get("table") or "")
+            field = str(t.get("field") or "")
+            cols = (ddl.get(table) or {}).get("columns") or {}
+            if table in ddl_tables and field and field in cols:
+                ent = table
         if ent:
             bound.append(inv["id"])
             out.append({**inv, "entity": ent})
@@ -648,12 +782,32 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
     up = out / "upstream"
     up.mkdir(parents=True, exist_ok=True)
 
-    classes = overrides.get("classes_dir") or find_bytecode(repo)
-    if classes is None or not Path(classes).is_dir():
-        gaps.append("缺字节码目录(--classes-dir)：本入口不编译（禁 maven/javac），"
-                    "函数层/文件层声明无法抽取")
+    spoon = overrides.get("spoon")
+    class_dirs = ([Path(overrides["classes_dir"])] if overrides.get("classes_dir")
+                  else find_bytecode_dirs(repo))
+    classes: Path | None = None
+    if len(class_dirs) == 1:
+        classes = class_dirs[0]
+    elif len(class_dirs) > 1:
+        # 多模块：合并所有 target/classes。只取第一个会丢模块（eladmin 实测 5 个）。
+        merged = up / "classes-merged"
+        merged.mkdir(parents=True, exist_ok=True)
+        for src in class_dirs:
+            shutil.copytree(src, merged, dirs_exist_ok=True)
+        classes = merged
+        info["classes_merged_from"] = [str(x) for x in class_dirs]
+    if classes is None:
+        if spoon:
+            gaps.append("缺字节码目录：文件层声明不可得（文件层判据将 unknown），其余按 Spoon 模型继续")
+        else:
+            gaps.append("缺字节码目录(--classes-dir)：本入口不编译（禁 maven/javac），"
+                        "函数层/文件层声明无法抽取")
+            return None, None, None, None, gaps, info
+    if classes is not None and not Path(classes).is_dir():
+        gaps.append(f"字节码目录不可用：{classes}")
         return None, None, None, None, gaps, info
-    info["classes_dir"] = str(classes)
+    if classes is not None:
+        info["classes_dir"] = str(classes)
 
     layers = overrides.get("layers")
     binding = overrides.get("target") or minimal_binding(repo, d, out, layers)
@@ -661,38 +815,130 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
     info["binding_source"] = "provided" if overrides.get("target") else "auto_derived"
     env = {**os.environ, "LAYERED_AUDIT_TARGET": str(binding)}
 
-    fn_data: Any = None
-    for script, name in (("fn_static.py", "fn_declaration.json"),
-                         ("file_static.py", "file_declaration.json")):
-        rc, err, data = run_producer(PILOT_DIR / script,
-                                     ["--classes-dir", str(classes), "--out", str(up / name)],
-                                     up / name, env)
-        if rc != 0:
-            gaps.append(f"{script} 未成功退出(rc={rc})：{err or '无 stderr'}")
-            return None, None, None, None, gaps, info
-        if name == "fn_declaration.json":
-            fn_data = data
-
     mig_dir = Path(d["migrations"][0]).parent if d["migrations"] else None
-    ent_dir = overrides.get("entity_dir") or find_entity_dir(d["java_roots"])
+
+    fn_data: Any = None
     class_data: Any = None
-    if mig_dir and ent_dir:
-        rc, err, class_data = run_producer(PILOT_DIR / "class_static.py",
-                                           ["--migration-dir", str(mig_dir), "--entity-dir", str(ent_dir),
-                                            "--out", str(up / "class_declaration.json")],
-                                           up / "class_declaration.json", env)
+    if spoon:
+        mig_arg = ["--migrations", str(mig_dir)] if mig_dir else []
+        rc, err, _ = run_producer(PILOT_DIR / "spoon_bridge.py",
+                                  ["--spoon", str(spoon), *mig_arg, "--out-dir", str(up)],
+                                  up / "fn_declaration.json", env)
         if rc != 0:
-            gaps.append(f"class_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
-            class_data = None
+            gaps.append(f"spoon_bridge 未成功退出(rc={rc})：{err or '无 stderr'}")
+            return None, None, None, None, gaps, info
+        fn_data = json.loads((up / "fn_declaration.json").read_text(encoding="utf-8"))
+        class_data = json.loads((up / "class_declaration.json").read_text(encoding="utf-8"))
+        info["declaration_source"] = "spoon"
+        info["declaration_gaps"] = (fn_data.get("meta") or {}).get("degraded_fields", [])
+        if classes is not None:
+            rc, err, _ = run_producer(PILOT_DIR / "file_static.py",
+                                      ["--classes-dir", str(classes), "--out", str(up / "file_declaration.json")],
+                                      up / "file_declaration.json", env)
+            if rc != 0:
+                gaps.append(f"file_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
     else:
-        missing = [n for n, v in (("迁移目录(--migrations)", mig_dir),
-                                  ("实体目录(--entity-dir)", ent_dir)) if not v]
-        gaps.append("类层声明未抽取，缺 " + "、".join(missing) + "（关系网将没有表节点与不变量锚）")
+        for script, name in (("fn_static.py", "fn_declaration.json"),
+                             ("file_static.py", "file_declaration.json")):
+            rc, err, data = run_producer(PILOT_DIR / script,
+                                         ["--classes-dir", str(classes), "--out", str(up / name)],
+                                         up / name, env)
+            if rc != 0:
+                gaps.append(f"{script} 未成功退出(rc={rc})：{err or '无 stderr'}")
+                return None, None, None, None, gaps, info
+            if name == "fn_declaration.json":
+                fn_data = data
+
+        ent_dir = overrides.get("entity_dir") or find_entity_dir(d["java_roots"])
+        if mig_dir or ent_dir:
+            # DDL-only（jOOQ / 纯 JDBC）项目没有实体目录，但只要迁移在就必须建表节点；
+            # 反过来的 JPA-only 项目同理。缺哪边就显式传空，绝不让 class_static
+            # 落到它自带的项目默认目录上（那会读错库的表）。
+            rc, err, class_data = run_producer(PILOT_DIR / "class_static.py",
+                                               ["--migration-dir", str(mig_dir or ""),
+                                                "--entity-dir", str(ent_dir or ""),
+                                                "--out", str(up / "class_declaration.json")],
+                                               up / "class_declaration.json", env)
+            if rc != 0:
+                gaps.append(f"class_static.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+                class_data = None
+        else:
+            gaps.append("类层声明未抽取，缺 迁移目录(--migrations) 与 实体目录(--entity-dir)"
+                        "（关系网将没有表节点与不变量锚）")
+
+    # ---- 数据访问家族：不按框架逐个写，按家族 + 公共底座归类 ----
+    da_args = ["--fn", str(up / "fn_declaration.json"), "--out", str(up / "data_access.json")]
+    if spoon:
+        da_args += ["--spoon", str(spoon)]  # 实体/仓储的声明证据（注解、接口继承）
+    rc, err, da = run_producer(PILOT_DIR / "data_access.py", da_args,
+                               up / "data_access.json", env)
+    if rc == 0 and isinstance(da, dict):
+        info["data_access"] = {"by_family": da.get("by_family"),
+                               "by_access": da.get("by_access"),
+                               "units": da.get("units_with_data_access")}
+        extra = [f for f in (da.get("by_family") or {}) if f not in ("spring_data", "jpa")]
+        if extra:
+            gaps.append("数据访问家族 " + "、".join(sorted(extra)) +
+                        " 已识别，但尚未映射到具体表（非 SQL 家族没有表的概念）；"
+                        "写汇覆盖不完整，不得读成「没有写」")
+    else:
+        gaps.append(f"data_access.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
+    if spoon:
+        rc, err, su = run_producer(PILOT_DIR / "sql_text.py",
+                                   ["--spoon", str(spoon), "--out", str(up / "sql_usage.json")],
+                                   up / "sql_usage.json", env)
+        if rc == 0 and isinstance(su, dict):
+            info["sql_text"] = {"statements": su.get("statements"),
+                                "tables": su.get("tables"),
+                                "unresolved": len(su.get("unresolved") or [])}
+            if su.get("unresolved"):
+                gaps.append(f"SQL 有 {len(su['unresolved'])} 条取不到表名"
+                            "（动态拼接或未知语法），这些语句的表归属保持未知")
+        else:
+            gaps.append(f"sql_text.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
+    if spoon:
+        rc, err, ec = run_producer(PILOT_DIR / "external_calls.py",
+                                   ["--spoon", str(spoon), "--out", str(up / "external_calls.json")],
+                                   up / "external_calls.json", env)
+        if rc == 0 and isinstance(ec, dict):
+            info["external_calls"] = {"by_family": ec.get("by_family"),
+                                      "by_protocol": ec.get("by_protocol"),
+                                      "destinations": ec.get("destinations")}
+        else:
+            gaps.append(f"external_calls.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
+    # ---- XML 配置（老项目 / MyBatis 映射）：与 Spoon 无关，一律跑 ----
+    rc, err, xe = run_producer(PILOT_DIR / "xml_extract.py",
+                               [str(repo), "--out", str(up / "xml_edges.json")],
+                               up / "xml_edges.json", env)
+    if rc == 0 and isinstance(xe, dict):
+        info["xml_edges"] = {"edges": len(xe.get("edges") or []),
+                             "by_type": (xe.get("counts") or {}).get("by_type")}
+    elif rc != 2:  # rc=2 表示没查到配置，属正常
+        gaps.append(f"xml_extract.py 未成功退出(rc={rc})：{err or '无 stderr'}")
+
+    if spoon:
+        rc, err, tg = run_producer(PILOT_DIR / "triggers.py",
+                                   ["--spoon", str(spoon), "--out", str(up / "triggers.json")],
+                                   up / "triggers.json", env)
+        if rc == 0 and isinstance(tg, dict):
+            info["triggers"] = {"by_family": tg.get("by_family"),
+                                "units": len(tg.get("units") or [])}
+        else:
+            gaps.append(f"triggers.py 未成功退出(rc={rc})：{err or '无 stderr'}")
 
     if d["openapi"]:
-        (up / "openapi.json").write_text(Path(d["openapi"]).read_text(encoding="utf-8"),
+        # 必须归一化成 JSON 再落盘：下游一律按 JSON 读，原样复制 YAML 会让整条图支柱崩。
+        raw = Path(d["openapi"]).read_text(encoding="utf-8")
+        normalized, fmt, err = normalize_openapi(raw)
+        if err:
+            gaps.append(f"{err}：{d['openapi']}")
+        (up / "openapi.json").write_text(json.dumps(normalized, ensure_ascii=False, indent=2),
                                          encoding="utf-8")
-        info["entry_contract"] = {"source": "provided", "path": str(d["openapi"])}
+        info["entry_contract"] = {"source": "provided", "path": str(d["openapi"]),
+                                  "normalized_from": fmt}
     else:
         doc, syn = synthesize_entry_contract(fn_data if isinstance(fn_data, dict) else {})
         if not isinstance(fn_data, dict):
@@ -752,6 +998,9 @@ def produce_upstream(repo: Path, d: dict, out: Path, overrides: dict[str, Any],
         nc = net_data.get("counts") or {}
         # 推导增益与四支柱分子并排可见：这三个数涨不代表任何支柱分子涨（支柱分子另行报告）。
         info["graph_counts"] = {k: nc.get(k) for k in ("bindings", "unbound", "invariants")}
+        checks = coverage_selfcheck(d, nc, (da or {}).get("by_family") if isinstance(da, dict) else None)
+        info["coverage_selfcheck"] = checks
+        gaps.extend(checks)
 
     members = overrides.get("members")
     if not members:
@@ -858,6 +1107,35 @@ def audit(repo: Path, out: Path, overrides: dict[str, Any]) -> dict[str, Any]:
             ]}
 
 
+def coverage_selfcheck(d: dict[str, Any], net_counts: dict[str, Any],
+                       data_families: dict[str, Any] | None = None) -> list[str]:
+    """覆盖自检：输入明明有，产出却是 0 —— 最可能是口径不匹配，而不是「本来就没有」。
+
+    实测教训：换项目后各层静默归零（`*Mapper` 不认、反引号建表不认、`@Validated` 不认），
+    报告照常输出、退出码照常 2，看不出「用不了」。这一层把静默变成显式缺口。
+
+    「数据层」只在**确实有数据访问信号**时才告警，否则纯 RPC/工具库会被误报
+    （Dubbo quickstart 实测：无数据库，却被警告「数据层未识别」）。
+    """
+    bt = net_counts.get("by_type") or {}
+    et = net_counts.get("edges_by_type") or {}
+    has_src = bool(d.get("java_roots"))
+    has_data_signal = bool(data_families) or bool(d.get("migrations"))
+    out: list[str] = []
+    if has_src and bt.get("HTTP_ENTRY", 0) == 0 and bt.get("SVC_OP", 0) == 0:
+        out.append("覆盖自检：有源码但未识别出任何入口/服务 —— 分层口径可能与项目约定不符")
+    if d.get("migrations") and bt.get("TABLE", 0) == 0:
+        out.append("覆盖自检：有 DDL 输入但未解析出表 —— 建表语句格式可能不支持")
+    if (has_src and has_data_signal and bt.get("REPO_OP", 0) == 0
+            and et.get("WRITES", 0) == 0):
+        out.append("覆盖自检：有数据访问信号但既无数据层节点也无写边 —— 数据访问约定可能未被识别")
+    if bt.get("TABLE", 0) > 0 and bt.get("ENTITY_FIELD", 0) == 0:
+        out.append("覆盖自检：有表但无字段节点 —— 字段级判据将无法定位")
+    if bt.get("HTTP_ENTRY", 0) > 0 and net_counts.get("bindings", 0) == 0:
+        out.append("覆盖自检：有入口节点但零绑定 —— 契约推导与注解口径可能不匹配")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="零配置四支柱审计入口（三态报告，只读被测仓库）")
     ap.add_argument("--repo", required=True, type=Path, help="被测仓库路径")
@@ -879,6 +1157,9 @@ def main() -> int:
     ap.add_argument("--invariants", type=Path, help="业务不变式声明（人工供给，优先于判据推导）")
     ap.add_argument("--target", type=Path, help="项目绑定 target.json（缺省自动派生最小绑定）")
     ap.add_argument("--entity-dir", type=Path, help="JPA 实体目录（缺省从源码根找 entity 包）")
+    ap.add_argument("--spoon", type=Path,
+                    help="Spoon 模型 JSON（Export.java 产物）。给了就用它生成声明产物，"
+                         "不依赖 javap 与手工目录绑定；字节码仍用于文件层与写库链")
     args = ap.parse_args()
     repo = args.repo.resolve()
     if not repo.is_dir():
@@ -894,15 +1175,25 @@ def main() -> int:
     def rl(ps):
         return [p.resolve() for p in ps] if ps else ps
 
+    def migrations_arg(ps):
+        """目录 → 展开成 *.sql；文件原样。调用方给目录是常态（实测 aituan）。"""
+        if not ps:
+            return ps
+        out_paths: list[Path] = []
+        for p in ps:
+            out_paths.extend(sorted(p.rglob("*.sql")) if p.is_dir() else [p])
+        return out_paths
+
     def r1(p):
         return p.resolve() if p else p
 
-    overrides = {"docs": rl(args.docs), "migrations": rl(args.migrations), "java_roots": rl(args.java_root),
+    overrides = {"docs": rl(args.docs), "migrations": rl(migrations_arg(args.migrations)), "java_roots": rl(args.java_root),
                  "test_roots": rl(args.test_root), "openapi": r1(args.openapi), "units": r1(args.units),
                  "edges": r1(args.edges), "relation_net": r1(args.relation_net), "rules": r1(args.rules),
                  "layers": r1(args.layers), "members": r1(args.members), "role_facts": r1(args.role_facts),
                  "classes_dir": r1(args.classes_dir), "invariants": r1(args.invariants),
-                 "target": r1(args.target), "entity_dir": r1(args.entity_dir)}
+                 "target": r1(args.target), "entity_dir": r1(args.entity_dir),
+                 "spoon": r1(args.spoon)}
     report = audit(repo, out, overrides)
     report_path = out / "audit_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

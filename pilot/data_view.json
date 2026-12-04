@@ -1,0 +1,402 @@
+{
+ "schema": "data-view/1",
+ "counts": {
+  "tables": 6,
+  "dtos_mapped": 9,
+  "dtos_scanned": 21,
+  "dtos_unmapped": 10,
+  "exec_units": 160,
+  "exec_units_without_data": 76
+ },
+ "scope": "表来自 DDL；实体来自 JPA；DTO 归属为字段重合推断，不是确定事实",
+ "tables": [
+  {
+   "table": "products",
+   "entity": "Product",
+   "columns_total": 11,
+   "columns_not_null": 8,
+   "columns_primary_key": [
+    "id"
+   ],
+   "writers": [
+    "com.jiuyan.banquet.repository.ProductRepository#save"
+   ],
+   "readers": [
+    "com.jiuyan.banquet.repository.ProductRepository#existsByCategoryIdAndIsDeletedFalse",
+    "com.jiuyan.banquet.repository.ProductRepository#findAll",
+    "com.jiuyan.banquet.repository.ProductRepository#findByIdAndIsDeletedFalse"
+   ],
+   "endpoints": [
+    "DELETE /api/categories/{id}",
+    "DELETE /api/products/{id}",
+    "GET /api/products",
+    "PATCH /api/products/{id}/status",
+    "POST /api/orders",
+    "POST /api/packages",
+    "POST /api/products",
+    "PUT /api/orders/{id}",
+    "PUT /api/packages/{id}",
+    "PUT /api/products/{id}"
+   ],
+   "domains": [
+    {
+     "domain": "商品",
+     "endpoints": 5
+    },
+    {
+     "domain": "订单",
+     "endpoints": 2
+    },
+    {
+     "domain": "套餐",
+     "endpoints": 2
+    },
+    {
+     "domain": "分类",
+     "endpoints": 1
+    }
+   ],
+   "purpose": "商品(5)、订单(2) 相关的数据",
+   "purpose_basis": "按触达接口所属业务域计数推导",
+   "dtos": [
+    {
+     "dto": "CreateProductRequest",
+     "score": 0.86,
+     "shared_fields": 6,
+     "file": "src/main/java/com/jiuyan/banquet/dto/CreateProductRequest.java",
+     "basis": "字段重合（推断）"
+    },
+    {
+     "dto": "ProductResponse",
+     "score": 0.73,
+     "shared_fields": 8,
+     "file": "src/main/java/com/jiuyan/banquet/dto/ProductResponse.java",
+     "basis": "字段重合（推断）"
+    },
+    {
+     "dto": "UpdateProductRequest",
+     "score": 0.86,
+     "shared_fields": 6,
+     "file": "src/main/java/com/jiuyan/banquet/dto/UpdateProductRequest.java",
+     "basis": "字段重合（推断）"
+    }
+   ]
+  },
+  {
+   "table": "packages",
+   "entity": "BanquetPackage",
+   "columns_total": 10,
+   "columns_not_null": 7,
+   "columns_primary_key": [
+    "id"
+   ],
+   "writers": [
+    "com.jiuyan.banquet.repository.BanquetPackageRepository#save"
+   ],
+   "readers": [
+    "com.jiuyan.banquet.repository.BanquetPackageRepository#existsByBanquetTypeAndIsDeletedFalse",
+    "com.jiuyan.banquet.repository.BanquetPackageRepository#findAll",
+    "com.jiuyan.banquet.repository.BanquetPackageRepository#findByIdAndIsDeletedFalse"
+   ],
+   "endpoints": [
+    "DELETE /api/package-types/{id}",
+    "DELETE /api/packages/{id}",
+    "GET /api/packages",
+    "GET /api/packages/{id}",
+    "PATCH /api/packages/{id}/status",
+    "POST /api/orders",
+    "POST /api/packages",
+    "PUT /api/orders/{id}",
+    "PUT /api/packages/{id}"
+   ],
+   "domains": [
+    {
+     "domain": "套餐",
+     "endpoints": 6
+    },
+    {
+     "domain": "订单",
+     "endpoints": 2
+    },
+    {
+     "domain": "套餐分类",
+     "endpoints": 1
+    }
+   ],
+   "purpose": "套餐(6)、订单(2) 相关的数据",
+   "purpose_basis": "按触达接口所属业务域计数推导",
+   "dtos": [
+    {
+     "dto": "UpdatePackageRequest",
+     "score": 0.86,
+     "shared_fields": 6,
+     "file": "src/main/java/com/jiuyan/banquet/dto/UpdatePackageRequest.java",
+     "basis": "字段重合（推断）"
+    },
+    {
+     "dto": "CreatePackageRequest",
+     "score": 0.86,
+     "shared_fields": 6,
+     "file": "src/main/java/com/jiuyan/banquet/dto/CreatePackageRequest.java",
+     "basis": "字段重合（推断）"
+    },
+    {
+     "dto": "PackageResponse",
+     "score": 0.73,
+     "shared_fields": 8,
+     "file": "src/main/java/com/jiuyan/banquet/dto/PackageResponse.java",
+     "basis": "字段重合（推断）"
+    }
+   ]
+  },
+  {
+   "table": "categories",
+   "entity": "Category",
+   "columns_total": 6,
+   "columns_not_null": 5,
+   "columns_primary_key": [
+    "id"
+   ],
+   "writers": [
+    "com.jiuyan.banquet.repository.CategoryRepository#save"
+   ],
+   "readers": [
+    "com.jiuyan.banquet.repository.CategoryRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
+    "com.jiuyan.banquet.repository.CategoryRepository#findById",
+    "com.jiuyan.banquet.repository.CategoryRepository#findByName",
+    "com.jiuyan.banquet.repository.CategoryRepository#findMaxSortOrder"
+   ],
+   "endpoints": [
+    "DELETE /api/categories/{id}",
+    "GET /api/categories",
+    "POST /api/categories",
+    "POST /api/products",
+    "PUT /api/products/{id}"
+   ],
+   "domains": [
+    {
+     "domain": "分类",
+     "endpoints": 3
+    },
+    {
+     "domain": "商品",
+     "endpoints": 2
+    }
+   ],
+   "purpose": "分类(3)、商品(2) 相关的数据",
+   "purpose_basis": "按触达接口所属业务域计数推导",
+   "dtos": []
+  },
+  {
+   "table": "orders",
+   "entity": "BanquetOrder",
+   "columns_total": 20,
+   "columns_not_null": 17,
+   "columns_primary_key": [
+    "id"
+   ],
+   "writers": [
+    "com.jiuyan.banquet.repository.OrderRepository#save"
+   ],
+   "readers": [
+    "com.jiuyan.banquet.repository.OrderRepository#existsByOrderNo",
+    "com.jiuyan.banquet.repository.OrderRepository#findAll",
+    "com.jiuyan.banquet.repository.OrderRepository#findById"
+   ],
+   "endpoints": [
+    "GET /api/orders",
+    "GET /api/orders/{id}",
+    "PATCH /api/orders/{id}/status",
+    "POST /api/orders",
+    "PUT /api/orders/{id}"
+   ],
+   "domains": [
+    {
+     "domain": "订单",
+     "endpoints": 5
+    }
+   ],
+   "purpose": "订单(5) 相关的数据",
+   "purpose_basis": "按触达接口所属业务域计数推导",
+   "dtos": [
+    {
+     "dto": "OrderResponse",
+     "score": 0.9,
+     "shared_fields": 18,
+     "file": "src/main/java/com/jiuyan/banquet/dto/OrderResponse.java",
+     "basis": "字段重合（推断）"
+    },
+    {
+     "dto": "UpdateOrderRequest",
+     "score": 0.81,
+     "shared_fields": 13,
+     "file": "src/main/java/com/jiuyan/banquet/dto/UpdateOrderRequest.java",
+     "basis": "字段重合（推断）"
+    },
+    {
+     "dto": "CreateOrderRequest",
+     "score": 0.81,
+     "shared_fields": 13,
+     "file": "src/main/java/com/jiuyan/banquet/dto/CreateOrderRequest.java",
+     "basis": "字段重合（推断）"
+    }
+   ]
+  },
+  {
+   "table": "package_types",
+   "entity": "PackageType",
+   "columns_total": 6,
+   "columns_not_null": 5,
+   "columns_primary_key": [
+    "id"
+   ],
+   "writers": [
+    "com.jiuyan.banquet.repository.PackageTypeRepository#save"
+   ],
+   "readers": [
+    "com.jiuyan.banquet.repository.PackageTypeRepository#findAllByIsDeletedFalseOrderBySortOrderAscIdAsc",
+    "com.jiuyan.banquet.repository.PackageTypeRepository#findById",
+    "com.jiuyan.banquet.repository.PackageTypeRepository#findByName",
+    "com.jiuyan.banquet.repository.PackageTypeRepository#findByNameAndIsDeletedFalse",
+    "com.jiuyan.banquet.repository.PackageTypeRepository#findMaxSortOrder"
+   ],
+   "endpoints": [
+    "DELETE /api/package-types/{id}",
+    "GET /api/package-types",
+    "POST /api/package-types",
+    "POST /api/packages",
+    "PUT /api/packages/{id}"
+   ],
+   "domains": [
+    {
+     "domain": "套餐分类",
+     "endpoints": 3
+    },
+    {
+     "domain": "套餐",
+     "endpoints": 2
+    }
+   ],
+   "purpose": "套餐分类(3)、套餐(2) 相关的数据",
+   "purpose_basis": "按触达接口所属业务域计数推导",
+   "dtos": []
+  },
+  {
+   "table": "package_items",
+   "entity": "PackageItem",
+   "columns_total": 6,
+   "columns_not_null": 5,
+   "columns_primary_key": [
+    "id"
+   ],
+   "writers": [],
+   "readers": [
+    "com.jiuyan.banquet.repository.PackageItemRepository#existsByProductId",
+    "com.jiuyan.banquet.repository.PackageItemRepository#existsNonDeletedPackageReferenceByProductId"
+   ],
+   "endpoints": [
+    "DELETE /api/products/{id}",
+    "PATCH /api/products/{id}/status"
+   ],
+   "domains": [
+    {
+     "domain": "商品",
+     "endpoints": 2
+    }
+   ],
+   "purpose": "商品(2) 相关的数据",
+   "purpose_basis": "按触达接口所属业务域计数推导",
+   "dtos": []
+  }
+ ],
+ "exec_units_without_data": [
+  "com.jiuyan.banquet.BanquetApplication#main",
+  "com.jiuyan.banquet.config.ApiResponseAdvice#beforeBodyWrite",
+  "com.jiuyan.banquet.config.ApiResponseAdvice#supports",
+  "com.jiuyan.banquet.config.OpenApiConfig#banquetOpenAPI",
+  "com.jiuyan.banquet.config.SeedAssetInitializer#cleanDirectory",
+  "com.jiuyan.banquet.config.SeedAssetInitializer#copyResource",
+  "com.jiuyan.banquet.config.SeedAssetInitializer#copySeedImages",
+  "com.jiuyan.banquet.config.SeedAssetInitializer#run",
+  "com.jiuyan.banquet.config.TraceIdFilter#clientIp",
+  "com.jiuyan.banquet.config.TraceIdFilter#doFilterInternal",
+  "com.jiuyan.banquet.config.WebConfig#addCorsMappings",
+  "com.jiuyan.banquet.config.WebConfig#addResourceHandlers",
+  "com.jiuyan.banquet.config.WebConfig#lambda$new$0",
+  "com.jiuyan.banquet.config.WebConfig#lambda$new$1",
+  "com.jiuyan.banquet.controller.HealthController#health",
+  "com.jiuyan.banquet.controller.UploadController#uploadPackageImage",
+  "com.jiuyan.banquet.controller.UploadController#uploadProductImage",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#error",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBadRequest",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleBusiness",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleClientAbort",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleConstraintViolation",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleDataIntegrity",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleMaxUploadSize",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleUnknown",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#handleValidation",
+  "com.jiuyan.banquet.exception.GlobalExceptionHandler#lambda$handleValidation$0",
+  "com.jiuyan.banquet.mapper.CategoryMapper#toResponse",
+  "com.jiuyan.banquet.mapper.OrderMapper#toResponse",
+  "com.jiuyan.banquet.mapper.PackageMapper#toItemResponse",
+  "com.jiuyan.banquet.mapper.PackageMapper#toResponse",
+  "com.jiuyan.banquet.mapper.PackageTypeMapper#toResponse",
+  "com.jiuyan.banquet.mapper.ProductMapper#toResponse",
+  "com.jiuyan.banquet.repository.OrderRepository#findByOrderNo",
+  "com.jiuyan.banquet.repository.PackageItemRepository#deleteByBanquetPackageId",
+  "com.jiuyan.banquet.repository.PackageItemRepository#findByBanquetPackageId",
+  "com.jiuyan.banquet.service.CategoryService#lambda$delete$1",
+  "com.jiuyan.banquet.service.OrderService#$deserializeLambda$",
+  "com.jiuyan.banquet.service.OrderService#lambda$apply$0",
+  "com.jiuyan.banquet.service.OrderService#lambda$buildPackageSnapshot$1",
+  "com.jiuyan.banquet.service.OrderService#lambda$findOrder$3",
+  "com.jiuyan.banquet.service.OrderService#lambda$findProduct$2",
+  "com.jiuyan.banquet.service.OrderService#lambda$orderSpec$6158dec4$1",
+  "com.jiuyan.banquet.service.OrderService#normalizeAddedItems",
+  "com.jiuyan.banquet.service.OrderService#normalizePackageItems",
+  "com.jiuyan.banquet.service.OrderService#normalizePage",
+  "com.jiuyan.banquet.service.OrderService#normalizePageSize",
+  "com.jiuyan.banquet.service.OrderService#orderSpec",
+  "com.jiuyan.banquet.service.OrderService#packageItemSnapshot",
+  "com.jiuyan.banquet.service.OrderService#parseDateScope",
+  "com.jiuyan.banquet.service.OrderService#parseStatus",
+  "com.jiuyan.banquet.service.OrderService#productSnapshot",
+  "com.jiuyan.banquet.service.OrderService#resolveFinalPrice",
+  "com.jiuyan.banquet.service.PackageService#$deserializeLambda$",
+  "com.jiuyan.banquet.service.PackageService#lambda$applyBase$1",
+  "com.jiuyan.banquet.service.PackageService#lambda$applyItems$2",
+  "com.jiuyan.banquet.service.PackageService#lambda$applyItems$3",
+  "com.jiuyan.banquet.service.PackageService#lambda$findPackage$0",
+  "com.jiuyan.banquet.service.PackageService#lambda$findProduct$4",
+  "com.jiuyan.banquet.service.PackageService#lambda$packageSpec$cdf9b199$1",
+  "com.jiuyan.banquet.service.PackageService#normalizeItems",
+  "com.jiuyan.banquet.service.PackageService#normalizePage",
+  "com.jiuyan.banquet.service.PackageService#normalizePageSize",
+  "com.jiuyan.banquet.service.PackageService#packageSpec",
+  "com.jiuyan.banquet.service.PackageTypeService#lambda$delete$1",
+  "com.jiuyan.banquet.service.ProductService#$deserializeLambda$",
+  "com.jiuyan.banquet.service.ProductService#lambda$findCategory$1",
+  "com.jiuyan.banquet.service.ProductService#lambda$findProduct$0",
+  "com.jiuyan.banquet.service.ProductService#lambda$productSpec$d619ff4b$1",
+  "com.jiuyan.banquet.service.ProductService#normalizePage",
+  "com.jiuyan.banquet.service.ProductService#normalizePageSize",
+  "com.jiuyan.banquet.service.ProductService#productSpec",
+  "com.jiuyan.banquet.service.UploadService#extension",
+  "com.jiuyan.banquet.service.UploadService#uploadImage",
+  "com.jiuyan.banquet.service.UploadService#uploadPackageImage",
+  "com.jiuyan.banquet.service.UploadService#uploadProductImage"
+ ],
+ "dtos_unmapped": [
+  "PackageItemRequest",
+  "CategoryResponse",
+  "PackageTypeResponse",
+  "UploadResponse",
+  "StatusRequest",
+  "CreatePackageTypeRequest",
+  "OrderStatusRequest",
+  "CreateCategoryRequest",
+  "PackageItemResponse",
+  "AddedItemRequest"
+ ]
+}

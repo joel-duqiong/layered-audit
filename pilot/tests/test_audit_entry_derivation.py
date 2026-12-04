@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 PILOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PILOT))
 sys.path.insert(0, str(PILOT / "engine"))
 
 import audit_entry as ae  # noqa: E402
@@ -203,6 +204,7 @@ def test_missing_class_declaration_degrades_to_no_container_not_crash(tmp_path):
 
 def test_join_entry_path_cases():
     cases = [(("", ""), "/"), (("/api/orders", ""), "/api/orders"),
+             (("", "/"), "/"), (("/", "/"), "/"),   # 实测 Solon @Mapping("/") 曾拼出 //
              (("/api/orders", "/{id}"), "/api/orders/{id}"),
              (("/api/orders/", "/{id}"), "/api/orders/{id}"),
              (("/api/orders/", ""), "/api/orders/"),
@@ -258,11 +260,16 @@ def test_ambiguous_requestmapping_is_reported_not_guessed():
     assert doc["paths"] == {}, "分不清类级基路径却仍造出了绑定"
 
 
-def test_requestmapping_with_method_attribute_is_ambiguous():
-    decl = _fn_decl(_fn(CONTROLLER, "a", ("GetMapping", ""),
-                        ("RequestMapping", 'value=["/api/x"],method=[GET]')))
+def test_requestmapping_with_method_attribute_is_a_method_level_mapping():
+    """2026-12-03 契约变更：带 method= 的 RequestMapping 是**方法级**映射。
+
+    实测 eladmin：5 处这种写法，旧逻辑把整个类判成 ambiguous 丢掉，
+    连带该控制器其余接口全没了（入口绑定 52/142、路径冲突 85 条）。
+    """
+    decl = _fn_decl(_fn(CONTROLLER, "a", ("RequestMapping", 'value=["/api/x"],method=[GET]')))
     doc, info = ae.synthesize_entry_contract(decl)
-    assert info["ambiguous_classes"] and doc["paths"] == {}
+    assert info["ambiguous_classes"] == []
+    assert "get" in doc["paths"]["/api/x"]
 
 
 def test_controller_without_mapping_is_reported_not_filled_with_empty_binding():
@@ -270,6 +277,124 @@ def test_controller_without_mapping_is_reported_not_filled_with_empty_binding():
     doc, info = ae.synthesize_entry_contract(decl)
     assert info["controllers_without_mapping"] == [CONTROLLER]
     assert doc["paths"] == {} and info["operations"] == 0
+
+
+def test_jaxrs_class_path_and_verb_annotations_are_synthesized():
+    """Quarkus/JAX-RS：路径在独立的 @Path 上，不在 @GET 里；类级 @Path 是基路径。
+
+    实测 quarkus-quickstarts/getting-started：只认 Spring 时 operations=0；
+    修后 GET /hello 与 GET /hello/greeting/{name} 均应绑定。
+    """
+    cls = "org.acme.GreetingResource"
+    base = {"type": "jakarta.ws.rs.Path", "raw": '@Path(value="/hello")'}
+    decl = {"functions": [
+        {"class": cls, "method": "greeting",
+         "annotations": [base, {"type": "jakarta.ws.rs.GET", "raw": "@GET"},
+                         {"type": "jakarta.ws.rs.Path", "raw": '@Path(value="/greeting/{name}")'}],
+         "class_annotations": [base]},
+        {"class": cls, "method": "hello",
+         "annotations": [{"type": "jakarta.ws.rs.GET", "raw": "@GET"}],
+         "class_annotations": [base]},
+    ]}
+    doc, info = ae.synthesize_entry_contract(decl)
+    assert info["controllers"] == 1 and info["ambiguous_classes"] == []
+    assert set(doc["paths"]) == {"/hello", "/hello/greeting/{name}"}, doc["paths"]
+    assert doc["paths"]["/hello"]["get"]["operationId"].startswith("hello")
+    assert doc["paths"]["/hello/greeting/{name}"]["get"]["operationId"].startswith("greeting")
+
+
+def test_nutz_at_route_is_synthesized_with_get_and_post():
+    """Nutz：@At 自带完整路径；未声明动词时默认接受全部方法，登记 GET/POST。
+
+    实测 nutzboot-demo：MainLauncher#now 上只有 @At("/time/now")+@Ok，没有动词注解。
+    """
+    cls = "io.nutz.demo.simple.MainLauncher"
+    bean = {"type": "org.nutz.ioc.loader.annotation.IocBean", "raw": "@IocBean"}
+    decl = {"functions": [
+        {"class": cls, "method": "now",
+         "annotations": [{"type": "org.nutz.mvc.annotation.At", "raw": '@At(value="/time/now")'},
+                         {"type": "org.nutz.mvc.annotation.Ok", "raw": '@Ok(value="raw")'}],
+         "class_annotations": [bean]},
+        {"class": cls, "method": "main", "annotations": [], "class_annotations": [bean]},
+    ]}
+    doc, info = ae.synthesize_entry_contract(decl)
+    assert set(doc["paths"]) == {"/time/now"}, doc["paths"]
+    assert set(doc["paths"]["/time/now"]) == {"get", "post"}
+    assert info["operations"] == 2
+
+
+def test_solon_mapping_with_class_prefix_and_sibling_verbs():
+    """Solon：类级 @Mapping 是基路径；动词来自独立 @Get/@Post，缺省 GET/POST。
+
+    实测 solon-examples demo3031-auth：25 个操作曾全部推不出（@Mapping 不认识）。
+    """
+    cls = "demo3031.controller.rock.AgroupController"
+    ctl = {"type": "org.noear.solon.annotation.Controller", "raw": "@Controller"}
+    base = {"type": "org.noear.solon.annotation.Mapping", "raw": '@Mapping(value="/rock/agroup")'}
+    decl = {"functions": [
+        {"class": cls, "method": "edit",
+         "annotations": [{"type": "org.noear.solon.annotation.Mapping",
+                          "raw": '@Mapping(value="edit/{id}")'}],
+         "class_annotations": [base, ctl]},
+        {"class": cls, "method": "save",
+         "annotations": [{"type": "org.noear.solon.annotation.Post", "raw": "@Post"},
+                         {"type": "org.noear.solon.annotation.Mapping",
+                          "raw": '@Mapping(value="edit/{id}/ajax/save")'}],
+         "class_annotations": [base, ctl]},
+    ]}
+    doc, info = ae.synthesize_entry_contract(decl)
+    assert set(doc["paths"]) == {"/rock/agroup/edit/{id}", "/rock/agroup/edit/{id}/ajax/save"}
+    assert set(doc["paths"]["/rock/agroup/edit/{id}"]) == {"get", "post"}
+    assert set(doc["paths"]["/rock/agroup/edit/{id}/ajax/save"]) == {"post"}
+
+
+def test_micronaut_controller_base_and_bare_verbs():
+    """Micronaut：类级 @Controller("/x") 是基路径；@Get("/y") 自带路径，裸 @Post 落在基路径。
+
+    实测 piomin/sample-micronaut-applications：@Controller("/persons") + @Post / @Get("/{id:4}")。
+    """
+    cls = "pl.piomin.services.controller.PersonController"
+    ctl = {"type": "io.micronaut.http.annotation.Controller",
+           "raw": '@Controller(value="/persons")'}
+    decl = {"functions": [
+        {"class": cls, "method": "add",
+         "annotations": [{"type": "io.micronaut.http.annotation.Post", "raw": "@Post"}],
+         "class_annotations": [ctl]},
+        {"class": cls, "method": "get",
+         "annotations": [{"type": "io.micronaut.http.annotation.Get",
+                          "raw": '@Get(value="/{id}")'}],
+         "class_annotations": [ctl]},
+    ]}
+    doc, info = ae.synthesize_entry_contract(decl)
+    assert set(doc["paths"]) == {"/persons", "/persons/{id}"}, doc["paths"]
+    assert set(doc["paths"]["/persons"]) == {"post"}
+    assert set(doc["paths"]["/persons/{id}"]) == {"get"}
+
+
+def test_bridge_keeps_first_method_annotations_when_class_annotations_merge():
+    """类级注解并入首个方法时，**方法自己的注解不许被过滤掉**。
+
+    曾实测：合并去重集合误取方法注解，导致每个类的第一个方法丢掉 @GetMapping，
+    入口契约静默少一条（Quarkus 的 greeting 就是这样丢的）。
+    """
+    import spoon_bridge as sb
+    model = {"classes": [{
+        "fqcn": "com.x.OrderController", "kind": "class", "file": "OrderController.java",
+        "annotations": [
+            {"type": "org.springframework.web.bind.annotation.RestController", "values": {}},
+            {"type": "org.springframework.web.bind.annotation.RequestMapping",
+             "values": {"value": '"/api/orders"'}}],
+        "methods": [
+            {"name": "list", "modifiers": "public", "return": "java.util.List", "params": [],
+             "annotations": [{"type": "org.springframework.web.bind.annotation.GetMapping",
+                              "values": {}}], "calls": []},
+            {"name": "get", "modifiers": "public", "return": "Object", "params": [],
+             "annotations": [{"type": "org.springframework.web.bind.annotation.GetMapping",
+                              "values": {"value": '"/{id}"'}}], "calls": []}]}]}
+    fd = sb.build_fn(model)
+    first = [f for f in fd["functions"] if f["method"] == "list"][0]
+    types = {a["type"].rsplit(".", 1)[-1] for a in first["annotations"]}
+    assert {"RestController", "RequestMapping", "GetMapping"} <= types, types
 
 
 def test_path_collision_is_reported_not_silently_dropped():
@@ -302,6 +427,37 @@ def test_synthesized_contract_is_consumed_by_relation_net_bind_entries():
     assert len(bindings) == info["operations"] == 4, (bindings, unbound)
     assert unbound == []
     assert bindings["GET /api/orders/{id}"] == f"{CONTROLLER}#get"
+
+
+def test_bind_entries_handles_plural_ies_and_hyphenated_resources():
+    """实测缺陷：`categories` 被砍成 `categorie`、`package-types` 带连字符，
+    与类名 CategoryController / PackageTypeController 对不上，导致 6 个端点假性未绑定。
+    修复后必须两边归一：复数转单数、去连字符。"""
+    doc = {"paths": {
+        "/api/categories": {"get": {"operationId": "list_1", "tags": []}},
+        "/api/package-types": {"get": {"operationId": "list_2", "tags": []}},
+        "/api/products": {"get": {"operationId": "list_3", "tags": []}},
+    }}
+    nodes = {
+        f"{c}#list": {"id": f"{c}#list", "type": "HTTP_ENTRY", "cls": c,
+                      "method": "list"}
+        for c in ("x.CategoryController", "x.PackageTypeController", "x.ProductController")
+    }
+    bindings, unbound = rn.bind_entries(doc, nodes)
+    assert unbound == [], unbound
+    assert bindings["GET /api/categories"] == "x.CategoryController#list"
+    assert bindings["GET /api/package-types"] == "x.PackageTypeController#list"
+    assert bindings["GET /api/products"] == "x.ProductController#list"
+
+
+def test_entry_verb_covers_custom_annotations_and_request_mapping():
+    """实测 eladmin：自定义 @AnonymousGetMapping 11 处、@RequestMapping(method=…) 5 处。
+    不认这两类，整个控制器的基路径会变空、几十个接口挤到 '/'。"""
+    assert ae.entry_verb_of("GetMapping", "") == "get"
+    assert ae.entry_verb_of("AnonymousPutMapping", "") == "put"
+    assert ae.entry_verb_of("RequestMapping", "@RequestMapping(method=RequestMethod.DELETE)") == "delete"
+    assert ae.entry_verb_of("RequestMapping", '@RequestMapping(value="/api")') is None, "无 method= 是类级基路径"
+    assert ae.entry_verb_of("SomeRandomAnnotation", "") is None
 
 
 def test_synthesized_contract_carries_no_schema_and_is_not_harvested(tmp_path, monkeypatch):
@@ -414,8 +570,10 @@ def test_manual_openapi_takes_priority_over_synthesis(tmp_path, monkeypatch):
     d = ae.discover(repo)
     d["openapi"] = manual
     _, _, _, _, gaps, info = ae.produce_upstream(repo, d, out, _overrides())
-    assert (out / "upstream" / "openapi.json").read_text(encoding="utf-8") == \
-        manual.read_text(encoding="utf-8"), "人工 openapi 被合成覆盖"
+    # 2026-12-02：落盘前统一归一化为 JSON（YAML 原样复制会让下游 JSON 解析崩），
+    # 因此比对**语义等价**，不再是逐字节相等。人工契约优先这一意图不变。
+    assert json.loads((out / "upstream" / "openapi.json").read_text(encoding="utf-8")) == \
+        json.loads(manual.read_text(encoding="utf-8")), "人工 openapi 被合成覆盖"
     assert info["entry_contract"]["source"] == "provided"
     assert not any("openapi" in g for g in gaps), gaps
 
@@ -484,7 +642,8 @@ def test_no_bridge_report_keeps_original_irreducible_gap(tmp_path, monkeypatch):
     _, _, _, _, gaps, _ = ae.produce_upstream(repo, ae.discover(repo), out, _overrides())
     assert any("openapi" in g and "无生产者" in g for g in gaps), gaps
     assert any("不变式" in g and "人工声明" in g and "无生产者" in g for g in gaps), gaps
-    assert len(gaps) == 2, gaps
+    real_gaps = [g for g in gaps if not g.startswith("覆盖自检")]
+    assert len(real_gaps) == 2, real_gaps
 
 
 def test_legitimate_empty_path_and_trailing_slash_are_not_flagged_ambiguous():

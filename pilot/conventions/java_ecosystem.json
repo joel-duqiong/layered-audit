@@ -1,0 +1,39 @@
+{
+  "schema": "conventions/1",
+  "updated": "2026-12-03",
+  "note": "常用 Java 生态的分层命名约定。原则：宁可多收（误判为某层），不可漏收（整层归零）。误收的代价由覆盖自检暴露；漏收则静默失效。",
+  "sources": [
+    "Spring 官方命名惯例",
+    "阿里/国内企业分层常见写法（Manager/Facade/Biz/Provider）",
+    "MyBatis / MyBatis-Plus / JPA / jOOQ / BeetlSQL / JFinal / Nutz 的 DAO 命名",
+    "JAX-RS / Struts / Servlet 的入口命名"
+  ],
+  "layers": {
+    "http_entry": [
+      "Controller", "ControllerImpl", "Resource", "Endpoint", "Action", "Servlet"
+    ],
+    "service": [
+      "Service", "ServiceImpl", "Manager", "ManagerImpl", "Provider", "ProviderImpl",
+      "Biz", "BizImpl", "Facade", "FacadeImpl", "UseCase", "UseCaseImpl", "AppService"
+    ],
+    "repository": [
+      "Repository", "RepositoryImpl", "Mapper", "Dao", "DAO",
+      "Store", "StoreImpl", "Gateway", "GatewayImpl"
+    ],
+    "component": [
+      "Initializer", "Filter", "Interceptor", "Advice", "Handler", "Config", "Configuration",
+      "Listener", "Aspect", "Job", "Task", "Scheduler", "Runner", "Validator", "Factory",
+      "Resolver", "Mapper", "Application", "Helper", "Utils", "Support", "Converter",
+      "Assembler", "Adapter", "Client", "Producer", "Consumer"
+    ]
+  },
+  "interface_only": ["Mapper", "Dao", "DAO"],
+  "why_interface_only": "Mapper/Dao 在 MyBatis 里是接口；而 *Mapper 也可能是 MapStruct 的类转换器，按接口判可避开这类误收。",
+  "layout_hints": {
+    "sql_dirs": ["migration", "migrations", "sql", "db", "schema"],
+    "sql_under_src_main": true,
+    "openapi_prefixes": ["openapi", "swagger"],
+    "mybatis_mapper_dir": "mapper"
+  },
+  "families_pointer": "数据访问 / 跨系统 / 定时任务的家族表在 pilot/data_access.py、pilot/external_calls.py、pilot/triggers.py 中维护；本文件只管分层命名与布局线索。"
+}

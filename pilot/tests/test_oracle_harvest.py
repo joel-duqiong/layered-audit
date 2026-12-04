@@ -1245,3 +1245,87 @@ def test_root_coverage_N4_equivalent_survives(tmp_path):
         (sb / "oracle_harvest.py").write_text(src.replace(anchor, defect), encoding="utf-8")
         p = _run_coverage(sb / "oracle_harvest.py", sb, mode)
         assert p.returncode == 0, f"N4 等价变异在 {mode} 被误红: {p.stdout[-400:]}"
+
+
+# ---- 字段表（数据库设计文档）：枚举/上限必须转录并绑定到 表.字段 ----
+def test_field_table_enum_and_max_are_transcribed(tmp_path):
+    doc = tmp_path / "db-design.md"
+    doc.write_text(
+        "### 5.1.1 `iam_account`\n\n"
+        "| 字段 | 说明 |\n"
+        "| --- | --- |\n"
+        "| `account_type` | 账号类型：user / merchant / admin |\n"
+        "| `nickname` | 昵称，最大 32 字符 |\n"
+        "| `login_name` | 登录名，可为空 |\n",
+        encoding="utf-8")
+    oracles, _, untranscribed = harvest_document([doc])
+    enums = [o for o in oracles if o["assert"]["type"] == "in"]
+    ranges = [o for o in oracles if o["assert"]["type"] == "range"]
+    assert enums and enums[0]["target"] == {"table": "iam_account", "field": "account_type"}
+    assert enums[0]["assert"]["value"] == ["user", "merchant", "admin"]
+    assert ranges and ranges[0]["target"]["field"] == "nickname"
+    assert ranges[0]["assert"]["maximum"] == 32
+    # 可为空不是可执行约束（DDL 负责 NOT NULL），但必须可见登记，不静默丢
+    assert any("nickname" in (u["source"].get("text") or "") or "login_name" in (u["source"].get("text") or "")
+               for u in untranscribed)
+
+
+# ---- API 参数表 / 散文参数规则：必填/最小/最大 ----
+def test_api_param_table_and_bullet_rules(tmp_path):
+    doc = tmp_path / "api.md"
+    doc.write_text(
+        "## 请求参数\n\n"
+        "| 参数名 | 类型 | 必填 | 说明 |\n"
+        "| --- | --- | --- | --- |\n"
+        "| `goodsId` | Long | 是 | 商品 ID |\n"
+        "| `nickname` | String | 否 | 昵称，最大 32 字符 |\n\n"
+        "- `fileId`（必填）\n"
+        "- `expiresSeconds`（可选，默认 3600，最小 60）\n",
+        encoding="utf-8")
+    oracles, _, _ = harvest_document([doc])
+    by_field = {}
+    for o in oracles:
+        by_field.setdefault(o["target"].get("field"), []).append(o["assert"]["type"])
+    assert "not_null" in by_field["goodsId"]
+    assert by_field["nickname"] == ["range"]
+    assert "not_null" in by_field["fileId"]
+    assert "field_cmp" in by_field["expiresSeconds"]
+    assert "default" in by_field["expiresSeconds"]
+
+
+# ---- L0 已声明表的规则不得按同名列扩散 ----
+def test_l0_declared_table_is_not_spread_by_column_name():
+    o = {"id": "doc:x:1.field", "level": LEVEL_BUSINESS, "confirmation": CONFIRMED,
+         "gate_eligible": False,
+         "source": {"kind": "document", "reference": "doc.md:1",
+                    "text": "status | normal / disabled / locked"},
+         "target": {"table": "iam_account", "field": "status"},
+         "assert": {"type": "in", "field": "status",
+                    "value": ["normal", "disabled", "locked"]}, "note": ""}
+    colmap = {"status": [{"table": "iam_account", "reference": "V1.sql:1"},
+                         {"table": "catalog_item", "reference": "V2.sql:2"}]}
+    out, stats = bind_l0_scope([o], colmap)
+    assert len(out) == 1, "一条文档规则被扩散成了多表规则"
+    assert out[0]["target"]["table"] == "iam_account"
+    assert out[0]["target"]["scope_bindable"] is True
+    assert stats["l0_scope_ambiguous_split"] == 0
+
+    # 文档声明了表但 DDL 没有该列 → 保留文档归属并显式不可绑定，不猜别的表
+    o2 = dict(o)
+    o2["target"] = {"table": "ghost_table", "field": "status"}
+    colmap2 = {"status": [{"table": "iam_account", "reference": "V1.sql:1"}]}
+    out2, _ = bind_l0_scope([o2], colmap2)
+    assert out2[0]["target"]["table"] == "ghost_table"
+    assert out2[0]["target"]["scope_bindable"] is False
+
+
+# ---- 文档限定语：「A / B / C，当前阶段只启用 A」的有效域是 A ----
+def test_field_enum_qualifier_only_enabled(tmp_path):
+    doc = tmp_path / "db.md"
+    doc.write_text(
+        "### `order_main`\n\n| 字段 | 说明 |\n| --- | --- |\n"
+        "| `payment_method` | mock / wechat / alipay / card，当前阶段只启用 mock |\n",
+        encoding="utf-8")
+    oracles, _, _ = harvest_document([doc])
+    rules = [o for o in oracles if o["assert"]["type"] == "in"]
+    assert rules and rules[0]["assert"]["value"] == ["mock"]

@@ -86,6 +86,20 @@ class TestDiscovery:
         assert d["java_roots"] == [repo / "backend/src/main/java"]
         assert d["openapi"] is None
 
+    def test_discovers_sql_dir_migrations(self, tmp_path):
+        """国内项目常用 sql/ 放整库导出，不是 Flyway 的 migration 命名。"""
+        repo = tmp_path / "repo"
+        _touch(repo / "sql/eladmin.sql", "CREATE TABLE t (id INT);")
+        d = ae.discover(repo)
+        assert d["migrations"] == [repo / "sql/eladmin.sql"]
+
+    def test_find_bytecode_dirs_returns_all_modules(self, tmp_path):
+        """多模块项目有多个 target/classes，只取第一个会丢模块。"""
+        repo = tmp_path / "repo"
+        for module in ("a", "b"):
+            _touch(repo / module / "target/classes/x/C.class", "x")
+        assert len(ae.find_bytecode_dirs(repo)) == 2
+
     def test_empty_repo_no_crash(self, tmp_path):
         d = ae.discover(tmp_path)
         assert d["java_roots"] == [] and d["docs"] == [] and d["migrations"] == []
