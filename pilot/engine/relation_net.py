@@ -55,8 +55,9 @@ from surface import load_surfaces
 
 SEED = 20261107
 
-NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD", "STORE", "PEER")
-EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES", "MUTATES", "CALLS_OUT")
+NODE_TYPES = ("HTTP_ENTRY", "SVC_OP", "REPO_OP", "COMPONENT", "TABLE", "ENTITY_FIELD", "STORE", "PEER", "TYPE")
+EDGE_TYPES = ("EXPOSES", "CALLS", "READS", "WRITES", "DERIVES", "MUTATES", "CALLS_OUT",
+              "DECLARES", "EXTENDS", "IMPLEMENTS")
 
 # 非 SQL 存储家族：没有「表」的概念，但同样会被代码改
 NON_SQL_STORES = ("redis", "mongo", "elasticsearch", "cassandra", "file", "mq")
@@ -356,6 +357,20 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
     abstract = {cm for cm, f in by_cm.items() if "abstract" in (f.get("modifiers") or "")}
     entity_classes = set(ent_map)
 
+    # Spoon 类型模型（无 types 时为空操作，不影响旧输入）
+    types = {t.get("fqcn"): t for t in class_decl.get("types") or [] if t.get("fqcn")}
+    type_parents: dict[str, list[tuple[str, str]]] = {}
+    for fq, t in types.items():
+        ps = []
+        sup = t.get("superclass")
+        if sup in types:
+            ps.append((sup, "EXTENDS"))
+        for iface in t.get("interfaces") or []:
+            if iface in types:
+                ps.append((iface, "IMPLEMENTS"))
+        if ps:
+            type_parents[fq] = ps
+
     nodes: dict[str, dict[str, Any]] = {}
     edges: list[dict[str, Any]] = []
 
@@ -364,6 +379,20 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
 
     def add_edge(src: str, dst: str, etype: str, **kw: Any) -> None:
         edges.append({"from": src, "to": dst, "type": etype, **kw})
+
+    def inherited_owner(owner: str, method: str, seen: set[str] | None = None) -> str | None:
+        """调用落在子类、方法声明在父类/接口时，沿项目内层级找声明方。"""
+        seen = seen or set()
+        if owner in seen:
+            return None
+        seen.add(owner)
+        for parent, _ in type_parents.get(owner, []):
+            if f"{parent}#{method}" in nodes:
+                return parent
+            got = inherited_owner(parent, method, seen)
+            if got:
+                return got
+        return None
 
     # ---- 节点 ----
     controller_classes: set[str] = set()
@@ -481,6 +510,18 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
         }
         node["taint"] = taint
 
+    # ---- 类型层级节点与边（仅项目内类型；外部父类不伪造节点）----
+    for fq, t in types.items():
+        add_node(f"type:{fq}", "TYPE", cls=fq, kind=t.get("kind"),
+                 superclass=t.get("superclass"), interfaces=list(t.get("interfaces") or []))
+    for fq, ps in type_parents.items():
+        for parent, etype in ps:
+            add_edge(f"type:{fq}", f"type:{parent}", etype)
+    for cls, method in by_cm:
+        nid = f"{cls}#{method}"
+        if nid in nodes and f"type:{cls}" in nodes:
+            add_edge(f"type:{cls}", nid, "DECLARES")
+
     # ---- 边 ----
     for (cls, method), f in by_cm.items():
         src = f"{cls}#{method}"
@@ -491,8 +532,14 @@ def build(fn_decl: dict[str, Any], class_decl: dict[str, Any],
             if not owner:
                 continue
             dst = f"{owner}#{cmethod}"
+            via = ""
+            if dst not in nodes:
+                parent = inherited_owner(owner, cmethod)
+                if parent:
+                    dst = f"{parent}#{cmethod}"
+                    via = "inherited"
             if dst in nodes:
-                add_edge(src, dst, "CALLS")
+                add_edge(src, dst, "CALLS", **({"via": via} if via else {}))
                 if nodes[dst]["type"] == "SVC_OP" and nodes[src]["type"] == "HTTP_ENTRY":
                     add_edge(src, dst, "EXPOSES")
             elif _simple(owner) in entity_classes and cmethod.lower().startswith("set"):

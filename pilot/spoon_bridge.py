@@ -189,7 +189,10 @@ def build_class_decl(model: dict, migrations: Path | None) -> dict:
             rec["columns_from_parent"] = [x["column"] for x in inherited]
             rec["extends_mapped_superclass"] = True
 
-    return {"generated_at": "", "ddl": ddl, "jpa": jpa,
+    types = [{"fqcn": c["fqcn"], "kind": c.get("kind", "class"),
+              "superclass": c.get("superclass"),
+              "interfaces": list(c.get("interfaces") or [])} for c in classes]
+    return {"generated_at": "", "ddl": ddl, "jpa": jpa, "types": types,
             "source": "spoon" if model else "none"}
 
 

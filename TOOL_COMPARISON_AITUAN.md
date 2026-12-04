@@ -53,5 +53,7 @@
 
 ## 六、如果只做一件事
 
-**用 Spoon 类型模型补 `EXTENDS/IMPLEMENTS` 边**（确定性、项目内类型），
-让“继承来的方法/接口实现”在可达性里可见；其它先不动。
+**已实现**：用 Spoon 类型模型补类型层级，关系网新增
+`TYPE / EXTENDS / IMPLEMENTS / DECLARES` 边，并支持“调用落在子类、方法声明在父类/接口”时
+沿项目内层级解析（`via=inherited`）。aituan 实测：796 个 TYPE 节点、37 条 IMPLEMENTS、2498 条 DECLARES；
+继承调用解析在 aituan 上无命中（无此形态），由合成测试覆盖。其它 Graphify 能力不动。
